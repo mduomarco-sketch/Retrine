@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.0.3-beta.2](https://github.com/oneulddu/Retrine/compare/v1.0.3-beta.1...v1.0.3-beta.2) (2026-12-17)
+
+
+### Features
+
+* 검색 인라인 자동완성 및 결과 행 빠른 추가 ([e146f6d](https://github.com/oneulddu/Retrine/commit/e146f6dfe5e6cec2ecb211d88f06c6db9ec96355))
+* 듀엣 가사 색상 구분·영어 라임 하이라이트·AI 적합성 및 검색 미리보기 추가 ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([20ec03c](https://github.com/oneulddu/Retrine/commit/20ec03c33845620e0c403149b44117bc3ccb591a))
+
+
+### Fixes
+
+* 가로 모드 플레이어 세부 레이아웃 및 제어 옵션 확장 ([b2f66a4](https://github.com/oneulddu/Retrine/commit/b2f66a48120cab0867a62f44c049eed325ae55df))
+* 가사 단어별 뜻·발음 학습 표시 모드 추가 ([a083fed](https://github.com/oneulddu/Retrine/commit/a083fed49345f281ccdb90bda41455b7e70837a5))
+* 검색 상단 결과 색상 입력 깜빡임 수정 및 페이드 개선 ([#233](https://github.com/oneulddu/Retrine/issues/233)) ([69c9239](https://github.com/oneulddu/Retrine/commit/69c9239dbeb992b19966440ff368d01353912614))
+* 대기열 추가 알림 커스터마이징 추가 ([#230](https://github.com/oneulddu/Retrine/issues/230)) ([c096484](https://github.com/oneulddu/Retrine/commit/c096484b733bf343f9689ff0f4483be02fb49856))
+* 셰이더 HDR(EDR) 밝기 확장과 탭 바 주변 셰이더 옵션 추가 ([295944f](https://github.com/oneulddu/Retrine/commit/295944f6dfaed4f6541b9e89afc998bbba3af229))
+* 숨긴 UIControl의 합성 비활성 trait를 SGRSourceEnabled에서 구분 ([de34883](https://github.com/oneulddu/Retrine/commit/de34883933c6a1f1b523a157594dba55560f2739))
+* 스크린샷·화면 녹화 후 버그 신고 제안 옵션 추가 ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([88624b5](https://github.com/oneulddu/Retrine/commit/88624b5879ba224683fa02a9a8fbec8ecdad8488))
+* 스트리밍·로컬 음원 사용자 지정 뮤직비디오 연결·재생 지원 ([#229](https://github.com/oneulddu/Retrine/issues/229)) ([dd3b6fe](https://github.com/oneulddu/Retrine/commit/dd3b6fe28d1ec6788d044a3efd393b90f2e0897b))
+* 아티스트 디스코그래피 대형 커버 선반 분리 및 아트워크 소스 우선순위 분리 ([28bd551](https://github.com/oneulddu/Retrine/commit/28bd551f873eda12e73e91cfb8d1ad2343e7284e))
+* 아티스트 좋아요 곡 정렬·검색과 다중 선택 기능 강화 ([7a84692](https://github.com/oneulddu/Retrine/commit/7a846927d56a81d3eb7efa343486fb919bd1a800))
+* 앨범·EP 수록곡 곡명·참여 아티스트 검색 옵션 추가 ([#232](https://github.com/oneulddu/Retrine/issues/232)) ([f6d4665](https://github.com/oneulddu/Retrine/commit/f6d4665525f206606a226f1cb54dc1f9edea6f97))
+* 재설계 UI 공통 모션·햅틱 피드백 정책 추가 ([542d672](https://github.com/oneulddu/Retrine/commit/542d672743574af1fbb488c14fae89cc75fef036))
+* 재설계 미니 플레이어 스와이프 아트워크 깜빡임 수정 ([#234](https://github.com/oneulddu/Retrine/issues/234)) ([29b0c6e](https://github.com/oneulddu/Retrine/commit/29b0c6ee7125db1530c3f3c61bb299fd734a2648))
+* 재설계 팟캐스트 페이지·에피소드 시트 및 제어 추가 ([49f11c1](https://github.com/oneulddu/Retrine/commit/49f11c144d873c6be88886cd4855035937b05a2d))
+* 좋아요한 곡 당겨서 즉시 검색 기능 추가 ([73994c3](https://github.com/oneulddu/Retrine/commit/73994c32d5b7a3923c91a57414eb1696a5b016b1))
+* 플레이리스트 당겨서 검색 및 앨범·플레이리스트 상세 정돈 ([c590915](https://github.com/oneulddu/Retrine/commit/c590915744d6bd3d73ac894f3832bb0b42360d8b))
+* 플레이어 패널 전환 취소·컨텍스트 제어·트랙 모션 개선 ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([d2a5c67](https://github.com/oneulddu/Retrine/commit/d2a5c6724a051f0c7b588cb79b7ded6d0263ae2b))
+* 홈·보관함 흐르는 배경과 좋아요한 곡 블루 글래스 스타일 추가 ([20311a1](https://github.com/oneulddu/Retrine/commit/20311a1970d7cdd6cdc8216f8386a0534962cd67))
+
 ## [1.0.3-beta.1](https://github.com/oneulddu/Retrine/compare/v1.0.2...v1.0.3-beta.1) (2026-12-17)
 
 

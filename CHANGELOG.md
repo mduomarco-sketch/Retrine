@@ -30,6 +30,35 @@
 * 플레이어 패널 전환 취소·컨텍스트 제어·트랙 모션 개선 ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([d2a5c67](https://github.com/oneulddu/Retrine/commit/d2a5c6724a051f0c7b588cb79b7ded6d0263ae2b))
 * 홈·보관함 흐르는 배경과 좋아요한 곡 블루 글래스 스타일 추가 ([20311a1](https://github.com/oneulddu/Retrine/commit/20311a1970d7cdd6cdc8216f8386a0534962cd67))
 
+<!-- en -->
+**English**
+
+### Features
+
+* Inline search autocomplete and quick add for result rows ([e146f6d](https://github.com/oneulddu/Retrine/commit/e146f6dfe5e6cec2ecb211d88f06c6db9ec96355))
+* Added duet lyric color coding, English rhyme highlighting, and AI suitability and search preview ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([20ec03c](https://github.com/oneulddu/Retrine/commit/20ec03c33845620e0c403149b44117bc3ccb591a))
+
+### Fixes
+
+* Expanded detailed layout and control options for the landscape mode player ([b2f66a4](https://github.com/oneulddu/Retrine/commit/b2f66a48120cab0867a62f44c049eed325ae55df))
+* Added a learning display mode for word-by-word lyric meaning and pronunciation ([a083fed](https://github.com/oneulddu/Retrine/commit/a083fed49345f281ccdb90bda41455b7e70837a5))
+* Fixed color input flickering and improved fading in top search results ([#233](https://github.com/oneulddu/Retrine/issues/233)) ([69c9239](https://github.com/oneulddu/Retrine/commit/69c9239dbeb992b19966440ff368d01353912614))
+* Added customization for queue addition notifications ([#230](https://github.com/oneulddu/Retrine/issues/230)) ([c096484](https://github.com/oneulddu/Retrine/commit/c096484b733bf343f9689ff0f4483be02fb49856))
+* Added shader HDR (EDR) brightness expansion and shader options around the tab bar ([295944f](https://github.com/oneulddu/Retrine/commit/295944f6dfaed4f6541b9e89afc998bbba3af229))
+* Distinguish composite disabled trait of hidden UIControls in SGRSourceEnabled ([de34883](https://github.com/oneulddu/Retrine/commit/de34883933c6a1f1b523a157594dba55560f2739))
+* Added an option to suggest reporting a bug after taking a screenshot or screen recording ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([88624b5](https://github.com/oneulddu/Retrine/commit/88624b5879ba224683fa02a9a8fbec8ecdad8488))
+* Support for linking and playing custom music videos with streaming and local audio. ([#229](https://github.com/oneulddu/Retrine/issues/229)) ([dd3b6fe](https://github.com/oneulddu/Retrine/commit/dd3b6fe28d1ec6788d044a3efd393b90f2e0897b))
+* Separated artist discography large cover shelves and separated artwork source priorities. ([28bd551](https://github.com/oneulddu/Retrine/commit/28bd551f873eda12e73e91cfb8d1ad2343e7284e))
+* Enhanced sorting, search, and multi-selection for artist's liked songs ([7a84692](https://github.com/oneulddu/Retrine/commit/7a846927d56a81d3eb7efa343486fb919bd1a800))
+* Added search options for album/EP track titles and contributing artists. ([#232](https://github.com/oneulddu/Retrine/issues/232)) ([f6d4665](https://github.com/oneulddu/Retrine/commit/f6d4665525f206606a226f1cb54dc1f9edea6f97))
+* Added common motion and haptic feedback policies for the redesigned UI ([542d672](https://github.com/oneulddu/Retrine/commit/542d672743574af1fbb488c14fae89cc75fef036))
+* Fixed artwork flickering when swiping the redesigned mini player ([#234](https://github.com/oneulddu/Retrine/issues/234)) ([29b0c6e](https://github.com/oneulddu/Retrine/commit/29b0c6ee7125db1530c3f3c61bb299fd734a2648))
+* Redesigned podcast page; added episode sheet and controls ([49f11c1](https://github.com/oneulddu/Retrine/commit/49f11c144d873c6be88886cd4855035937b05a2d))
+* Added instant pull-to-search feature for liked songs ([73994c3](https://github.com/oneulddu/Retrine/commit/73994c32d5b7a3923c91a57414eb1696a5b016b1))
+* Pull-to-search in playlists and refined album and playlist details. ([c590915](https://github.com/oneulddu/Retrine/commit/c590915744d6bd3d73ac894f3832bb0b42360d8b))
+* Player panel transition cancellation, context control, and track motion improvements ([#169](https://github.com/oneulddu/Retrine/issues/169)) ([d2a5c67](https://github.com/oneulddu/Retrine/commit/d2a5c6724a051f0c7b588cb79b7ded6d0263ae2b))
+* Added flowing background for Home and Library, and Blue Glass style for Liked Songs ([20311a1](https://github.com/oneulddu/Retrine/commit/20311a1970d7cdd6cdc8216f8386a0534962cd67))
+
 ## [1.0.3-beta.1](https://github.com/oneulddu/Retrine/compare/v1.0.2...v1.0.3-beta.1) (2026-12-17)
 
 

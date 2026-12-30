@@ -5,6 +5,17 @@
 #import "Redesigned/Kit/SGRModeFinish.h"
 #import "Redesigned/Kit/SGRTokens.h"
 
+// The covers shown lately, decoded: a list scrolled back or loaded again has them at once.
+static NSCache<NSURL *, UIImage *> *releaseCovers(void) {
+    static NSCache *covers;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        covers = [NSCache new];
+        covers.totalCostLimit = 24 * 1024 * 1024;
+    });
+    return covers;
+}
+
 @implementation SGRReleaseCard {
     SGRReleaseCover *_art;
     UILabel *_title, *_detail;
@@ -92,13 +103,16 @@
 - (void)dealloc { [_task cancel]; }
 - (void)load:(NSURL *)url {
     [_task cancel];
-    self.image = nil;
-    if (!url) { _task = nil; return; }
+    UIImage *kept = url ? [releaseCovers() objectForKey:url] : nil;
+    self.image = kept;
+    if (!url || kept) { _task = nil; return; }
     __weak SGRReleaseCover *weakSelf = self;
     __block __weak NSURLSessionDataTask *request;
     _task = [NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         if (error || !data.length || ![response isKindOfClass:NSHTTPURLResponse.class] || ((NSHTTPURLResponse *)response).statusCode != 200) return;
         UIImage *image = [[UIImage imageWithData:data] imageByPreparingForDisplay];
+        CGImageRef bitmap = image.CGImage;
+        if (image) [releaseCovers() setObject:image forKey:url cost:bitmap ? CGImageGetBytesPerRow(bitmap) * CGImageGetHeight(bitmap) : 0];
         dispatch_async(dispatch_get_main_queue(), ^{
             SGRReleaseCover *cover = weakSelf;
             if (cover && cover->_task && cover->_task == request) cover.image = image;

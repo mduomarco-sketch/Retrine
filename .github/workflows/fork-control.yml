@@ -1,23 +1,23 @@
 name: Fork control run 2
 on:
   push:
-    branches: [test/control2]
+    branches: [test/control3]
 permissions:
   contents: read
 concurrency:
-  group: fork-control2
+  group: fork-control3
   cancel-in-progress: true
 jobs:
   compare:
     name: ${{ matrix.ref }} part ${{ matrix.part }}
-    runs-on: macos-26-intel
+    runs-on: macos-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {ref: test/base, part: 1, names: "Appearance accent,Lyrics state and concurrent walk"}
-          - {ref: test/head, part: 1, names: "Appearance accent,Lyrics state and concurrent walk"}
+          - {ref: test/base, part: 1, names: "Player field palette,Playlist chip row,Podcast chapters menu,Now playing bar text,Player footer route,Player floating pills,Lyrics menu translation,Artist artwork"}
+          - {ref: test/head, part: 1, names: "Player field palette,Playlist chip row,Podcast chapters menu,Now playing bar text,Player footer route,Player floating pills,Lyrics menu translation,Artist artwork"}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

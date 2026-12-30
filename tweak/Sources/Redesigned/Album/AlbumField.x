@@ -221,11 +221,12 @@ static void clearCards(UIView *cell) {
 - (void)layoutSubviews {
     %orig;
     UIView *cell = (UIView *)self;
+    BOOL track = SGRIsTrackContent(((UICollectionViewCell *)cell).contentView.subviews.firstObject);
     if (isPageCell(cell)) {
         SGRClearCellPaint(cell);
-        if (!SGRIsTrackContent(((UICollectionViewCell *)cell).contentView.subviews.firstObject)) SGRLiftGrays(cell);
+        if (!track) SGRLiftGrays(cell);
     }
-    if (SGRAlbumPageOf(cell)) clearCards(cell);
+    if (!track && SGRAlbumPageOf(cell)) clearCards(cell);   // a song's row holds no card
 }
 %end
 

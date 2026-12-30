@@ -405,6 +405,7 @@ static BOOL arrived(NSArray *song, NSCountedSet<NSString *> *queued) {
 // A session's own id, and those it took over.
 - (NSArray<NSString *> *)ids:(NSString *)context { return [[context substringFromIndex:_mark.length] componentsSeparatedByString:@":"]; }
 
+// The starts still waiting are answered with no address, so whoever asked does not wait for good.
 - (void)cancelPendingPlayback {
     _startGeneration++;
 }
@@ -413,12 +414,12 @@ static BOOL arrived(NSArray *song, NSCountedSet<NSString *> *queued) {
 }
 
 - (void)start:(NSUInteger)count play:(void (^)(NSString *))play waited:(double)waited generation:(NSUInteger)generation {
-    if (generation != _startGeneration) return;
+    if (generation != _startGeneration) { play(nil); return; }
     __block BOOL over = NO;
     void (^then)(SGDJQueueNow *) = ^(SGDJQueueNow *now) {
         if (over) return;
         over = YES;
-        if (generation != self->_startGeneration) return;
+        if (generation != self->_startGeneration) { play(nil); return; }
         BOOL known = [self knowsAccount];
         BOOL nothing = now && !now.context && waited >= kNothing;   // right after a launch Spotify may still bring something back
         if (![self isNow:now] && !nothing) now = [self isNow:self->_last] ? self->_last : nil;
@@ -428,7 +429,7 @@ static BOOL arrived(NSArray *song, NSCountedSet<NSString *> *queued) {
         else [self->_player after:0.5 do:^{ [self start:count play:play waited:waited + 0.5 generation:generation]; }];
     };
     [_player readQueue:then];
-    [_player after:kLimit do:^{ if (!over && generation == self->_startGeneration) { over = YES; play(nil); } }];
+    [_player after:kLimit do:^{ if (!over) { over = YES; play(nil); } }];
 }
 
 // A new session's address, with what waits in `now` stored. It names the sessions it took the place of.

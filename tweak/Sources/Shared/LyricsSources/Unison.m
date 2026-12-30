@@ -43,29 +43,32 @@ SGLyricsAsk SGUnisonAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
             done(nil);
             return;
         }
-        NSString *song = data[@"song"], *artist = data[@"artist"];
-        if (!SGLyricsRecordFit([song isKindOfClass:NSString.class] ? @[song] : @[], [artist isKindOfClass:NSString.class] ? @[artist] : @[], query.title, query.artist)) {
-            query.requestContext.definiteMiss = YES;
-            SGLog(@"unison: another song");
-            done(nil);
-            return;
-        }
-        // A length of null, or one that is not a number, is none to go on.
-        double duration;
-        NSInteger length = SGLyricsNumber(data[@"duration"], &duration) ? (NSInteger)duration : 0;
-        if (query.seconds > 0 && length > 0 && labs(length - query.seconds) > kLengthSlack) {
-            query.requestContext.definiteMiss = YES;
-            SGLog(@"unison: duration mismatch");
-            done(nil);
-            return;
-        }
-        SGLyricsResult *result = SGTTMLResult(data[@"lyrics"], [data[@"syncType"] isEqual:@"richsync"]);
-        if (!result) {
-            [query.requestContext noteFailure:YES];
-            done(nil);
-            return;
-        }
-        SGLog(@"unison: %lu %@ lines", (unsigned long)result.karaokeLines.count, result.wordTimed ? @"word timed" : @"line timed");
-        done(result);
+        // Matching the names and reading up to 2 MB of TTML stay off main.
+        SGLyricsTransform(^id {
+            NSString *song = data[@"song"], *artist = data[@"artist"];
+            if (!SGLyricsRecordFit([song isKindOfClass:NSString.class] ? @[song] : @[], [artist isKindOfClass:NSString.class] ? @[artist] : @[], query.title, query.artist))
+                return @"another song";
+            // A length of null, or one that is not a number, is none to go on.
+            double duration;
+            NSInteger length = SGLyricsNumber(data[@"duration"], &duration) ? (NSInteger)duration : 0;
+            if (query.seconds > 0 && length > 0 && labs(length - query.seconds) > kLengthSlack) return @"duration mismatch";
+            return SGTTMLResult(data[@"lyrics"], [data[@"syncType"] isEqual:@"richsync"]);
+        }, ^(id read) {
+            if (query.requestContext.cancelled) return;
+            if ([read isKindOfClass:NSString.class]) {
+                query.requestContext.definiteMiss = YES;
+                SGLog(@"unison: %@", read);
+                done(nil);
+                return;
+            }
+            SGLyricsResult *result = read;
+            if (!result) {
+                [query.requestContext noteFailure:YES];
+                done(nil);
+                return;
+            }
+            SGLog(@"unison: %lu %@ lines", (unsigned long)result.karaokeLines.count, result.wordTimed ? @"word timed" : @"line timed");
+            done(result);
+        });
     });
 };

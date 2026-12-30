@@ -160,7 +160,8 @@ static UIView *rings(void) {
 - (void)stop {
     _visible = NO;
     [self stopTimer];
-    [_session cancel];
+    // A swipe let go of comes back here with the song still shown: only a recognition under way is given up.
+    if (_session.state == SGMusicPreparing || _session.state == SGMusicListening || _session.state == SGMusicMatching) [_session cancel];
 }
 - (void)viewWillDisappear:(BOOL)animated {
     [super viewWillDisappear:animated];

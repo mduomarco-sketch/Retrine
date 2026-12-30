@@ -1,0 +1,57 @@
+name: Fork repeat and album
+on:
+  push:
+    branches: [test/repeat]
+permissions:
+  contents: read
+jobs:
+  pills:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - name: Pills in turns, ours and the original
+        shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          for n in 1 2 3 4 5 6 7 8 9 10; do
+            for v in ours:5853ca4cac6efd7548768683d4e03d86847f6206 original:5ad26f9947d7d3cf4c8ce3480c81eef1c89eca5d; do
+              git checkout -qf "${v#*:}"
+              sh harness/player/floating-pills-check.sh > "$RUNNER_TEMP/o" 2>&1; c=$?
+              echo "VERDICT ${v%%:*} $n exit $c $(grep '^FAIL ' "$RUNNER_TEMP/o" | head -3 | tr '\n' ';')"
+            done
+          done
+  album:
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - run: bash scripts/install-ffmpeg.sh
+      - name: Album tests on the new base
+        shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+          NAMES: "Album notes,Album counts,Album cover,Album ordinal layout,Album cover menu,UI refinements album menu,Song menu album"
+        run: |
+          for v in ours:5853ca4cac6efd7548768683d4e03d86847f6206 original:5ad26f9947d7d3cf4c8ce3480c81eef1c89eca5d; do
+            git checkout -qf "${v#*:}"
+            echo "VERDICT $v"
+            python3 scripts/harness-plan.py run --names "$NAMES" 2>&1
+          done

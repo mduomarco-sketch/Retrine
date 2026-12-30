@@ -83,6 +83,7 @@ BOOL SGFlag(NSString *key, BOOL fallback) {
     NSNumber *value = [NSUserDefaults.standardUserDefaults objectForKey:key];
     return [key isEqual:SGRKeyAccentAuto] || (value ? value.boolValue : fallback);
 }
+void SGObservePrefs(void (^changed)(void)) {}
 void SGPrefsChanged(void) {}
 NSString *SGURIString(id uri) { return [uri isKindOfClass:NSURL.class] ? [uri absoluteString] : uri; }
 UIWindow *SGAppWindow(void) { return nil; }

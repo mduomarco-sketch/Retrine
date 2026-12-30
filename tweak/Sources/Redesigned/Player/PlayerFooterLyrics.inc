@@ -88,6 +88,26 @@ void SGRPlayerLyricsChanged(void) {
     for (SGRGlyphButton *button in sg_routeButtons.allObjects) updateLyricsButton(button);
 }
 
+// What the footer's last full refresh was made for; nil asks for another.
+static NSArray *sg_footerRefreshed;
+
+// The footer laid out. The whole of SGRPlayerLyricsChanged restyles the title row and places the lyric line, whose own
+// passes lay the footer out again, so it runs when what it follows changed and otherwise only the footer's glyphs do.
+// A change in between has its own call (PlayerLyrics.x).
+static void footerLyricsLaidOut(UIView *host) {
+    NSArray *now = @[[NSValue valueWithNonretainedObject:host], [NSValue valueWithNonretainedObject:host.window],
+                     [NSValue valueWithCGSize:host.bounds.size], SGURIString(SGPlayerState().track.URI) ?: @"",
+                     @(SGRPlayerLyricsOpen()), @(SGRPlayerLyricsAvailable()), @(SGRPlayerLyricsComing()),
+                     @(SGRPlayerQueueShown()), @(SGRPlayerTwoColumns()), @(SGRPlayerIsTransitioning())];
+    if (![now isEqualToArray:sg_footerRefreshed]) {
+        sg_footerRefreshed = now;
+        SGRPlayerLyricsChanged();
+        return;
+    }
+    markQueueGlyph(YES);
+    for (SGRGlyphButton *button in sg_routeButtons.allObjects) updateLyricsButton(button);
+}
+
 @interface SGRLyricsFooterButton : SGRGlyphButton
 @end
 
@@ -95,6 +115,7 @@ static void routeWindowChanged(SGRGlyphButton *button);
 @implementation SGRLyricsFooterButton
 - (void)didMoveToWindow {
     [super didMoveToWindow];
+    sg_footerRefreshed = nil;   // the player opened or closed
     routeWindowChanged(self);
     if (self.window) updateLyricsButton(self);
 }

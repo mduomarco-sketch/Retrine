@@ -356,7 +356,8 @@ static CGImageRef displayImage(CGImageRef raw, AVPlayerItem *item) CF_RETURNS_RE
 - (void)attachVideo {
     _video = [AVPlayerLayer playerLayerWithPlayer:_player];
     _video.videoGravity = AVLayerVideoGravityResizeAspectFill;
-    [self refreshVideoSize];
+    // The item is not ready yet, so asking its size here would read the file on the main thread as the page opens.
+    // revealWhenReady takes the size before the video shows.
     [self layoutMedia];
     _video.opacity = 0;
     [_layer addSublayer:_video];

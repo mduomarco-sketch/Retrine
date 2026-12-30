@@ -90,8 +90,9 @@ static BOOL storeARL(NSString *arl) {
     sg_generation++;
     [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsCredentialDidChange object:nil];
     NSMutableArray *order = [SGLyricsOrder() mutableCopy];
-    [order removeObject:@"deezer"];
-    if (arl.length) [order addObject:@"deezer"];
+    // A new cookie for a source already in the order keeps the place the listener gave it.
+    if (!arl.length) [order removeObject:@"deezer"];
+    else if (![order containsObject:@"deezer"]) [order addObject:@"deezer"];
     [NSUserDefaults.standardUserDefaults setObject:NSUUID.UUID.UUIDString forKey:@"spotifyglass.lyrics.pixie.deezerRevision"];
     SGLyricsSetOrder(order);
     return YES;

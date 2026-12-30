@@ -118,6 +118,8 @@ SGLyricsAsk SGGeniusAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
             NSNumber *song = parsed[@"song"];
             if (!song) {
                 SGLog(@"genius: no matching song");
+                // Hits that are all other songs answer the question; no reply, or one that made no sense, does not.
+                if (!query.requestContext.failed && ![parsed[@"empty"] boolValue]) query.requestContext.definiteMiss = YES;
                 done(nil);
                 return;
             }

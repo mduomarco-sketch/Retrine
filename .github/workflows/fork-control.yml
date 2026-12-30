@@ -1,11 +1,11 @@
-name: Fork control run
+name: Fork control run 2
 on:
   push:
-    branches: [test/control]
+    branches: [test/control2]
 permissions:
   contents: read
 concurrency:
-  group: fork-control
+  group: fork-control2
   cancel-in-progress: true
 jobs:
   compare:
@@ -16,10 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {ref: test/base, part: 1, names: "Album cover,Artist cut-out Play,Clover shaders,Lyrics menu translation,Now playing bar text,Player floating pills,Player footer route,Player title style,Podcast chapters menu"}
-          - {ref: test/base, part: 2, names: "Album cover choices,Artist profiles,Home shortcut tiles,M6 page rules,Player field palette,Player footer disc,Player speed label,Playlist chip row,Redesigned themes"}
-          - {ref: test/head, part: 1, names: "Album cover,Artist cut-out Play,Clover shaders,Lyrics menu translation,Now playing bar text,Player floating pills,Player footer route,Player title style,Podcast chapters menu"}
-          - {ref: test/head, part: 2, names: "Album cover choices,Artist profiles,Home shortcut tiles,M6 page rules,Player field palette,Player footer disc,Player speed label,Playlist chip row,Redesigned themes"}
+          - {ref: test/base, part: 1, names: "Appearance accent,Lyrics state and concurrent walk"}
+          - {ref: test/head, part: 1, names: "Appearance accent,Lyrics state and concurrent walk"}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

@@ -2671,6 +2671,16 @@ static void run(void) {
     checkJPEG(1024, 88);
     [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationDidEnterBackgroundNotification object:nil];
     check(![covers objectForKey:key], @"background suspension drops cached artwork");
+    // Back in the app with that cache empty: the row repaints before its cover can be read again, here never.
+    UIImage *drawnCover = shown(path);
+    offline = YES;
+    [screen performSelector:@selector(repaintVisibleArtwork)];
+    check(drawnCover && shown(path) == drawnCover, @"a row keeps the cover it shows while the emptied cache fetches it again");
+    drained = NO;
+    CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, ^{ drained = YES; });
+    until(@"offline repaint delivered", ^BOOL { return drained; });
+    check(shown(path) == drawnCover, @"and keeps it when that fetch fails");
+    offline = NO;
     fetchedCover = savedCover;
     // The closed Music page lays out the local empty state without fetching a snapshot.
     MusicQueueCheck *music = [[MusicQueueCheck alloc] initMusicStyle];

@@ -503,11 +503,18 @@ static void crossfade(CALayer *layer, NSString *key, id from) {
     [layer addAnimation:fade forKey:key];
 }
 
+// Converting to the screen and back rounds differently from one step of a scroll to the next.
+static BOOL samePlace(CGRect a, CGRect b) {
+    static const CGFloat slack = 0.01;
+    return fabs(a.origin.x - b.origin.x) < slack && fabs(a.origin.y - b.origin.y) < slack &&
+           fabs(a.size.width - b.size.width) < slack && fabs(a.size.height - b.size.height) < slack;
+}
+
 // The stretch of the wash where `stretch` is: a color already up crossfades into a new one, a first one fades in.
 static void paint(SGRSearchWashStretch *stretch, UIColor *color, CGFloat end, BOOL fade) {
     CGRect span = onScreen(stretch);
     BOOL recolored = ![stretch.paintedColor isEqual:color];
-    if (!recolored && CGRectEqualToRect(span, stretch.paintedSpan) && end == stretch.paintedEnd) return;
+    if (!recolored && samePlace(span, stretch.paintedSpan) && fabs(end - stretch.paintedEnd) < 0.01) return;
     CGFloat alpha = CGColorGetAlpha(color.CGColor);
     NSMutableArray *colors = [NSMutableArray arrayWithCapacity:kWashStops + 1];
     NSMutableArray<NSNumber *> *locations = [NSMutableArray arrayWithCapacity:kWashStops + 1];
@@ -1223,13 +1230,14 @@ static NSHashTable<UICollectionView *> *resultLists;
     if (!row) {
         if (none) clear(list);
         else if (wash.refreshing) detachRow(wash);
-        updateResultGlow(list, nil);
+        // The wash keeps its color while the top row is only scrolled away, and the glow over it does too.
+        updateResultGlow(list, none || !sg_color ? nil : wash.color);
         return;
     }
     if (wash.row == row && !wash.refreshing) {
         wash.resultPath = path;
         show(wash, NO);
-        updateResultGlow(list, wash.color);
+        updateResultGlow(list, sg_color ? wash.color : nil);
         return;
     }
     if (sg_color && list.backgroundView && list.backgroundView != wash.lower) return;
@@ -1253,7 +1261,7 @@ static NSHashTable<UICollectionView *> *resultLists;
     inspect(wash, row, nil);
     wash.refreshing = NO;
     show(wash, NO);
-    updateResultGlow(list, wash.color);
+    updateResultGlow(list, sg_color ? wash.color : nil);
 }
 // Another tab, the page popped or covered: nothing of the wash waits off screen for the list to come back.
 - (void)didMoveToWindow {

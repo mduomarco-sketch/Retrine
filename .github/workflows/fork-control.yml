@@ -1,0 +1,37 @@
+name: Fork control run
+on:
+  push:
+    branches: [test/control]
+permissions:
+  contents: read
+concurrency:
+  group: fork-control
+  cancel-in-progress: true
+jobs:
+  compare:
+    name: ${{ matrix.ref }} part ${{ matrix.part }}
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ref: test/base, part: 1, names: "Album cover,Artist cut-out Play,Clover shaders,Lyrics menu translation,Now playing bar text,Player floating pills,Player footer route,Player title style,Podcast chapters menu"}
+          - {ref: test/base, part: 2, names: "Album cover choices,Artist profiles,Home shortcut tiles,M6 page rules,Player field palette,Player footer disc,Player speed label,Playlist chip row,Redesigned themes"}
+          - {ref: test/head, part: 1, names: "Album cover,Artist cut-out Play,Clover shaders,Lyrics menu translation,Now playing bar text,Player floating pills,Player footer route,Player title style,Podcast chapters menu"}
+          - {ref: test/head, part: 2, names: "Album cover choices,Artist profiles,Home shortcut tiles,M6 page rules,Player field palette,Player footer disc,Player speed label,Playlist chip row,Redesigned themes"}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - uses: ./.github/actions/setup-clover
+      - run: bash scripts/install-ffmpeg.sh
+      - shell: bash
+        env:
+          THEOS: ${{ github.workspace }}/theos
+          NAMES: ${{ matrix.names }}
+        run: python3 scripts/harness-plan.py run --names "$NAMES"

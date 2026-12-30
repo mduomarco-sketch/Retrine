@@ -139,7 +139,8 @@ static void watchLayers(NSHashTable<CALayer *> *observed, NSHashTable<CALayer *>
     [self refresh];
 }
 - (void)observeValueForKeyPath:(NSString *)key ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    if (context == &scrollKey) [self refresh];
+    // A scroll matters only as it brings the clip into view or takes it out.
+    if (context == &scrollKey) { if ((_player != nil) != [self visible]) [self refresh]; }
     else if (context == &layerKey || context == &hierarchyKey) {
         _rebind |= [key isEqual:@"sublayers"];
         if (_scheduled) return;

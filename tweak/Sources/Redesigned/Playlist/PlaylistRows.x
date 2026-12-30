@@ -929,10 +929,8 @@ static void installChipRow(void) {
     sg_hideCuration = SGEnabled(SGRKeyPlaylistHideCuration);
     sg_playlistLists = [NSHashTable weakObjectsHashTable];
     __block NSUInteger lastMask = playlistRowPrefsMask();
-    [NSNotificationCenter.defaultCenter addObserverForName:NSUserDefaultsDidChangeNotification object:nil queue:nil
-                                                usingBlock:^(NSNotification *note) {
+    SGObservePrefs(^{
         dispatch_async(dispatch_get_main_queue(), ^{
-            SGPrefsChanged();
             NSUInteger mask = playlistRowPrefsMask();
             if (mask == lastMask) return;
             lastMask = mask;
@@ -944,7 +942,7 @@ static void installChipRow(void) {
                 [list.collectionViewLayout invalidateLayout];
             }
         });
-    }];
+    });
     if (SGBelowiOS26() || SGHidden(SGRKeyPlaylistGlassChips)) {
         Class chip = NSClassFromString(@"_TtC25PlaylistMixing_ElementKit28MixingTransitionCustomButton") ?: NSClassFromString(@"PlaylistMixing_ElementKit.MixingTransitionCustomButton");
         if (chip) %init(SGRMixChip, MixingTransitionCustomButton = chip);

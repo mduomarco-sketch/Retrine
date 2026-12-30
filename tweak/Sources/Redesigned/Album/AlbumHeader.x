@@ -2333,10 +2333,8 @@ static void followHeaderPrefs(UIView *header) {
                 if (page && [note.object isEqual:headerURI(known, page)]) [page setNeedsLayout];
             }
         }];
-        [NSNotificationCenter.defaultCenter addObserverForName:NSUserDefaultsDidChangeNotification object:nil queue:nil
-                                                    usingBlock:^(NSNotification *note) {
+        SGObservePrefs(^{
             dispatch_async(dispatch_get_main_queue(), ^{
-                SGPrefsChanged();
                 BOOL on = SGEnabled(SGRKeyAlbumArtistPicture);
                 BOOL full = SGRPageFullCover(SGRKeyAlbumFullCover);
                 SGRAlbumNotesPlace place = SGRAlbumNotesWhere();
@@ -2368,7 +2366,7 @@ static void followHeaderPrefs(UIView *header) {
                     }
                 }
             });
-        }];
+        });
     });
     [headers addObject:header];
 }

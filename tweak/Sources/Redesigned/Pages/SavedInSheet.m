@@ -190,6 +190,8 @@ static void dismissSheetFrom(UIView *view) {
 @property (nonatomic, strong) SGRSavedInSelection *selection;
 @property (nonatomic) BOOL stylingList;
 @property (nonatomic, weak) UITableView *observedList;
+@property (nonatomic, copy) NSArray *styledList;   // the list as its last whole pass left it
+@property (nonatomic) CGPoint styledOffset;
 @end
 @implementation SGRSavedInTopBar
 - (instancetype)init {
@@ -2022,6 +2024,14 @@ void SGRSavedInStyleList(UITableView *list) {
     styleList(list, bar ? mainViewIn(container) : nil, bar, NO);
 }
 
+// A scroll lays the list out on every frame. With the same rows in sight, none of them waiting for a pass of its own,
+// only the offset has changed: a row coming in, a tap or a theme styles through its own call.
+static BOOL onlyScrolled(UITableView *list, SGRSavedInTopBar *bar, NSArray *now) {
+    if (!bar || CGPointEqualToPoint(list.contentOffset, bar.styledOffset) || ![now isEqualToArray:bar.styledList]) return NO;
+    for (UITableViewCell *cell in list.visibleCells) if (cell.layer.needsLayout) return NO;
+    return YES;
+}
+
 static void styleList(UITableView *list, UIView *sheet, SGRSavedInTopBar *bar, BOOL fromSheet) {
     bar.stylingList = YES;
     if (isSheetWash(list)) {
@@ -2037,6 +2047,16 @@ static void styleList(UITableView *list, UIView *sheet, SGRSavedInTopBar *bar, B
     SGRSavedInInk ink = inkFor(list, palette, style);
     // A detent drag lays out the table as its viewport changes. Only the parent pass owns that viewport.
     if (!fromSheet && sheet && bar) alignInitialListOffset(list, SGRSheetAround(bar.container) ?: bar.container);
+    NSArray *now = @[list, [NSValue valueWithCGSize:list.bounds.size], [NSValue valueWithCGSize:list.contentSize], @(style),
+                     palette ?: (id)NSNull.null, ink.primary ?: (id)NSNull.null, ink.accent ?: (id)NSNull.null,
+                     list.subviews, list.indexPathsForVisibleRows ?: @[]];
+    if (!fromSheet && onlyScrolled(list, bar, now)) {
+        bar.styledOffset = list.contentOffset;
+        bar.stylingList = NO;
+        return;
+    }
+    bar.styledList = now;
+    bar.styledOffset = list.contentOffset;
     CGFloat thickness = hairlineThickness(list);
     SGRSavedInSelection *selection = bar.selection;
     if ((selection.pendingAdds.count || selection.pendingRemovals) && !selection.hadSaved) selection.visibleSaved = [NSCountedSet set];

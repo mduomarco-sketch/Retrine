@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   kit:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 90
     env:
       THEOS: ${{ github.workspace }}/theos

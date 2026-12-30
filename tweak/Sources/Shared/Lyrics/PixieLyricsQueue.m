@@ -254,7 +254,8 @@ static void removeTracks(NSSet *ids, BOOL all) {
     removeProjection(all ? nil : tracks,nil);
 }
 static void budget(unsigned long long room) {
-    if (room > writableBytes) {
+    // Only songs that found no room have anything to gain from more of it.
+    if (room > writableBytes && (!writableBytes || capacity.count)) {
         [pending addObjectsFromArray:verified.allObjects];
         [capacity removeAllObjects];
     }
@@ -752,8 +753,16 @@ __attribute__((constructor)) static void install(void) {
                 });
             });
         }];
+        // Any write in the app comes here, Spotify's included: only one that changes what the queue reads is its own.
         [nc addObserverForName:NSUserDefaultsDidChangeNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-            dispatch_async(dispatch_get_main_queue(), ^{ SGPrefsChanged(); SGPixieLyricsSettingsChanged(); });
+            dispatch_async(dispatch_get_main_queue(), ^{
+                static NSArray *last;
+                SGPrefsChanged();
+                NSArray *now = @[@(enabled()), @(SGFlag(SGKeyPixieLyricsPaused,NO)), lookupOptions() ?: @[]];
+                if ([now isEqualToArray:last]) return;
+                last = now;
+                SGPixieLyricsSettingsChanged();
+            });
         }];
         for (NSString *name in @[SGLyricsPinDidChangeNotification,SGLyricsSourceChosenNotification,SGLyricsDidReloadNotification]) {
             [nc addObserverForName:name object:nil queue:nil usingBlock:^(NSNotification *n) {

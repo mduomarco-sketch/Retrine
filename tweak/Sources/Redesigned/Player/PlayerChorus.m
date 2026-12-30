@@ -179,7 +179,7 @@ static NSArray<NSValue *> *ranges(NSArray<SGKaraokeLine *> *lines) {
     NSInteger start = NSNotFound;
     BOOL hasBracketHeading = NO;
     // The track watcher may not have updated SGKaraokeDelayMs's current track yet.
-    NSInteger delay = SGInt(SGKeyLyricsDelay, 0) + SGLyricsTrackOffsetMs(sg_track) + SGLyricsRouteOffsetMs();
+    NSInteger delay = SGLyricsDelayMs() + SGLyricsTrackOffsetMs(sg_track) + SGLyricsRouteOffsetMs();
     for (SGKaraokeLine *line in lines) {
         if (line.timing == SGKaraokeTimingNone) continue;
         NSString *text = SGKaraokeSourceText(line);

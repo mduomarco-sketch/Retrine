@@ -1,0 +1,105 @@
+name: Fork suite
+on:
+  push:
+    branches: ['test/suite*']
+permissions:
+  contents: read
+concurrency:
+  group: fork-suite-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  UPSTREAM_BASE: 173ad6be3b11344cc68135553ddc204449f0cc3c
+  DIFF_BASE: 3e30cb19e22208ebdf216456eb3f5326e2f28cf6
+  HEAD_SHA: 3556a3b02457b2f0d2a12bd26c29712b534027a5
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          git checkout -q "$HEAD_SHA"
+          scripts/check-layers.sh
+          python3 scripts/check-strings.py
+          python3 scripts/check-repo-rules.py
+      - id: plan
+        run: |
+          git diff --no-renames --name-only "$DIFF_BASE" "$HEAD_SHA" > "$RUNNER_TEMP/changed"
+          HARNESS_PLAN_BASE="$DIFF_BASE" python3 scripts/harness-plan.py plan --changed-from "$RUNNER_TEMP/changed" --github-output "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+  harness:
+    name: Harnesses ${{ matrix.shard }}
+    needs: plan
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        if: matrix.theos
+        with:
+          logos-only: 'true'
+      - uses: ./.github/actions/setup-clover
+        if: contains(matrix.harnesses, 'Clover shaders')
+      - run: bash scripts/install-ffmpeg.sh
+        if: contains(matrix.harnesses, 'Album cover choices') || contains(matrix.harnesses, 'Header decoder suspension') || contains(matrix.harnesses, 'Local cover election') || contains(matrix.harnesses, 'Lossless coordinator')
+      - if: contains(matrix.harnesses, 'Header decoder suspension') || contains(matrix.harnesses, 'Local cover election')
+        run: |
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/header-pixels"
+          "$RUNNER_TEMP/header-pixels/bin/python" -m pip install --only-binary=:all: Pillow==11.3.0
+          echo "MOTION_PIXELS_PYTHON=$RUNNER_TEMP/header-pixels/bin/python" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/header-pixels/bin" >> "$GITHUB_PATH"
+      - name: Ours, then the original for what failed
+        shell: bash
+        env:
+          THEOS: ${{ github.workspace }}/theos
+          NAMES: ${{ matrix.harnesses }}
+        run: |
+          set +e -o pipefail
+          failed() { grep -E '^\| .* \| FAIL \|' "$1" | sed -E 's/^\| (.*) \| FAIL \|.*/\1/' | sort -u | paste -sd, -; }
+          once() { git checkout -qf "$1" && python3 scripts/harness-plan.py run --names "$2" 2>&1 | tee "$3"; }
+          git checkout -qf "$HEAD_SHA" || exit 2
+          once "$HEAD_SHA" "$NAMES" "$RUNNER_TEMP/a"; code=$?
+          bad=$(failed "$RUNNER_TEMP/a")
+          if [ -z "$bad" ]; then echo "VERDICT all passed (exit $code)"; exit $code; fi
+          once "$UPSTREAM_BASE" "$bad" "$RUNNER_TEMP/b"
+          grep -E '^\| .* \| [A-Z]+ \|' "$RUNNER_TEMP/b" > "$RUNNER_TEMP/btable"
+          only=$(comm -23 <(tr , '\n' <<<"$bad" | sort) <(failed "$RUNNER_TEMP/b" | tr , '\n' | sort) | paste -sd, -)
+          echo "VERDICT failed on ours: $bad"
+          echo "VERDICT original results: $(tr '\n' ';' < "$RUNNER_TEMP/btable")"
+          [ -z "$only" ] && { echo "VERDICT nothing fails only on ours"; exit 0; }
+          once "$HEAD_SHA" "$only" "$RUNNER_TEMP/c"
+          again=$(failed "$RUNNER_TEMP/c")
+          echo "VERDICT failed only on ours: $only; twice: ${again:-none}"
+          [ -z "$again" ]
+  kit:
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-theos
+      - uses: ./.github/actions/setup-clover
+      - uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        with:
+          go-version-file: WireGuard/go.mod
+          cache-dependency-path: WireGuard/go.sum
+      - run: python3 -B scripts/prebuilt_kit.py build --out "$RUNNER_TEMP/kit"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: prebuilt-kit
+          path: ${{ runner.temp }}/kit/retrine-prebuilt-kit.tar.gz*
+          if-no-files-found: error
+          retention-days: 14

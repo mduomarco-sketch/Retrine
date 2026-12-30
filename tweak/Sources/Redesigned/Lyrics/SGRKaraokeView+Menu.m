@@ -217,13 +217,15 @@ static NSArray<NSString *> *textsOf(NSArray<SGKaraokeLine *> *lines) {
     }
     // The song's own tools, under the languages: its timing, and which lyrics it gets. Asked as the menu opens, so
     // the heading names the timing and the source as they are then, which settle after the lines come in.
-    NSString *track = _track, *detected = _detectedLanguage;
+    NSString *track = _track;
     __weak SGRKaraokeView *weakSelf = self;
     UIDeferredMenuElement *tools = [UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
-        completion(@[SGRSongLanguageMenu(track, detected, nil), [SGRKaraokeView songToolsFor:track view:weakSelf]]);
+        completion(@[[SGRKaraokeView songToolsFor:track view:weakSelf]]);
     }];
+    UIMenu *songLanguage = SGRSongLanguageMenu(track, _detectedLanguage, nil);
     NSMutableArray<UIMenuElement *> *groups = [NSMutableArray array];
     if (items.count) [groups addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:items]];
+    [groups addObject:songLanguage];
     [groups addObject:tools];
     _extras.menu = [UIMenu menuWithChildren:groups];
     _extrasBox.hidden = _lines && !_languageReady && translatable && !SGHidden(SGKeyLyricsTranslateEverySong);

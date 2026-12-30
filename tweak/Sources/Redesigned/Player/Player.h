@@ -336,7 +336,7 @@ void SGRPlayerOpenPreviewLyrics(UIView *preview);
 // Opens the transcript of the podcast episode playing, which stands in for lyrics. NO for anything else (PlayerFooter.x).
 BOOL SGRPlayerOpenTranscript(void);
 // Called by PlayerLyrics.x whenever either of those two changed, so the footer's lyrics glyph follows
-// (PlayerFooter.x). It returns at once when nothing changed.
+// (PlayerFooter.x). It refreshes everything that follows them, changed or not.
 void SGRPlayerLyricsChanged(void);
 // The lyrics glyph of the footer, made on first ask in `host` and kept there; the ordinary player's footer
 // (PlayerFooter.x) and the AI DJ's (DJPlayer.x) share it. Only the one asked for last is followed by

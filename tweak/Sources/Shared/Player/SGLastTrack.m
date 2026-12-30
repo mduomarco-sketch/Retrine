@@ -130,6 +130,12 @@ void SGShownTrackArtwork(SGShownTrack *track, void (^done)(UIImage *image)) {
         done(sg_artwork);
         return;
     }
+    // The lock screen, the lyrics and the bar can all ask for a new song's cover before it has come.
+    static NSMutableDictionary<NSString *, NSMutableArray *> *waiting;
+    if (!waiting) waiting = [NSMutableDictionary dictionary];
+    NSString *key = url.absoluteString;
+    if (waiting[key]) { [waiting[key] addObject:[done copy]]; return; }
+    waiting[key] = [NSMutableArray arrayWithObject:[done copy]];
     void (^decode)(NSData *) = ^(NSData *data) {
         UIImage *image = data.length ? [UIImage imageWithData:data] : nil;
         image = image.imageByPreparingForDisplay ?: image;
@@ -138,7 +144,9 @@ void SGShownTrackArtwork(SGShownTrack *track, void (^done)(UIImage *image)) {
                 sg_artworkURL = [NSURL URLWithString:url.absoluteString];
                 sg_artwork = image;
             }
-            done(image);
+            NSArray *asked = waiting[key];
+            [waiting removeObjectForKey:key];   // before they run: one may ask again
+            for (void (^answer)(UIImage *) in asked) answer(image);
         });
     };
     if (url.isFileURL) {

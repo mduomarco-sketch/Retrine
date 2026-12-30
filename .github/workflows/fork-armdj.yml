@@ -1,0 +1,27 @@
+name: Fork Arm DJ
+on:
+  push:
+    branches: [test/armdj]
+permissions:
+  contents: read
+jobs:
+  dj:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - name: Ours, then the original
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          git checkout -qf 3556a3b0 && python3 scripts/harness-plan.py run --names "Retrine DJ"; a=$?
+          git checkout -qf 173ad6be && python3 scripts/harness-plan.py run --names "Retrine DJ"; b=$?
+          echo "VERDICT DJ ours=$a original=$b"
+          [ $a = 0 ] || [ $b != 0 ]
+        shell: bash --noprofile --norc {0}

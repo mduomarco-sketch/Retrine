@@ -38,11 +38,7 @@ void SGRArtistCollectTitles(UIView *root, NSMutableArray<NSString *> *releases, 
 NSString *SGRArtistRowTitle(UIView *row) {
     UIView *titleView = SGRFindByIdentifier(row, @"EncoreConsumerMobile.View.Granular.Title", NULL);
     if (!titleView) {
-        __block UIView *found = nil;
-        SGForEachView(row, ^(UIView *view) {
-            if (!found && [NSStringFromClass(view.class) containsString:@"TitleView"]) found = view;
-        });
-        titleView = found;
+        titleView = SGFirstView(row, ^BOOL(UIView *view) { return SGClassNamed(view.class, @"TitleView"); });
     }
     return SGRFirstLabelText(titleView);
 }

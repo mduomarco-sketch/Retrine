@@ -187,18 +187,23 @@ static UIImageView *guideImage(UIView *view, UILayoutGuide *guide) {
     if (![content isKindOfClass:UIListContentConfiguration.class]) return;
     SGRQueueArtwork *descriptor = _descriptors[path];
     trackCell.motionSheet = _fromBar && !_embedded ? self : nil;
-    UIImage *image;
+    UIImage *image, *kept = nil;
     if (_reordering || _finishingDrop) {
         if (content.image) return;
         image = descriptor.occurrence == [self trackAt:path] && descriptor.sourceSize ? [_covers objectForKey:descriptor.sourceSize] : nil;
     } else {
+        // The cache is emptied in the background and under memory pressure. A row already showing this cover keeps it
+        // while it is fetched again.
+        SGRQueueArtwork *drawn = objc_getAssociatedObject(cell, &kCellArtwork);
+        if (drawn.sourceSize && [drawn.sourceSize isEqual:descriptor.sourceSize] &&
+            (drawn.album == descriptor.album || [drawn.album isEqual:descriptor.album])) kept = content.image;
         objc_setAssociatedObject(cell, &kCellArtwork, descriptor, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         image = [self coverOf:descriptor forCell:cell];
     }
     // Rows can share a source URL without sharing an album or its framing.
     if (image && _hasAlbumFrames)
         image = SGPlayingArtworkStill(image, descriptor.album, [descriptor.sourceSize.firstObject isEqual:SGAlbumCoverStillURL(descriptor.album).absoluteString]);
-    image = image ?: coverPlaceholder();
+    image = image ?: kept ?: coverPlaceholder();
     if (content.image != image) {
         content.image = image;
         cell.contentConfiguration = content;

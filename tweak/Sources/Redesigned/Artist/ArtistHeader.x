@@ -329,6 +329,8 @@ static void blurReflection(CAReplicatorLayer *layer, CGFloat fold) {
 // The same view again only re-reads it.
 - (void)followArtwork:(UIImageView *)source;
 - (void)updateAppleArtwork:(UIView *)header name:(NSString *)name;
+// Whether the photo is one the listener chose, whose clip follows the header's height.
+@property (nonatomic, readonly) BOOL showsProfile;
 - (void)updateAppleArtwork:(UIView *)header name:(NSString *)name cell:(UICollectionViewCell *)cell;
 // The photo full bleed, or in a shape: `frame` in the container's coordinates, `whole` the share of its height there is
 // room for, and the name's top, where the backdrop behind it has dissolved.
@@ -369,6 +371,7 @@ static BOOL adaptivePhotoOn(void) {
     NSArray *_artistSources;
     BOOL _artistMotion;
     NSString *_artistIdentity;
+    NSString *_framingURI;             // the artist the header was last found to be, for the photo's framing
     SGRArtistArtworkRequest *_request;
     SGRArtistMotionView *_motion;
     SGArtistProfile *_profile;
@@ -594,9 +597,8 @@ static BOOL adaptivePhotoOn(void) {
         media = _shape.bounds;
     }
     _picture.frame = media;
-    NSString *uri = SGArtistIdentity(_profileHeader);
-    [SGImageFramingOverlay applyTo:_picture image:_localClip ? nil : _picture.image kind:SGImageFramingArtist uri:uri];
-    _motion.framingURI = uri;
+    [SGImageFramingOverlay applyTo:_picture image:_localClip ? nil : _picture.image kind:SGImageFramingArtist uri:_framingURI];
+    _motion.framingURI = _framingURI;
     _motion.frame = media;
     [_veil artDidLayOut];
     [CATransaction commit];
@@ -669,6 +671,8 @@ static BOOL adaptivePhotoOn(void) {
     });
 }
 
+- (BOOL)showsProfile { return _profile != nil; }
+
 - (void)sgr_showPhotoColor {
     SGRArtworkField *field = SGRArtistField(self);
     UIColor *palette = field.paletteColor;
@@ -696,7 +700,12 @@ static BOOL adaptivePhotoOn(void) {
     NSString *identity = [identifier hasPrefix:@"Components.UI.ContextMenuButton-"] ? SGRArtistURI(page, identifier) : nil;
     // Profile and account changes refresh the bound header. Its cells only contribute title evidence.
     BOOL evidenceOnly = cell && previous == header && !_profile && [_artistIdentity isEqual:identity];
-    SGArtistProfile *local = evidenceOnly ? nil : [SGArtistProfile forArtist:SGArtistIdentity(header)];
+    NSString *artist = evidenceOnly ? _framingURI : SGArtistIdentity(header);
+    if (artist != _framingURI && ![artist isEqual:_framingURI]) {
+        _framingURI = [artist copy];
+        [self setNeedsLayout];
+    }
+    SGArtistProfile *local = evidenceOnly ? nil : [SGArtistProfile forArtist:artist];
     if (local != _profile) {
         _profile = local;
         _request = [SGRArtistArtworkRequest new];
@@ -1236,15 +1245,19 @@ static void applyHeader(UIView *header, BOOL full) {
         [veil update];
     }
     // PCFF forwards hits to the content stack. Its scrolling overlay is a sibling, not a touch ancestor.
-    __weak UIView *weakHeader = header;
-    [hero updateAppleArtwork:header name:name];
-    SGArtistProfileBind(header, hero, page, info, hero.picture, ^{
-        UIView *live = weakHeader;
-        if (live) {
-            applyHeader(live, YES);
-            [objc_getAssociatedObject(live, &kBoundHeroKey) setNeedsLayout];
-        }
-    });
+    // A step of the collapse changes nothing either reads, and both look the artist up through the whole header. The
+    // listener's own photo is the exception: its clip follows the height.
+    if (full || !objc_getAssociatedObject(header, &kBoundHeroKey) || hero.showsProfile) {
+        __weak UIView *weakHeader = header;
+        [hero updateAppleArtwork:header name:name];
+        SGArtistProfileBind(header, hero, page, info, hero.picture, ^{
+            UIView *live = weakHeader;
+            if (live) {
+                applyHeader(live, YES);
+                [objc_getAssociatedObject(live, &kBoundHeroKey) setNeedsLayout];
+            }
+        });
+    }
     hero.accessibilityElementsHidden = !hero.isAccessibilityElement;
     hero.accessibilityLabel = name;
     hero.accessibilityTraits = UIAccessibilityTraitImage;

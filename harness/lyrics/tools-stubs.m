@@ -22,6 +22,7 @@ static SGLyricsResult *currentImport, *cachedImport, *kept;
 @implementation SGLyricsResult
 @end
 
+NSInteger SGLyricsDelayMs(void) { return 0; }
 BOOL SGLyricsMayHave(NSString *track) { return !SGHarnessMissing; }
 BOOL SGKaraokeLookupEnded(NSString *track) {
     return !SGKaraokeLooking(track) && (SGKaraokeLinesForTrack(track) || [track isEqual:SGHarnessCompletedLookup]);

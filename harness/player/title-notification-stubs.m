@@ -131,6 +131,7 @@ NSNotificationName const SGLyricsWordTimingDidChangeNotification = @"harness.wor
 NSNotificationName const SGRQueueSheetPlacedNotification = @"harness.queuePlaced";
 NSInteger SGLyricsTrackOffsetMs(NSString *track) { return 0; }
 NSInteger SGLyricsRouteOffsetMs(void) { return 0; }
+NSInteger SGLyricsDelayMs(void) { return 0; }
 void SGRSeekTapForget(void) {}
 BOOL SGRPlayerLyricLineOn(void) { return [NSUserDefaults.standardUserDefaults boolForKey:SGRKeyPlayerLyricLine]; }
 BOOL SGRPlayerLyricLineWanted(void) { return SGRPlayerLyricLineOn() && SGRPlayerLyricsAvailable(); }

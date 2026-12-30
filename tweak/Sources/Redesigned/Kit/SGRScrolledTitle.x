@@ -136,6 +136,22 @@ static void preserveInheritedTitle(UIViewController *page) {
     item.largeTitleDisplayMode = UINavigationItemLargeTitleDisplayModeAlways;
 }
 
+// The pop last found not to leave an artist, kept by its bar's background so its other title layouts do not look again.
+@interface SGROrdinaryPop : NSObject
+@property (nonatomic, weak) id coordinator;
+@end
+@implementation SGROrdinaryPop
+@end
+static char kOrdinaryPopKey;
+
+// Looked for by the identifier alone: classifying the page (isContentPage) climbs from every view and then watches
+// every layer, which a page about to go away has no use for.
+static BOOL leavesArtist(UIViewController *page) {
+    return SGFirstView(page.viewIfLoaded, ^BOOL(UIView *v) {
+        return [v.accessibilityIdentifier isEqualToString:@"creator-page"];
+    }) != nil;
+}
+
 @interface SGRArtistPopMask : CALayer
 @property (nonatomic, weak) id coordinator;
 @end
@@ -163,9 +179,15 @@ static void updateArtistPopBackground(UINavigationController *navigation, id<UIV
     if (!transition.isAnimated) return;
     UIViewController *from = [transition viewControllerForKey:UITransitionContextFromViewControllerKey];
     UIViewController *to = [transition viewControllerForKey:UITransitionContextToViewControllerKey];
-    if (to != navigation.topViewController || [navigation.viewControllers containsObject:from] || !isContentPage(from)) return;
-    SGRPageClassification *page = objc_getAssociatedObject(from, &kPageKey);
-    if (!SGRArtistPageOf(page.match)) return;
+    if (to != navigation.topViewController || [navigation.viewControllers containsObject:from]) return;
+    SGROrdinaryPop *ordinary = objc_getAssociatedObject(background, &kOrdinaryPopKey);
+    if (ordinary.coordinator == transition) return;
+    if (!leavesArtist(from)) {
+        ordinary = [SGROrdinaryPop new];
+        ordinary.coordinator = transition;
+        objc_setAssociatedObject(background, &kOrdinaryPopKey, ordinary, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return;
+    }
     SGRArtistPopMask *mask = [SGRArtistPopMask layer];
     mask.coordinator = transition;
     background.layer.mask = mask;

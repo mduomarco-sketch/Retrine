@@ -22,6 +22,7 @@ UIColor *SGRPageSecondary(void) { return UIColor.grayColor; }
 BOOL SGRedesignedUI(void) { return YES; }
 BOOL SGEnabled(NSString *key) { return ![key isEqual:SGRKeyAlbumHideConcerts]; }
 BOOL SGHidden(NSString *key) { return SGFlag(key, NO); }
+void SGObservePrefs(void (^changed)(void)) {}
 void SGPrefsChanged(void) {} // Fixture preferences are read directly, without a cache.
 BOOL SGClassNamed(Class cls, NSString *name) { return [NSStringFromClass(cls) containsString:name]; }
 BOOL SGClassIs(Class cls, NSString *name) { return [NSStringFromClass(cls) isEqualToString:name]; }

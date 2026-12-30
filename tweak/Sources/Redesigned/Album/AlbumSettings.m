@@ -256,7 +256,7 @@ UIViewController *SGRAlbumSettingsPage(void) {
             SGAppliesAtOnce(SGAlbumSearchBadgesRow()),
             drawn(SGOptionRow(SGL(@"settings.album.track_numbers", @"Track numbers"), nil, SGRKeyAlbumTrackNumbers), SGRMiniatureTrackNumbers),
             SGAppliesAtOnce(neutralPlaying),
-            drawn(SGAppliesAtOnce(plays), SGRMiniaturePlayCounts), SGAppliesAtOnce(source), trackArtists],
+            drawn(plays, SGRMiniaturePlayCounts), SGAppliesAtOnce(source), trackArtists],
                        SGL(@"settings.album.play_counts.sources_note", @"Your plays uses Listening stats on this phone, matched by album and track names. Spotify plays uses Spotify's track metadata and may be unavailable.")),
         SGNotedSection(SGL(@"settings.album.under_tracks", @"Under an album's tracks"), underTracks,
                        SGL(@"settings.album.under_tracks.note", @"Everything else controls sections Retrine doesn’t recognize in Spotify’s language.")),

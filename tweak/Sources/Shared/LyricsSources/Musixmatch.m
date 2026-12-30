@@ -101,6 +101,8 @@ static NSURLRequest *requestFor(NSString *method, NSDictionary<NSString *, NSStr
         [items addObject:[NSURLQueryItem queryItemWithName:name value:value]];
     }];
     url.queryItems = items;
+    // Left as it is by NSURLComponents, and read as a space by a server that takes the query as a form.
+    url.percentEncodedQuery = [url.percentEncodedQuery stringByReplacingOccurrencesOfString:@"+" withString:@"%2B"];
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url.URL cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:kTimeout];
     SGLyricsMarkRequest(request);
     [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];

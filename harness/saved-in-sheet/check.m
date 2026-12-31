@@ -32,7 +32,7 @@
 
 static NSUInteger sg_checks;
 static NSString *sg_mode, *sg_mark;
-static BOOL sg_contrast, sg_reduceMotion, sg_reduceTransparency, sg_lowPower;
+static BOOL sg_contrast, sg_reduceMotion, sg_reduceTransparency, sg_lowPower, sg_opening;
 static NSProcessInfoThermalState sg_thermalState = NSProcessInfoThermalStateNominal;
 static NSUInteger sg_flatBoxes, sg_addBoxes, sg_identifiedControls, sg_sheetPaneSurfaces, sg_surfacesIn, sg_glassEffects, sg_glassInsides;
 
@@ -108,11 +108,15 @@ UIFont *SGCategoryCappedFont(UIFontTextStyle style, UIFontWeight weight, UIConte
     return [UIFont systemFontOfSize:sizes[style].doubleValue weight:weight];
 }
 UIVisualEffect *SGRGlassEffect(void) {
+    if (sg_opening) CHECK(!UIView.areAnimationsEnabled, @"glass inherited the presentation animation");
     sg_glassEffects++;
     if (@available(iOS 26.0, *)) {
         if (!SGBelowiOS26()) return [UIGlassEffect effectWithStyle:UIGlassEffectStyleRegular];
     }
     return [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemChromeMaterialDark];
+}
+UIView *SGRGlassPane(void) {
+    return [[UIVisualEffectView alloc] initWithEffect:SGRGlassEffect()];
 }
 void SGShapeGlass(UIView *glass, CGFloat radius, BOOL capsule) {
     if (!glass) return;
@@ -592,6 +596,17 @@ static UIButton *makeAddToButton(UIView **animationOut) {
 @interface SGHarnessTransitionView : UIView @end
 @implementation SGHarnessTransitionView @end
 
+@interface SGHarnessSheetView : UIView @end
+@implementation SGHarnessSheetView
+- (void)didAddSubview:(UIView *)view {
+    [super didAddSubview:view];
+    if (!sg_opening || ![view.accessibilityIdentifier isEqual:@"SGR.SavedIn.GlassSurface"]) return;
+    UIVisualEffectView *surface = (id)view;
+    CHECK(!UIView.areAnimationsEnabled && surface.effect && surface.overrideUserInterfaceStyle == sg_pagePalette.style &&
+          CGRectContainsRect(surface.frame, self.bounds), @"mounted an unprepared sheet surface");
+}
+@end
+
 @interface SGHarnessDropShadowView : UIView @end
 @implementation SGHarnessDropShadowView @end
 
@@ -971,7 +986,7 @@ static SGHarnessSheet buildSheet(UIWindow *window, NSArray<NSArray<NSDictionary 
     UIView *dropShadowClipping = [[SGHarnessDropShadowClippingView alloc] initWithFrame:dropShadow.bounds];
     dropShadowClipping.backgroundColor = [UIColor colorWithRed:0x1C / 255.0 green:0x1C / 255.0 blue:0x1E / 255.0 alpha:0.4];
 
-    UIView *sheetView = [[UIView alloc] initWithFrame:dropShadowClipping.bounds];
+    UIView *sheetView = [[SGHarnessSheetView alloc] initWithFrame:dropShadowClipping.bounds];
     sheetView.accessibilityIdentifier = @"sheet-view";
     sheetView.backgroundColor = [UIColor colorWithRed:0x18 / 255.0 green:0x18 / 255.0 blue:0x18 / 255.0 alpha:1];
     sheetView.clipsToBounds = YES;
@@ -1922,6 +1937,124 @@ static void tapInSheet(SGHarnessSheet sheet, UIControl *control, NSString *what)
     CHECK(taps == 1, @"%@: no action delivered to %@", what, control);
 }
 
+static void checkOpeningGlass(UIVisualEffectView *glass, UIColor *color, BOOL circle, NSString *tag) {
+    CHECK([glass isKindOfClass:UIVisualEffectView.class] && glass.overrideUserInterfaceStyle == expectedStyle() &&
+          glass.effect && ![glass.layer animationForKey:@"backgroundColor"] &&
+          ![glass.contentView.layer animationForKey:@"backgroundColor"], @"%@: animated or missing glass", tag);
+    UIColor *tint = glass.contentView.backgroundColor;
+    CGFloat alpha = circle ? (SGBelowiOS26() ? 0.96 : 0.45) : 0.52;
+    if (@available(iOS 26.0, *)) {
+        if ([glass.effect isKindOfClass:UIGlassEffect.class]) {
+            tint = ((UIGlassEffect *)glass.effect).tintColor;
+            BOOL light = expectedStyle() == UIUserInterfaceStyleLight;
+            alpha = circle ? (light ? 0.40 : 0.30) : (light ? 0.52 : 0.44);
+        }
+    }
+    CHECK([tint isEqual:[color colorWithAlphaComponent:alpha]], @"%@: opening tint %@ instead of %@", tag, tint, color);
+}
+
+static void checkInitialPresentation(UIWindow *window, BOOL rtl, BOOL light) {
+    window.traitOverrides.layoutDirection = rtl ? UITraitEnvironmentLayoutDirectionRightToLeft : UITraitEnvironmentLayoutDirectionLeftToRight;
+    [window updateTraitsIfNeeded];
+    [window layoutIfNeeded];
+    SGHarnessPalette *previousPalette = sg_palette, *previousPagePalette = sg_pagePalette;
+    __typeof__(SGRThemeForView) previousThemeForView = SGRThemeForView;
+    sg_pagePalette = [SGHarnessPalette new];
+    sg_pagePalette.style = light ? UIUserInterfaceStyleLight : UIUserInterfaceStyleDark;
+    sg_pagePalette.primary = light ? UIColor.blackColor : UIColor.whiteColor;
+    sg_pagePalette.glass = light ? [UIColor colorWithRed:0.91 green:0.93 blue:0.96 alpha:1]
+                                 : [UIColor colorWithRed:0.25 green:0.16 blue:0.46 alpha:1];
+    sg_pagePalette.card = light ? UIColor.whiteColor : UIColor.darkGrayColor;
+    sg_palette = sg_pagePalette;
+    if (light) {
+        sg_palette = [SGHarnessPalette new];
+        sg_palette.style = UIUserInterfaceStyleDark;
+        sg_palette.glass = UIColor.darkGrayColor;
+        sg_palette.primary = UIColor.whiteColor;
+    }
+    SGRThemeForView = paletteForView;
+    NSString *tag = [NSString stringWithFormat:@"opening/%@/%@", light ? @"light" : @"purple", rtl ? @"rtl" : @"ltr"];
+    SGHarnessSheet sheet = buildSheet(window, @[@[
+        @{@"kind": @"Playlist", @"title": @"First", @"indicator": @"add", @"saved": @NO}
+    ]], NO);
+    sheet.data.hideSearchHeader = YES;
+    _TtC34PlaylistCuration_AddToPlaylistImpl11ATPMainView *main = (id)sheet.sheet;
+    UIView *header = main.header;
+    main.header = nil;
+    main.headerTop = 80;
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[header]];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.frame = CGRectMake(0, 48, kWidth, 32);
+    [main insertSubview:stack belowSubview:main.list];
+    findById(header, @"SavedInHeaderAddToPlaylist.NewPlaylistButton").translatesAutoresizingMaskIntoConstraints = NO;
+    findById(header, @"SavedInHeaderAddToPlaylist.ManageDefaultsButton").translatesAutoresizingMaskIntoConstraints = NO;
+    UIView *search = [[UIView alloc] initWithFrame:CGRectMake(0, 32, kWidth, 52)];
+    search.hidden = YES;
+    [stack addSubview:search];
+    UIView *bar = [[UIView alloc] initWithFrame:search.bounds];
+    bar.accessibilityIdentifier = @"Components.SearchBar";
+    [search addSubview:bar];
+    UITextField *field = [[UITextField alloc] initWithFrame:CGRectInset(bar.bounds, 16, 8)];
+    field.placeholder = @"Find playlist";
+    [bar addSubview:field];
+    [sheet.list reloadData];
+    sg_opening = YES;
+    [UIView animateWithDuration:0.5 animations:^{
+        CHECK(UIView.areAnimationsEnabled && UIView.inheritedAnimationDuration > 0, @"%@: missing presentation animation", tag);
+        [window.rootViewController.view addSubview:sheet.transitionView];
+        CHECK(sheet.container.effectiveUserInterfaceLayoutDirection ==
+              (rtl ? UIUserInterfaceLayoutDirectionRightToLeft : UIUserInterfaceLayoutDirectionLeftToRight),
+              @"%@: wrong container direction at presentation", tag);
+        [sheet.container layoutIfNeeded];
+    }];
+    sg_opening = NO;
+    checkSheetSurface(sheet, tag);
+    for (UIView *wash in @[sheet.dropShadowView, sheet.dropShadowClippingView, sheet.sheetView,
+                           sheet.washWrapper, sheet.container, main, main.list]) {
+        CHECK(![wash.layer animationForKey:@"backgroundColor"], @"%@: animated wash %@", tag, wash);
+    }
+    UIColor *fill = expectedPalette().glass;
+    if (SGBelowiOS26()) {
+        UIView *plate = findById(sheet.sheetView, @"SGR.Harness.LegacyPlate");
+        CHECK([plate.backgroundColor isEqual:fill] && ![plate.layer animationForKey:@"backgroundColor"],
+              @"%@: wrong legacy plate %@", tag, plate.backgroundColor);
+    } else {
+        checkOpeningGlass((id)findById(sheet.sheetView, @"SGR.SavedIn.GlassSurface"), fill, NO, tag);
+    }
+    for (NSString *identifier in @[@"SGR.SavedIn.CloseButton", @"SGR.SavedIn.DoneButton"]) {
+        checkOpeningGlass((id)findById(sheet.container, identifier).subviews.firstObject, fill, YES, identifier);
+    }
+    NSUInteger parentPasses = main.layoutPasses;
+    search.hidden = NO;
+    CHECK(findById(field, @"SGR.SavedIn.SearchGlass"), @"%@: unstyled search on reveal", tag);
+    stack.frame = CGRectOffset(stack.frame, 0, 12);
+    [stack setNeedsLayout];
+    [stack layoutIfNeeded];
+    CHECK(CGRectGetMinY(main.list.frame) >= CGRectGetMaxY([search convertRect:search.bounds toView:main]),
+          @"%@: stack moved over the list", tag);
+    search.frame = CGRectMake(0, 32, kWidth, 60);
+    [search setNeedsLayout];
+    [search layoutIfNeeded];
+    CHECK(CGRectGetMinY(main.list.frame) >= CGRectGetMaxY([search convertRect:search.bounds toView:main]),
+          @"%@: search expanded over the list", tag);
+    header.frame = CGRectOffset(header.frame, rtl ? -16 : 16, 0);
+    [header setNeedsLayout];
+    [header layoutIfNeeded];
+    UIView *manage = findById(header, @"SGR.SavedIn.ManageDefaultsButton");
+    CGRect action = [manage convertRect:manage.bounds toView:main];
+    CHECK(manage && !manage.hidden && (rtl ? CGRectGetMinX(action) : kWidth - CGRectGetMaxX(action)) == 16,
+          @"%@: Manage shifted with its header %@", tag, NSStringFromCGRect(action));
+    UITableViewCell *first = [main.list cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+    CGRect row = [first convertRect:first.bounds toView:main];
+    CGRect toolbar = [search convertRect:search.bounds toView:main];
+    CHECK(main.layoutPasses == parentPasses && first && CGRectGetMaxY(toolbar) > CGRectGetMaxY(stack.frame) &&
+          CGRectGetMinY(row) >= CGRectGetMaxY(toolbar), @"%@: first row %@ vs search %@", tag,
+          NSStringFromCGRect(row), NSStringFromCGRect(toolbar));
+    SGRThemeForView = previousThemeForView;
+    sg_palette = previousPalette;
+    sg_pagePalette = previousPagePalette;
+}
+
 static void checkNewPlaylistNonOverlap(UIWindow *window, BOOL rtl) {
     window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     window.traitOverrides.layoutDirection = rtl ? UITraitEnvironmentLayoutDirectionRightToLeft : UITraitEnvironmentLayoutDirectionLeftToRight;
@@ -2092,7 +2225,13 @@ static void checkNewPlaylistNonOverlap(UIWindow *window, BOOL rtl) {
     sibSearchField.placeholder = @"플레이리스트에서 찾기";
     [sibSearchWrap addSubview:sibSearchField];
     sibMain.siblingSearchContainer = sibSearchWrap;
+    sibSearchWrap.hidden = YES;
     [sibMain insertSubview:sibSearchWrap belowSubview:sibMain.list];
+    layOut(sibSheet);
+    sibSearchWrap.hidden = NO;
+    CHECK(findById(sibSearchField, @"SGR.SavedIn.SearchGlass") &&
+          CGRectGetMinY(sibMain.list.frame) >= CGRectGetMaxY(sibSearchWrap.frame),
+          @"%@: sibling search not reconciled on reveal", dir);
     layOut(sibSheet);
     HARNESS_AWAIT(sibSheet.list.visibleCells.count == 2);
     NSString *sibTag = [NSString stringWithFormat:@"overlap/%@/sibling-search", dir];
@@ -2884,6 +3023,8 @@ static void run(UIWindow *window) {
     checkOutsideSheetUnchanged(window);
     checkSheet(window, NO);
     checkSheet(window, YES);
+    checkInitialPresentation(window, NO, YES);
+    checkInitialPresentation(window, YES, NO);
     checkNewPlaylistNonOverlap(window, NO);
     checkNewPlaylistNonOverlap(window, YES);
     checkEmbeddedNavigation(window, kWidth);

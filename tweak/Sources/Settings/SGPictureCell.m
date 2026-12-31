@@ -395,9 +395,9 @@ static CGFloat noteRoom(SGModRow *row, CGFloat width) {
     NSInteger index = card.tag;
     [_strip scrollRectToVisible:CGRectInset(card.frame, -kSide, 0) animated:YES];
     if (index != get()) {
-        // The row has no key, so it is counted under its title and choices.
+        // Identified settings share their restart baseline with bulk changes.
         if (_row.needsRestart) {
-            SGRestartWillChange([NSString stringWithFormat:@"picture.%@.%@", _row.title, [_row.segments componentsJoinedByString:@"."]],
+            SGRestartWillChange(_row.searchIdentifier ?: [NSString stringWithFormat:@"picture.%@.%@", _row.title, [_row.segments componentsJoinedByString:@"."]],
                                 ^id { return @(get()); });
         }
         _row.setSegmentIndex(index);

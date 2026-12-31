@@ -358,11 +358,7 @@ static UIButtonConfiguration *chipConfiguration(NSString *title, NSString *symbo
     SGRLyricsLook current = SGRLyricsLookNow();
     if (SGRLyricsLookPresetIndex(current) == (NSInteger)i) return;
     [_feedback selectionChanged];
-    SGRLyricsLook preset = SGRLyricsLookPreset(i);
-    preset.motion = current.motion;
-    preset.anchor = current.anchor;
-    preset.context = current.context;
-    SGRSetLyricsLook(preset, self);
+    SGRSetLyricsLook(SGRLyricsLookApplyingPreset(current, i), self);
 }
 
 - (void)adjustTapped {

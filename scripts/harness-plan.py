@@ -54,6 +54,8 @@ TWEAK = "tweak/Sources"
 # Explicit weights estimate CI minutes. Mutation checks prove a check catches its
 # bug while it is written; they run by hand, not on every push.
 HARNESSES = [
+    {"name": "Apple Music preset", "dir": "music-preset", "simulator": False,
+     "run": "sh harness/music-preset/check.sh"},
     {"name": "Listening party sync", "dir": "listening-party", "simulator": False,
      "run": "sh harness/listening-party/check.sh"},
     {"name": "Listening party UI", "dir": "listening-party-ui", "simulator": True, "weight": 8, "theos": True,

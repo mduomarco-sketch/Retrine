@@ -735,7 +735,7 @@ static void rowChecks(SGModPage *root) {
     }];
     HARNESS_CHECK(look != NSNotFound);
     NSArray<SGModRow *> *rows = root.sections[look].rows;
-    HARNESS_CHECK(rows.count == 5);
+    HARNESS_CHECK(rows.count == 6);
     SGModRow *power = nil;
     for (SGModRow *row in rows) {
         HARNESS_CHECK([row.tint isEqual:UIColor.systemIndigoColor]);
@@ -1226,6 +1226,9 @@ static void addBars(UIWindow *window) {
         [self runRainbow];
     } else if ([verb isEqualToString:@"gated"]) {
         [self.nav pushViewController:gatedPage() animated:NO];
+    } else if ([verb isEqualToString:@"preset"]) {
+        extern void SGCheckMusicPreset(UINavigationController *nav);
+        SGCheckMusicPreset(self.nav);
     } else if ([verb isEqualToString:@"row-checks"]) {
         rowChecks((SGModPage *)self.nav.topViewController);
     } else if ([verb isEqualToString:@"alerts"]) {

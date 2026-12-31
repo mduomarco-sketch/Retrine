@@ -67,10 +67,7 @@
 #import "PlayerChorus.h"
 #import "Redesigned/Lyrics/LyricsLook.h"
 
-extern NSString *const SGRKeyPlayerMusicClose;
 extern NSString *const SGRKeyPlayerPullUp;
-extern NSString *const SGRKeyPlayerShrinkOnPause;
-extern void SGRPlayerRefreshCoverScale(void);
 extern void SGRPresentLyricsStyleSheet(UIViewController *owner);
 extern NSNotificationName const SGRLyricsRhymesDidChangeNotification;
 extern void SGRResetLyricsLook(id changer);

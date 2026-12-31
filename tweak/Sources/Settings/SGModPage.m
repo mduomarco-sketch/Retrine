@@ -197,6 +197,10 @@ static BOOL flagRowOn(SGModRow *row) {
     return value && [value boolValue] != row.forceOff;
 }
 
+static BOOL preferenceSwitchOn(SGModRow *row) {
+    return row.readSwitch ? row.readSwitch() : SGFlag(row.key, row.defaultOn) != row.inverted;
+}
+
 // A flag something of the mod's forces (Core/SGFlagForce.h: the redesign, the ad blocking): its row
 // shows what is forced and takes no touch, so the flag has one place to change.
 static BOOL flagRowLocked(SGModRow *row) {
@@ -924,6 +928,10 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
         [self tick];
         // Search can visit a page without tapping its row, even one prefetched just outside the screen.
         for (NSArray *rows in _shown) for (SGModRow *row in rows) {
+            if (row.key && !row.flag) {
+                UISwitch *toggle = [self switchOf:row];
+                if (toggle) toggle.on = preferenceSwitchOn(row);
+            }
             if (row.markedNewAs && !isNew(row.markedNewAs))
                 dropNew([self.tableView cellForRowAtIndexPath:[self pathOfRow:row]], row);
         }
@@ -1124,8 +1132,8 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
         BOOL beats = NO;
         if (locked) SGLockedFlagValue(row.key, &beats);
         BOOL showsLock = locked && (beats || !SGFlagOverride(row.key));
-        BOOL on = row.readSwitch ? row.readSwitch()
-            : (row.flag ? (showsLock ? lockedRowOn(row) : flagRowOn(row)) : SGFlag(row.key, row.defaultOn)) != row.inverted;
+        BOOL on = row.flag && !row.readSwitch ? (showsLock ? lockedRowOn(row) : flagRowOn(row)) != row.inverted
+                                               : preferenceSwitchOn(row);
         UIControl *toggle;
         if (row.glows) {
             SGGlowSwitch *glow = [SGGlowSwitch new];
@@ -1287,7 +1295,7 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
 - (UISwitch *)switchOf:(SGModRow *)row {
     NSIndexPath *path = [self pathOfRow:row];
     UITableViewCell *cell = path ? [self.tableView cellForRowAtIndexPath:path] : nil;
-    return cell ? (UISwitch *)controlsIn(cell).lastObject : nil;
+    return (UISwitch *)SGEndWithoutInfo(cell.accessoryView);
 }
 
 // A UISwitch or an SGGlowSwitch, both answering isOn.

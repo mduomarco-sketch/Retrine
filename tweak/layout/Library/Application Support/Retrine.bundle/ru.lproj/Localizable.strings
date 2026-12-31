@@ -3176,6 +3176,12 @@
 "settings.main.live_activity.title" = "Live Activity";
 "settings.main.lock_screen.title" = "Экран блокировки";
 "settings.main.look.header" = "Вид и навигация";
+"settings.music_preset.title" = "Пресет Apple Music";
+"settings.music_preset.customized" = "Изменён";
+"settings.music_preset.reapply" = "Применить снова";
+"settings.music_preset.restore" = "Восстановить прежние настройки";
+"settings.music_preset.confirm" = "Все изменения этих настроек после первого применения пресета будут отменены.";
+"settings.music_preset.intro" = "Переключитесь на оформление Apple Music. Галочкой отмечены настройки, которые уже совпадают. Некоторые изменения требуют перезапуска. Позже можно восстановить исходные настройки.";
 "settings.main.lyrics.title" = "Текст песни";
 "settings.main.mod.title" = "Мод";
 "settings.main.outside.header" = "Вне Spotify и устройства";
@@ -4328,6 +4334,8 @@
 "settings.player.bg_desc.visualizer" = "Звучание песни в стилях «Холмы», «Полосы», «Туманность» или «Ореол», либо синхронизированный текст в «Текст», «Постер» или «Кадр» поверх неподвижного живого фона. Выберите стиль ниже; на паузе и в тишине движение затихает.";
 "settings.player.bg_suffix" = " фон";
 "settings.player.bg_visualizer.format" = "Фон визуализатора, %@";
+"settings.player.ai_skip.subtitle" = "Учитывается только основной исполнитель: значок Spotify, биография или ваша отметка. Некоторые ИИ-треки всё же могут прозвучать.";
+"settings.player.ai_skip.title" = "Пропускать музыку ИИ";
 "settings.player.blocked_artists.title" = "Заблокированные исполнители";
 "settings.player.bottom_sheets.header" = "Нижние панели";
 "settings.player.buttons.footer" = "В плеере отображаются выбранные кнопки. Применяется после перезапуска Spotify.";
@@ -4699,7 +4707,7 @@
 "settings.search.pip.keywords" = "PiP картинка в картинке плавающий текст видео";
 "settings.search.placeholder" = "Поиск";
 "settings.search.plan_label.keywords" = "ваш тариф spotify free premium боковое меню значок фон метка аккаунт цвет текста контраст скрыть";
-"settings.search.playback.keywords" = "таймер сна заблокированные исполнители песни lossless импорт предзагрузка";
+"settings.search.playback.keywords" = "таймер сна заблокированные исполнители песни lossless импорт предзагрузка пропускать музыку ИИ AI";
 "settings.search.player.keywords" = "сейчас играет перемешать повтор жесты очередь";
 "settings.search.playlists.keywords" = "страница плейлиста обложка альбома";
 "settings.search.premium_ads_privacy.keywords" = "реклама блокировка телеметрия отслеживание конфиденциальность спонсоры";

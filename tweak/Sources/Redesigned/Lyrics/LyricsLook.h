@@ -84,6 +84,7 @@ UIMenu *SGRLyricsStyleMenu(NSString *title);
 UIViewController *SGRLyricsStylesSettingsPage(void);
 
 SGRLyricsLook SGRLyricsLookNow(void);
+NSDictionary *SGRLyricsLookValues(SGRLyricsLook look);
 void SGRSetLyricsLook(SGRLyricsLook look, id changer);
 void SGRResetLyricsLook(id changer);
 
@@ -109,6 +110,7 @@ NSString *SGRLyricsPoints(CGFloat points);
 // The presets, by name, Apple Music's first.
 NSArray<NSString *> *SGRLyricsLookPresetNames(void);
 SGRLyricsLook SGRLyricsLookPreset(NSUInteger index);
+SGRLyricsLook SGRLyricsLookApplyingPreset(SGRLyricsLook current, NSUInteger index);
 // The preset the look is, or -1 for a look of the sliders' own.
 NSInteger SGRLyricsLookPresetIndex(SGRLyricsLook look);
 // The name of the preset the look is now, or Custom.

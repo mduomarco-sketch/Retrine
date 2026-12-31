@@ -555,9 +555,8 @@ static SGRArtistCell kindOf(UIView *content, CGFloat height, BOOL fitting, UIVie
         NSString *identifier = v.accessibilityIdentifier;
         if ([v isKindOfClass:UICollectionView.class]) {
             empty = NO;
-            // The carousel dequeues its own heading during layout. Reused shelves can retain a hidden one. Only a shelf
-            // that may have to go needs it this early; the heading's own layout reports it otherwise.
-            if (fitting && SGHidden(SGRKeyArtistHideFeaturing)) [v layoutIfNeeded];
+            // The carousel dequeues its own heading during layout. Reused shelves can retain a hidden one.
+            if (fitting) [v layoutIfNeeded];
             for (UIView *child in v.subviews) {
                 if (child.hidden || !child.alpha || ![child isKindOfClass:UICollectionReusableView.class] ||
                     ([child isKindOfClass:UICollectionViewCell.class] &&

@@ -1,0 +1,29 @@
+name: Fork repeat counts
+on:
+  push:
+    branches: [test/repeat2]
+permissions:
+  contents: read
+jobs:
+  counts:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          for n in $(seq 1 20); do
+            for v in ours:5853ca4cac6efd7548768683d4e03d86847f6206 original:5ad26f9947d7d3cf4c8ce3480c81eef1c89eca5d; do
+              git checkout -qf "${v#*:}"
+              bash harness/album-counts/check.sh > "$RUNNER_TEMP/o" 2>&1; c=$?
+              echo "VERDICT ${v%%:*} $n exit $c $(grep '^FAIL' "$RUNNER_TEMP/o" | head -3 | tr '\n' ';')"
+            done
+          done

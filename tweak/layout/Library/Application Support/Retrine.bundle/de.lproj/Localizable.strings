@@ -4793,6 +4793,8 @@
 "settings.player.bg_desc.visualizer" = "Der Klang des Songs in Hills, Bars, Nebula oder Halo, oder seine synchronisierten Songtexte in Lyrics, Poster oder Cut, über statischem Flüssig-Hintergrund. Wähle unten einen Stil; bei Pause oder Stille beruhigt er sich.";
 "settings.player.bg_suffix" = " Hintergrund";
 "settings.player.bg_visualizer.format" = "Visualizer-Hintergrund, %@";
+"settings.player.ai_skip.subtitle" = "Nur der Hauptkünstler zählt: Spotifys Symbol, die Biografie oder deine Markierung. Manche KI-Musik wird trotzdem abgespielt.";
+"settings.player.ai_skip.title" = "KI-Musik überspringen";
 "settings.player.blocked_artists.title" = "Blockierte Künstler";
 "settings.player.bottom_sheets.header" = "Bottom Sheets";
 "settings.player.buttons.footer" = "Der Player zeigt die ausgewählten Tasten. Gilt nach einem Neustart von Spotify.";
@@ -5307,7 +5309,7 @@
 "settings.search.pip.keywords" = "PiP schwebende Songtexte Video";
 "settings.search.placeholder" = "Suchen";
 "settings.search.plan_label.keywords" = "dein Abo Spotify Free Premium Seitenmenü Badge Hintergrund Label Konto Textfarbe Kontrast ausblenden";
-"settings.search.playback.keywords" = "Sleep-Timer blockierte Künstler Songs Lossless Import vorausladen";
+"settings.search.playback.keywords" = "Sleep-Timer blockierte Künstler Songs Lossless Import vorausladen KI Musik überspringen AI";
 "settings.search.player.keywords" = "Aktueller Titel Zufallswiedergabe Wiederholen Gesten Warteschlange";
 "settings.search.playlists.keywords" = "Playlist-Seite Albumcover";
 "settings.search.premium_ads_privacy.keywords" = "Werbung Anzeigen blockieren Telemetrie Tracking Datenschutz Sponsoren";

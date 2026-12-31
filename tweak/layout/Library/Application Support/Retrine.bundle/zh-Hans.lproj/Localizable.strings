@@ -4330,6 +4330,8 @@
 "settings.player.bg_desc.visualizer" = "以“山峦”“条形”“星云”或“光晕”呈现歌曲声音，或以“歌词”“海报”“剪切”呈现同步歌词，叠加在静止的流体背景之上。在下方选择样式；暂停或静音时会静止下来。";
 "settings.player.bg_suffix" = " 背景";
 "settings.player.bg_visualizer.format" = "可视化背景，%@";
+"settings.player.ai_skip.subtitle" = "仅根据主要艺人的 Spotify 徽章、简介或你的标记判断。部分 AI 音乐仍可能播放。";
+"settings.player.ai_skip.title" = "跳过 AI 音乐";
 "settings.player.blocked_artists.title" = "已屏蔽的艺人";
 "settings.player.bottom_sheets.header" = "底部面板";
 "settings.player.buttons.footer" = "播放器显示所选的按钮，重启 Spotify 后生效。";
@@ -4701,7 +4703,7 @@
 "settings.search.pip.keywords" = "画中画 悬浮 歌词 视频";
 "settings.search.placeholder" = "搜索";
 "settings.search.plan_label.keywords" = "你的套餐 Spotify Free Premium 侧边栏 徽章 背景 标签 账户 文字 颜色 对比度 隐藏";
-"settings.search.playback.keywords" = "睡眠定时器 已屏蔽 艺人 歌曲 无损 导入 提前加载 预加载";
+"settings.search.playback.keywords" = "睡眠定时器 已屏蔽 艺人 歌曲 无损 导入 提前加载 预加载 跳过 AI 音乐 人工智能";
 "settings.search.player.keywords" = "正在播放 随机播放 重复 手势 播放队列";
 "settings.search.playlists.keywords" = "歌单 页面 专辑 封面";
 "settings.search.premium_ads_privacy.keywords" = "广告 屏蔽 遥测 跟踪 隐私 赞助内容";

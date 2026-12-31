@@ -4252,6 +4252,8 @@
 "settings.player.bg_desc.visualizer" = "Âm thanh bài hát ở dạng Đồi sóng, Cột nhạc, Tinh vân hoặc Hào quang, hoặc lời bài hát đồng bộ ở dạng Lời bài hát, Áp phích hoặc Cắt chữ, trên nền Lưu chuyển giữ tĩnh. Chọn một kiểu bên dưới; hiệu ứng sẽ lắng xuống khi tạm dừng hoặc im lặng.";
 "settings.player.bg_suffix" = " nền";
 "settings.player.bg_visualizer.format" = "Nền hiệu ứng hình ảnh, %@";
+"settings.player.ai_skip.subtitle" = "Chỉ xét nghệ sĩ chính dựa trên huy hiệu Spotify, tiểu sử hoặc nhãn bạn đặt. Một số bài nhạc AI vẫn có thể được phát.";
+"settings.player.ai_skip.title" = "Bỏ qua nhạc AI";
 "settings.player.blocked_artists.title" = "Nghệ sĩ đã chặn";
 "settings.player.bottom_sheets.header" = "Bảng trượt từ dưới lên";
 "settings.player.buttons.footer" = "Trình phát hiển thị các nút đã chọn. Áp dụng sau khi bạn khởi động lại Spotify.";
@@ -4623,7 +4625,7 @@
 "settings.search.pip.keywords" = "PiP hình trong hình lời bài hát nổi video";
 "settings.search.placeholder" = "Tìm kiếm";
 "settings.search.plan_label.keywords" = "gói của bạn spotify free premium ngăn bên huy hiệu nền nhãn tài khoản màu chữ tương phản ẩn";
-"settings.search.playback.keywords" = "hẹn giờ tắt nghệ sĩ đã chặn bài hát lossless nhập tải trước";
+"settings.search.playback.keywords" = "hẹn giờ tắt nghệ sĩ đã chặn bài hát lossless nhập tải trước bỏ qua nhạc AI";
 "settings.search.player.keywords" = "đang phát trộn bài lặp lại cử chỉ hàng đợi";
 "settings.search.playlists.keywords" = "trang playlist ảnh bìa album";
 "settings.search.premium_ads_privacy.keywords" = "quảng cáo chặn đo từ xa theo dõi quyền riêng tư tài trợ";

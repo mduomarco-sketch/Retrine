@@ -4275,6 +4275,8 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.player.bg_desc.visualizer" = "Zvuk skladby ve stylech Kopce, Sloupce, Mlhovina nebo Halo, nebo její synchronizovaný text ve stylech Text, Plakát nebo Střih, přes nehybné Tekuté pozadí. Styl vyber níže; při pozastavení nebo tichu se uklidní.";
 "settings.player.bg_suffix" = " pozadí";
 "settings.player.bg_visualizer.format" = "Pozadí Vizualizér, %@";
+"settings.player.ai_skip.subtitle" = "U hlavního interpreta se bere v úvahu označení ze Spotify, životopis nebo tvoje označení. Některá hudba vytvořená AI se může přesto přehrát.";
+"settings.player.ai_skip.title" = "Přeskakovat hudbu vytvořenou AI";
 "settings.player.blocked_artists.title" = "Blokovaní interpreti";
 "settings.player.bottom_sheets.header" = "Spodní okna";
 "settings.player.buttons.footer" = "Přehrávač zobrazí vybraná tlačítka. Projeví se po restartu Spotify.";
@@ -4683,7 +4685,7 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.search.pip.keywords" = "PiP plovoucí text video";
 "settings.search.placeholder" = "Hledat";
 "settings.search.plan_label.keywords" = "tarif spotify free premium postranní panel odznak pozadí označení účet barva textu kontrast skrýt";
-"settings.search.playback.keywords" = "časovač spánku blokovaní interpreti skladby bezeztrátový import načítat napřed";
+"settings.search.playback.keywords" = "časovač spánku blokovaní interpreti skladby bezeztrátový import načítat napřed přeskakovat hudbu AI";
 "settings.search.player.keywords" = "právě hraje náhodně opakovat gesta fronta";
 "settings.search.playlists.keywords" = "playlist stránka album obal cover art";
 "settings.search.premium_ads_privacy.keywords" = "reklamy blokovat telemetrie sledování soukromí sponzoři";

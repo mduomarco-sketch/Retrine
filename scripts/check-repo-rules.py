@@ -30,6 +30,7 @@ KEY_EXCEPTIONS = {
     },
     "Shared/ArtistProfile/SGArtistAIBadge.h": {
         "SGKeyArtistAIBadge": "retrine.artist.aiBadge",
+        "SGKeyArtistAISkip": "retrine.artist.aiSkip",
         "SGKeyArtistAIOverrides": "retrine.artist.aiOverrides",
     },
     "Redesigned/Player/Player.h": {

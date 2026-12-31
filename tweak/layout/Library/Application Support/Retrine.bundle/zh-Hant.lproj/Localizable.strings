@@ -4486,6 +4486,8 @@
 "settings.player.bg_desc.visualizer" = "以「山巒」「條形」「星雲」或「光暈」呈現歌曲聲音，或以「歌詞」「海報」「剪下」呈現同步歌詞，疊加在靜止的流體背景之上。在下方選擇樣式；暫停或靜音時會靜止下來。";
 "settings.player.bg_suffix" = " 背景";
 "settings.player.bg_visualizer.format" = "可視化背景，%@";
+"settings.player.ai_skip.subtitle" = "僅依據主要藝人的 Spotify 徽章、簡介或你的標記判斷。部分 AI 音樂仍可能播放。";
+"settings.player.ai_skip.title" = "略過 AI 音樂";
 "settings.player.blocked_artists.title" = "已封鎖的藝人";
 "settings.player.bottom_sheets.header" = "底部面板";
 "settings.player.buttons.footer" = "播放器顯示所選的按鈕，重新啟動 Spotify 後生效。";
@@ -4945,7 +4947,7 @@
 "settings.search.pip.keywords" = "子母畫面 懸浮 歌詞 影片";
 "settings.search.placeholder" = "搜尋";
 "settings.search.plan_label.keywords" = "你的方案 Spotify Free Premium 側邊欄 徽章 背景 標籤 帳號 文字 顏色 對比度 隱藏";
-"settings.search.playback.keywords" = "睡眠計時器 已封鎖 藝人 歌曲 無損 匯入 提前載入 預載入";
+"settings.search.playback.keywords" = "睡眠計時器 已封鎖 藝人 歌曲 無損 匯入 提前載入 預載入 略過 AI 音樂 人工智慧";
 "settings.search.player.keywords" = "正在播放 隨機播放 重複 手勢 播放佇列";
 "settings.search.playlists.keywords" = "播放清單 頁面 專輯 封面";
 "settings.search.premium_ads_privacy.keywords" = "廣告 封鎖 遙測 追蹤 隱私權 贊助內容";

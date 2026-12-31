@@ -4149,6 +4149,8 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.player.bg_desc.visualizer" = "Dźwięk utworu jako Hills, Bars, Nebula lub Halo albo zsynchronizowany tekst jako Lyrics, Poster lub Cut na nieruchomym Fluid. Wybierz styl poniżej; zatrzymuje się przy pauzie lub ciszy.";
 "settings.player.bg_suffix" = " tło";
 "settings.player.bg_visualizer.format" = "Tło wizualizatora, %@";
+"settings.player.ai_skip.subtitle" = "Liczy się tylko główny wykonawca: plakietka Spotify, biografia lub Twoje oznaczenie. Niektóre utwory AI mogą nadal być odtwarzane.";
+"settings.player.ai_skip.title" = "Pomijaj muzykę AI";
 "settings.player.blocked_artists.title" = "Zablokowani wykonawcy";
 "settings.player.bottom_sheets.header" = "Panele dolne";
 "settings.player.buttons.footer" = "Odtwarzacz pokazuje wybrane przyciski. Działa po ponownym uruchomieniu Spotify.";
@@ -4553,7 +4555,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.search.pip.keywords" = "PiP pływający tekst wideo";
 "settings.search.placeholder" = "Szukaj";
 "settings.search.plan_label.keywords" = "twój plan spotify free premium panel boczny plakietka tło etykieta konto kolor tekstu kontrast ukryj";
-"settings.search.playback.keywords" = "wyłącznik czasowy zablokowani wykonawcy utwory bezstratne import wczytuj wcześniej";
+"settings.search.playback.keywords" = "wyłącznik czasowy zablokowani wykonawcy utwory bezstratne import wczytuj wcześniej pomijaj muzykę AI";
 "settings.search.player.keywords" = "teraz odtwarzane losowe powtarzanie gesty kolejka";
 "settings.search.playlists.keywords" = "strona playlisty okładka albumu";
 "settings.search.premium_ads_privacy.keywords" = "reklamy blokuj telemetria śledzenie prywatność sponsorzy";

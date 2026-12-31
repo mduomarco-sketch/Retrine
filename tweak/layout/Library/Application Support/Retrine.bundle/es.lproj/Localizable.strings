@@ -4330,6 +4330,8 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.player.bg_desc.visualizer" = "El sonido de la canción en Colinas, Barras, Nebulosa o Halo, o su letra sincronizada en Letras, Póster o Corte, sobre Fluido fijo. Elige un estilo abajo; se detiene en pausa o en silencio.";
 "settings.player.bg_suffix" = " de fondo";
 "settings.player.bg_visualizer.format" = "Fondo visualizador, %@";
+"settings.player.ai_skip.subtitle" = "Solo se comprueba al artista principal según la insignia de Spotify, su biografía o tu etiqueta. Puede que suene música de IA.";
+"settings.player.ai_skip.title" = "Saltar música de IA";
 "settings.player.blocked_artists.title" = "Artistas bloqueados";
 "settings.player.bottom_sheets.header" = "Hojas inferiores";
 "settings.player.buttons.footer" = "El reproductor muestra los botones seleccionados. Se aplica tras reiniciar Spotify.";
@@ -4701,7 +4703,7 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.search.pip.keywords" = "PiP letras flotantes vídeo";
 "settings.search.placeholder" = "Buscar";
 "settings.search.plan_label.keywords" = "tu plan spotify free premium panel lateral insignia fondo etiqueta cuenta color contraste ocultar";
-"settings.search.playback.keywords" = "temporizador artistas bloqueados canciones sin pérdida importar precargar";
+"settings.search.playback.keywords" = "temporizador artistas bloqueados canciones sin pérdida importar precargar saltar música de IA AI";
 "settings.search.player.keywords" = "reproduciendo ahora aleatorio repetir gestos cola";
 "settings.search.playlists.keywords" = "página playlist portada álbum";
 "settings.search.premium_ads_privacy.keywords" = "anuncios bloquear telemetría rastreo privacidad patrocinadores";

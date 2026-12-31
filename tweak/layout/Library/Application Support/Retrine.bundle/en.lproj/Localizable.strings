@@ -4775,6 +4775,8 @@
 "settings.player.add_button.star" = "Star";
 "settings.player.add_button.subtitle" = "The player's add button beside the song title, next to the ⋯, as a star, Spotify's checkmark or a heart. The ⋯ menu then leaves out its add item. Applies after you restart Spotify.";
 "settings.player.add_button.title" = "Add button";
+"settings.player.ai_skip.subtitle" = "Checks only the main artist using Spotify’s badge, their bio or your label. Some AI music may still play.";
+"settings.player.ai_skip.title" = "Skip AI music";
 "settings.player.artwork.header" = "Artwork";
 "settings.player.artwork_background.title" = "Artwork background";
 "settings.player.audio_quality.footer" = "Applies at once. Tap the badge for the sample rate and where the song comes from. With Lossless files on, it still shows what Spotify streams, not your file.";
@@ -5317,7 +5319,7 @@
 "settings.search.pip.keywords" = "PiP floating lyrics video";
 "settings.search.placeholder" = "Search";
 "settings.search.plan_label.keywords" = "your plan spotify free premium side drawer badge background label account text color colour contrast hide";
-"settings.search.playback.keywords" = "sleep timer blocked artists songs lossless import load ahead prefetch";
+"settings.search.playback.keywords" = "sleep timer blocked artists songs lossless import load ahead prefetch skip AI music";
 "settings.search.player.keywords" = "now playing shuffle repeat gestures queue";
 "settings.search.playlists.keywords" = "playlist page album cover";
 "settings.search.premium_ads_privacy.keywords" = "ads adverts block telemetry tracking privacy sponsors";

@@ -4232,6 +4232,8 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.player.bg_desc.visualizer" = "Звук пісні в стилях «Пагорби», «Смуги», «Туманність» або «Ореол», або її синхронізовані тексти в «Текстах», «Постері» чи «Вирізі», поверх завмерлого «Плинного». Виберіть стиль нижче; на паузі або в тиші він заспокоюється.";
 "settings.player.bg_suffix" = " фон";
 "settings.player.bg_visualizer.format" = "Фон-візуалізатор, %@";
+"settings.player.ai_skip.subtitle" = "Враховується лише основний виконавець: значок Spotify, біографія або ваша позначка. Деякі треки, створені ШІ, усе ж можуть звучати.";
+"settings.player.ai_skip.title" = "Пропускати музику ШІ";
 "settings.player.blocked_artists.title" = "Заблоковані виконавці";
 "settings.player.bottom_sheets.header" = "Нижні панелі";
 "settings.player.buttons.footer" = "Плеєр показує вибрані кнопки. Застосовується після перезапуску Spotify.";
@@ -4635,7 +4637,7 @@ Copyright (c) GD Studio (у README рік не вказано)
 "settings.search.pip.keywords" = "PiP плаваючі тексти відео";
 "settings.search.placeholder" = "Пошук";
 "settings.search.plan_label.keywords" = "ваш тариф spotify free premium бічна панель значок фон позначка акаунт текст колір контраст приховати";
-"settings.search.playback.keywords" = "таймер сну заблоковані виконавці пісні lossless імпорт завантажувати наперед попереднє завантаження";
+"settings.search.playback.keywords" = "таймер сну заблоковані виконавці пісні lossless імпорт завантажувати наперед попереднє завантаження пропускати музику ШІ AI";
 "settings.search.player.keywords" = "зараз грає перемішати повтор жести черга";
 "settings.search.playlists.keywords" = "плейлист сторінка альбом обкладинка";
 "settings.search.premium_ads_privacy.keywords" = "реклама блокування телеметрія відстеження приватність спонсори";

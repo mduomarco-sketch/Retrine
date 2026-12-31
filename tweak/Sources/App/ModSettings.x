@@ -62,6 +62,7 @@
 #import "Shared/LyricsPiP/LyricsPiP.h"
 #import "Shared/Lossless/SGLossless.h"
 #import "Shared/ArtistBlock/ArtistBlock.h"
+#import "Shared/ArtistProfile/SGArtistAIBadge.h"
 #import "Core/SGOptionalWork.h"
 #if SG_WIREGUARD
 #import "Shared/WireGuard/SGWGSettingsController.h"
@@ -410,10 +411,11 @@ static SGRootSettingsPage *modSettingsPage(void) {
     autoMix.value = ^NSString *{ return SGAutoMixSummary(); };
     SGModRow *playback = foundBy(pageRow(SGL(@"settings.playback.title", @"Playback & local files"), @"play.square.stack.fill", UIColor.systemIndigoColor,
         ^UIViewController *{ return SGPlaybackSettingsPage(); }), namedFor(@"playback"),
-        SGL(@"settings.search.playback.keywords", @"sleep timer blocked artists songs lossless import load ahead prefetch"));
+        SGL(@"settings.search.playback.keywords", @"sleep timer blocked artists songs lossless import load ahead prefetch skip AI music"));
     playback.value = ^NSString *{
         if (SGFlag(SGKeyLossless, NO)) return SGL(@"settings.lossless.files.title", @"Lossless files");
         if (SGFlag(SGKeyArtistBlock, NO)) return SGL(@"settings.player.blocked_artists.title", @"Blocked artists");
+        if (SGFlag(SGKeyArtistAISkip, NO)) return SGL(@"settings.player.ai_skip.title", @"Skip AI music");
         if (SGEnabled(SGKeyLoadAhead)) return SGL(@"settings.load_ahead.title", @"Load ahead");
         return nil; // No master switch: a timer or blocked song can still be in effect.
     };

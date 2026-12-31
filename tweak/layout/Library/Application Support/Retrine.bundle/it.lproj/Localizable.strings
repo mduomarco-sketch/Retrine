@@ -4521,6 +4521,8 @@
 "settings.player.bg_desc.visualizer" = "Il suono del brano in Colline, Barre, Nebulosa o Alone, oppure i testi sincronizzati in Testi, Poster o Taglio, sopra Fluido fermo. Scegli uno stile qui sotto; si calma in pausa o silenzio.";
 "settings.player.bg_suffix" = " sfondo";
 "settings.player.bg_visualizer.format" = "Sfondo visualizzatore, %@";
+"settings.player.ai_skip.subtitle" = "Conta solo l’artista principale: il badge di Spotify, la biografia o la tua etichetta. Alcuni brani generati dall’IA potrebbero comunque essere riprodotti.";
+"settings.player.ai_skip.title" = "Salta la musica generata dall’IA";
 "settings.player.blocked_artists.title" = "Artisti bloccati";
 "settings.player.bottom_sheets.header" = "Fogli inferiori";
 "settings.player.buttons.footer" = "Il lettore mostra i pulsanti selezionati. Si applica dopo il riavvio di Spotify.";
@@ -4941,7 +4943,7 @@
 "settings.search.pip.keywords" = "PiP testi flottanti video";
 "settings.search.placeholder" = "Cerca";
 "settings.search.plan_label.keywords" = "tuo piano spotify free premium menu laterale badge sfondo etichetta account colore testo contrasto nascondi";
-"settings.search.playback.keywords" = "timer spegnimento artisti bloccati brani lossless importa precaricamento";
+"settings.search.playback.keywords" = "timer spegnimento artisti bloccati brani lossless importa precaricamento salta musica IA AI";
 "settings.search.player.keywords" = "in riproduzione casuale ripeti gesti coda";
 "settings.search.playlists.keywords" = "pagina playlist copertina album";
 "settings.search.premium_ads_privacy.keywords" = "pubblicità annunci blocca telemetria tracciamento privacy sponsor";

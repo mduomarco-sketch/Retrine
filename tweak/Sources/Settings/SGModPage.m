@@ -443,6 +443,11 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
     }
 }
 
+// SGPage's own, called when the page's colors change.
+@interface SGPage (Theme)
+- (void)pageThemeChanged:(NSNotification *)note;
+@end
+
 @implementation SGModPage {
     SGModRow *_picking;   // the picture row a card was tapped on, while the rows that follow come in
     NSArray<SGModSection *> *_sections;
@@ -792,6 +797,16 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
     [results showBar:NO];
 }
 
+- (void)paintLead {
+    _cover.backgroundColor = SGPageBackground();
+    _fade.colors = @[(id)SGPageBackground().CGColor, (id)[SGPageBackground() colorWithAlphaComponent:0].CGColor];
+}
+
+- (void)pageThemeChanged:(NSNotification *)note {
+    [super pageThemeChanged:note];
+    [self paintLead];
+}
+
 - (void)leadWithPreview:(UIView *)preview below:(NSArray<UIView *> *)below {
     _preview = preview;
     _header = [SGLeadHeader new];
@@ -800,10 +815,9 @@ static void markRestartRows(NSArray<SGModSection *> *sections, BOOL page) {
     [_header addSubview:_header.lead];
     // Behind the preview, and on up over what the bar leaves clear.
     _cover = [UIView new];
-    _cover.backgroundColor = SGPageBackground();
     [_header.lead addSubview:_cover];
     _fade = [CAGradientLayer layer];
-    _fade.colors = @[(id)SGPageBackground().CGColor, (id)[SGPageBackground() colorWithAlphaComponent:0].CGColor];
+    [self paintLead];
     _fade.opacity = 0;
     _fade.actions = @{@"position": NSNull.null, @"bounds": NSNull.null, @"opacity": NSNull.null};
     [_header.lead.layer addSublayer:_fade];

@@ -1,0 +1,76 @@
+name: Fork repeat lyrics
+on:
+  push:
+    branches: [test/repeat3]
+permissions:
+  contents: read
+jobs:
+  state:
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          for n in $(seq 1 6); do
+            for v in ours:c673f6bc7fb50c47c573b0a24cfb3f86e39b8378 original:2278d43238663757e637c2b2524a23b26f245d44; do
+              git checkout -qf "${v#*:}"
+              python3 scripts/harness-plan.py run --names "Lyrics state and concurrent walk" > "$RUNNER_TEMP/o" 2>&1; c=$?
+              echo "VERDICT ${v%%:*} $n exit $c $(grep -E 'FAILED line|\[harness\] FAIL|^ *FAIL ' "$RUNNER_TEMP/o" | cut -c1-220 | sort -u | head -3 | tr '\n' ';')"
+              [ "$n" = 1 ] && [ $c != 0 ] && tail -15 "$RUNNER_TEMP/o"
+            done
+          done
+  gate:
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          for n in $(seq 1 6); do
+            for v in ours:c673f6bc7fb50c47c573b0a24cfb3f86e39b8378 original:2278d43238663757e637c2b2524a23b26f245d44; do
+              git checkout -qf "${v#*:}"
+              python3 scripts/harness-plan.py run --names "Player lyrics scene gate" > "$RUNNER_TEMP/o" 2>&1; c=$?
+              echo "VERDICT ${v%%:*} $n exit $c $(grep -E 'FAILED line|\[harness\] FAIL|^ *FAIL ' "$RUNNER_TEMP/o" | cut -c1-220 | sort -u | head -3 | tr '\n' ';')"
+              [ "$n" = 1 ] && [ $c != 0 ] && tail -15 "$RUNNER_TEMP/o"
+            done
+          done
+  dj:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          for n in $(seq 1 1); do
+            for v in ours:c673f6bc7fb50c47c573b0a24cfb3f86e39b8378 original:2278d43238663757e637c2b2524a23b26f245d44; do
+              git checkout -qf "${v#*:}"
+              python3 scripts/harness-plan.py run --names "Retrine DJ" > "$RUNNER_TEMP/o" 2>&1; c=$?
+              echo "VERDICT ${v%%:*} $n exit $c $(grep -E 'FAILED line|\[harness\] FAIL|^ *FAIL ' "$RUNNER_TEMP/o" | cut -c1-220 | sort -u | head -3 | tr '\n' ';')"
+              [ "$n" = 1 ] && [ $c != 0 ] && tail -15 "$RUNNER_TEMP/o"
+            done
+          done

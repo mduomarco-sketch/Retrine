@@ -194,8 +194,7 @@ static NSIndexSet *matchingRows(NSArray *lines, NSUInteger count) {
     _service = service;
     _recipient = SGLikedServiceName(service);
     if (!_url) { self.finished(SGL(@"liked.filters.storage", @"Couldn’t save filter results.")); return; }
-    if (_rescan) [self store:@{}];
-    else [self nextBatch];
+    [self nextBatch];
 }
 - (void)nextBatch {
     if (![self active]) return;
@@ -218,7 +217,8 @@ static NSIndexSet *matchingRows(NSArray *lines, NSUInteger count) {
             live.finished(failure ?: SGL(@"liked.filters.invalid", @"The AI returned an unreadable answer. Tap the filter to resume."));
             return;
         }
-        NSMutableDictionary *results = [live->_examined mutableCopy];
+        // Scanning again keeps the saved results until the first new answer is in.
+        NSMutableDictionary *results = live->_rescan && !live->_next ? [NSMutableDictionary dictionary] : [live->_examined mutableCopy];
         for (NSUInteger i = 0; i < batch.count; i++) results[batch[i]] = @([matched containsIndex:i]);
         live->_next += batch.count;
         [live store:results];

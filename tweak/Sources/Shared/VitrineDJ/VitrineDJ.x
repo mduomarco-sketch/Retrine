@@ -1587,10 +1587,14 @@ static void queueKind(NSNumber *kind, NSString *without, NSUInteger failures, SG
         SGDJSource *source = failures >= kGiveUpAfter ? nil : SGDJNextSource(able, sSet, sLast, weights(), chance);
         NSArray<SGDJSource *> *spent = [able filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"spent == YES"]];
         if (!source && failures < kGiveUpAfter && spent.count) {
-            // All of their songs were played lately: they play again, as in nextSet.
+            // All of their songs were played lately: they play again, as in nextSet, but for those still in the queue.
+            NSMutableSet<NSString *> *queued = [NSMutableSet set];
+            for (SPTPlayerTrack *track in SGPlayerState().future) if (track.URI) [queued addObject:SGURIString(track.URI)];
             NSMutableOrderedSet *recent = [NSMutableOrderedSet orderedSetWithArray:SGDJOwn()[@"recent"] ?: @[]];
             for (SGDJSource *one in spent) {
-                [recent minusSet:[NSSet setWithArray:one.tracks ?: @[]]];
+                NSMutableSet<NSString *> *again = [NSMutableSet setWithArray:one.tracks ?: @[]];
+                [again minusSet:queued];
+                [recent minusSet:again];
                 one.spent = NO;
             }
             remember(recent.array);

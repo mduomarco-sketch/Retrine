@@ -190,15 +190,9 @@ SGLyricsAsk SGNetEaseAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *
         done(nil);
         return;
     }
-    get(query.requestContext, @"cloudsearch/pc", @{@"s": [NSString stringWithFormat:@"%@ %@", title, lead], @"type": @"1", @"limit": @"10"}, nil, ^(NSDictionary *root, id parsed, NSURLResponse *response, NSError *error) {
-        [query.requestContext noteFailure:!root];
-        id result = [root[@"result"] isKindOfClass:NSDictionary.class] ? root[@"result"] : nil;
-        id songs = result[@"songs"];
-        if (root && ![songs isKindOfClass:NSArray.class] && ![result[@"songCount"] isEqual:@0])
-            [query.requestContext noteFailure:YES];
-        if ([root[@"code"] isEqual:@200] && (([songs isKindOfClass:NSArray.class] && ![songs count])
-            || (!songs && [result[@"songCount"] isEqual:@0])))
-            query.requestContext.emptyNameSearch = SGNetEaseAsk;
+    get(query.requestContext, @"cloudsearch/pc", @{@"s": [NSString stringWithFormat:@"%@ %@", title, lead], @"type": @"1", @"limit": @"10"}, ^id(NSDictionary *root) {
+        // Off main: telling ten songs' names from the track's takes many regular expressions.
+        id songs = [root[@"result"] isKindOfClass:NSDictionary.class] ? root[@"result"][@"songs"] : nil;
         // The search also answers with the artist's other songs, some as long as the track to the second, so the title
         // counts as well. When a recording names the artist directly, drop unverified other-script-artist candidates.
         __block BOOL hasVerifiedArtist = NO;
@@ -234,6 +228,16 @@ SGLyricsAsk SGNetEaseAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *
             NSString *identifier = SGLyricsDecimalID(song[@"id"]);
             if (identifier) [fitting addObject:@{@"id": identifier}];
         }
+        return fitting;
+    }, ^(NSDictionary *root, NSArray<NSDictionary *> *fitting, NSURLResponse *response, NSError *error) {
+        [query.requestContext noteFailure:!root];
+        id result = [root[@"result"] isKindOfClass:NSDictionary.class] ? root[@"result"] : nil;
+        id songs = result[@"songs"];
+        if (root && ![songs isKindOfClass:NSArray.class] && ![result[@"songCount"] isEqual:@0])
+            [query.requestContext noteFailure:YES];
+        if ([root[@"code"] isEqual:@200] && (([songs isKindOfClass:NSArray.class] && ![songs count])
+            || (!songs && [result[@"songCount"] isEqual:@0])))
+            query.requestContext.emptyNameSearch = SGNetEaseAsk;
         if (!fitting.count) SGLog(@"netease: no matching recording");
         tryLyrics(query.requestContext, title, query.artist, [fitting subarrayWithRange:NSMakeRange(0, MIN(fitting.count, kTriedSongs))], 0, nil, done);
     });

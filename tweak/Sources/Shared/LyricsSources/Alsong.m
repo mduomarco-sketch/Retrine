@@ -342,6 +342,15 @@ NSString *SGAlsongSearchTitle(NSString *title) {
 // A hit by title alone is only the track when its length is this close.
 static const NSInteger kCatalogSlackMs = 5000;
 
+static BOOL alsongLatin(NSString *text);
+static BOOL alsongMayName(NSString *found, NSString *asked);
+// Whether a catalogue song can be the track: another script is a spelling of it, but two Latin names have to agree.
+static BOOL alsongSpells(NSDictionary *song, NSString *title, NSString *artist) {
+    NSString *name = song[@"trackName"], *by = [song[@"artistName"] isKindOfClass:NSString.class] ? song[@"artistName"] : @"";
+    if (alsongLatin(name) && !alsongMayName(name, title)) return NO;
+    return !artist.length || !alsongLatin(by) || alsongMayName(by, artist);
+}
+
 // Apple's catalogue spelling of the track (the lyrs-eggsong plugin's Shazam step, through the
 // public iTunes Search API): Spotify shows a Korean listener "나나오 아카리" where ALSong files
 // "ナナヲアカリ". Title and artist first, trusting the top hit; then the title alone, only
@@ -380,12 +389,14 @@ static void alsongCatalogName(SGLyricsRequestContext *context, NSString *title, 
             NSDictionary *pick = nil;
             for (NSDictionary *song in songs) {
                 if (![song isKindOfClass:NSDictionary.class] || ![song[@"trackName"] isKindOfClass:NSString.class]) continue;
+                if (!alsongSpells(song, title, artist)) continue;
                 NSInteger length = [song[@"trackTimeMillis"] respondsToSelector:@selector(integerValue)] ? [song[@"trackTimeMillis"] integerValue] : 0;
                 if (trackMs <= 0 || labs(length - trackMs) <= kCatalogSlackMs) { pick = song; break; }
             }
             if (!pick && !titleOnly) {
                 for (NSDictionary *song in songs)
-                    if ([song isKindOfClass:NSDictionary.class] && [song[@"trackName"] isKindOfClass:NSString.class]) { pick = song; break; }
+                    if ([song isKindOfClass:NSDictionary.class] && [song[@"trackName"] isKindOfClass:NSString.class] &&
+                        alsongSpells(song, title, artist)) { pick = song; break; }
             }
             if (!pick) return nil;
             NSString *name = SGAlsongSearchTitle(pick[@"trackName"]);

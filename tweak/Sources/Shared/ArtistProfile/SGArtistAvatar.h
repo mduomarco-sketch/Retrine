@@ -1,6 +1,9 @@
 #import <UIKit/UIKit.h>
 
 void SGObserveArtistImages(void (^update)(UIImageView *, NSString *));
+// Whether any artist has a picture of the listener's own or a framing. Until one does, no image view is asked whose
+// portrait it shows. Main thread.
+void SGArtistImagesWanted(BOOL wanted);
 void SGBindStatsArtist(UICollectionViewCell *cell, NSString *uri);
 
 static inline NSString *SGArtistPortraitKey(NSString *identifier) {

@@ -291,6 +291,7 @@ static void reload(void) {
             [portraits removeObjectsForKeys:removed.allObjects];
             custom = [NSSet setWithArray:local];
             choices = uris;
+            SGArtistImagesWanted(uris.count > 0);
             refreshAll();
             resolve(0, NO);
         });

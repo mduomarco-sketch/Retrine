@@ -322,6 +322,9 @@ static void applyPhotoFade(UIView *header) {
     [CATransaction commit];
 }
 
+// The artist the header's last whole pass found, and its size then.
+static char kProfiledKey, kProfiledSizeKey;
+
 static void applyProfile(UIView *header) {
     UIView *page = artistPageOf(header);
     UIView *artwork = SGFindIdentifier(header, @"Components.Header.UI.ArtworkImage", &kArtworkKey);
@@ -331,8 +334,9 @@ static void applyProfile(UIView *header) {
         return [view isKindOfClass:UIImageView.class] && SGClassNamed(view.class, @"EncoreImageView") && view.superview == holder;
     });
     SGArtistProfileClip *local = objc_getAssociatedObject(header, &profileKey);
-    SGArtistProfile *profile = stock && header.window && page ?
-        [SGArtistProfile forArtist:SGArtistIdentity(header)] : nil;
+    NSString *artist = stock && header.window && page ? SGArtistIdentity(header) : nil;
+    objc_setAssociatedObject(header, &kProfiledKey, artist, OBJC_ASSOCIATION_COPY_NONATOMIC);
+    SGArtistProfile *profile = artist ? [SGArtistProfile forArtist:artist] : nil;
     if (local.profile != profile || (local && local.superview != holder)) {
         [local removeFromSuperview];
         UIImageView *backdrop = objc_getAssociatedObject(header, &backdropKey);
@@ -349,7 +353,7 @@ static void applyProfile(UIView *header) {
         [local show:profile header:header collapsed:CGRectIsEmpty(clip.bounds)];
     }
     __weak UIView *weakHeader = header;
-    [SGImageFramingOverlay watchStockArtist:stock uri:!profile && header.window && page ? SGArtistIdentity(header) : nil];
+    [SGImageFramingOverlay watchStockArtist:stock uri:profile ? nil : artist];
     SGArtistProfileBind(header, artwork, page, nil, stock, ^{
         UIView *live = weakHeader;
         if (live) applyProfile(live);
@@ -374,7 +378,19 @@ static void layoutArtistHeader(UIView *header) {
 }
 - (void)layoutSubviews {
     %orig;
-    layoutArtistHeader((UIView *)self);
+    UIView *header = (UIView *)self;
+    // Each step of a scroll shrinks the header. The artist is the one already found, and looking them up again reads
+    // the whole header; only a photo of the listener's own follows its height.
+    CGSize size = header.bounds.size, last = [objc_getAssociatedObject(header, &kProfiledSizeKey) CGSizeValue];
+    objc_setAssociatedObject(header, &kProfiledSizeKey, [NSValue valueWithCGSize:size], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    if (last.width == size.width && last.height != size.height && header.window &&
+        objc_getAssociatedObject(header, &kProfiledKey) && !objc_getAssociatedObject(header, &profileKey)) {
+        applyHeader(header);
+        closeUpTitle(header);
+        applyPhotoFade(header);
+        return;
+    }
+    layoutArtistHeader(header);
 }
 %end
 

@@ -82,6 +82,10 @@ static void search(SGLyricsQuery *query, NSString *keyword, NSString *title, NSS
         if (root && ![candidates isKindOfClass:NSArray.class] && ![SGLyricsField(root, @"status") isEqual:@404])
             [query.requestContext noteFailure:YES];
         empty = [candidates isKindOfClass:NSArray.class] && ![candidates count];
+        BOOL usable = NO;
+        for (id candidate in [candidates isKindOfClass:NSArray.class] ? candidates : @[])
+            if (stringIn(SGLyricsField(candidate, @"id")).length && stringIn(SGLyricsField(candidate, @"accesskey")).length) usable = YES;
+        if ([candidates isKindOfClass:NSArray.class] && !empty && !usable) [query.requestContext noteFailure:YES];
         return SGLyricsBestFirst([candidates isKindOfClass:NSArray.class] ? candidates : @[], SGLyricsFitRead, ^SGLyricsFit(NSDictionary *candidate) {
             if (![candidate isKindOfClass:NSDictionary.class]) return SGLyricsFitNone;
             if (!stringIn(candidate[@"id"]).length || !stringIn(candidate[@"accesskey"]).length) return SGLyricsFitNone;
@@ -103,7 +107,11 @@ SGLyricsAsk SGKuGouAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *re
     if (!SGLyricsBareTitle(query.title).length || !SGLyricsMatchKey(lead).length || ms < 0) { done(nil); return; }
     void (^use)(NSArray *, BOOL) = ^(NSArray *fitting, BOOL empty) {
         if (empty) query.requestContext.emptyNameSearch = SGKuGouAsk;
-        if (!fitting.count) SGLog(@"kugou: no matching recording");
+        if (!fitting.count) {
+            SGLog(@"kugou: no matching recording");
+            // Candidates that are all other recordings answer the question; a failed search does not.
+            if (!empty && !query.requestContext.failed) query.requestContext.definiteMiss = YES;
+        }
         tryLyrics(query.requestContext, fitting, 0, ^(NSArray<SGKaraokeLine *> *lines) {
             if (!lines.count) {
                 done(nil);

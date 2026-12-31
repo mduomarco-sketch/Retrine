@@ -758,7 +758,8 @@ __attribute__((constructor)) static void install(void) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 static NSArray *last;
                 SGPrefsChanged();
-                NSArray *now = @[@(enabled()), @(SGFlag(SGKeyPixieLyricsPaused,NO)), lookupOptions() ?: @[]];
+                NSArray *now = @[@(enabled()), @(SGFlag(SGKeyPixieLyricsPaused,NO)),
+                                 @(SGEnabled(SGKeyLoadAhead)), lookupOptions() ?: @[]];
                 if ([now isEqualToArray:last]) return;
                 last = now;
                 SGPixieLyricsSettingsChanged();

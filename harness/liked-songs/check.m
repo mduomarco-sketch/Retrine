@@ -2063,6 +2063,15 @@ static void checkFilterScan(void) {
         scan = prepareFilter(tracks, NO);
         expect([scan.pending isEqual:@[tracks[3]]], @"failed batch is not examined");
     }
+    __block NSString *rescanFailure = nil;
+    scan = prepareFilter(tracks, YES);
+    scan.finished = ^(NSString *error) { rescanFailure = error; };
+    startFilter(scan, songs);
+    answerFilter(nil, @"offline");
+    answerFilter = nil;
+    expect([rescanFailure isEqual:@"offline"], @"a failed scan again reports its error");
+    scan = prepareFilter(tracks, NO);
+    expect([scan.pending isEqual:@[tracks[3]]] && [[scan matchesIn:tracks] count] == 2, @"a failed scan again keeps the saved results");
     finished = NO;
     scan.finished = ^(NSString *error) { expect(!error, @"explicit empty answer"); finished = YES; };
     startFilter(scan, songs);

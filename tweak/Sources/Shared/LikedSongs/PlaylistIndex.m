@@ -12,36 +12,57 @@
     BOOL _sorted;
     NSInteger _previous;
     NSUInteger _cursor;
+    SGLikedRows *_rows;
+    SGTrackMetadata *_metadata;
+    NSArray<NSIndexPath *> *_order;
+    NSUInteger _added;
+    NSInteger _last, _direction;
+    NSString *_previousTitle;
 }
 - (instancetype)initWithRows:(SGLikedRows *)rows metadata:(SGTrackMetadata *)metadata {
+    if ((self = [self initForRows:rows metadata:metadata])) [self addRows:NSUIntegerMax];
+    return self;
+}
+- (instancetype)initForRows:(SGLikedRows *)rows metadata:(SGTrackMetadata *)metadata {
     if (!(self = [super init])) return nil;
-    UILocalizedIndexedCollation *collation = UILocalizedIndexedCollation.currentCollation;
-    _titles = collation.sectionTitles;
+    _titles = UILocalizedIndexedCollation.currentCollation.sectionTitles;
     _paths = [NSMutableArray array];
     for (NSUInteger i = 0; i < _titles.count; i++) [_paths addObject:[NSMutableArray array]];
-    NSInteger other = [_titles indexOfObject:@"#"];
-    NSInteger last = NSNotFound, direction = 0;
-    NSString *previousTitle = nil;
-    _previous = NSNotFound;
+    _rows = [rows copy];
+    _metadata = [metadata copy];
+    _order = [rows.allKeys sortedArrayUsingSelector:@selector(compare:)];
+    _last = _previous = NSNotFound;
     _sorted = YES;
-    for (NSIndexPath *path in [rows.allKeys sortedArrayUsingSelector:@selector(compare:)]) {
-        NSString *title = [metadata[rows[path]].firstObject stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    return self;
+}
+- (BOOL)addRows:(NSUInteger)count {
+    UILocalizedIndexedCollation *collation = UILocalizedIndexedCollation.currentCollation;
+    NSInteger other = [_titles indexOfObject:@"#"];
+    NSUInteger end = _added + MIN(count, _order.count - _added);
+    for (; _added < end; _added++) {
+        NSIndexPath *path = _order[_added];
+        NSString *title = [_metadata[_rows[path]].firstObject stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (!title.length) continue;
         NSInteger bucket = [collation sectionForObject:title collationStringSelector:@selector(description)];
         if (other != NSNotFound && [title rangeOfCharacterFromSet:NSCharacterSet.letterCharacterSet options:NSAnchoredSearch].location == NSNotFound)
             bucket = other;
-        if (last != NSNotFound && _sorted) {
+        if (_last != NSNotFound && _sorted) {
             // Spotify can put the symbol group at either end; its own titles still have an order.
-            NSInteger step = bucket == last ? [title localizedStandardCompare:previousTitle] :
-                (bucket == other || last == other) ? 0 : bucket > last ? 1 : -1;
-            if ((direction && step && direction != step) || (bucket != last && _paths[bucket].count)) _sorted = NO;
-            if (step) direction = step;
+            NSInteger step = bucket == _last ? [title localizedStandardCompare:_previousTitle] :
+                (bucket == other || _last == other) ? 0 : bucket > _last ? 1 : -1;
+            if ((_direction && step && _direction != step) || (bucket != _last && _paths[bucket].count)) _sorted = NO;
+            if (step) _direction = step;
         }
-        last = bucket;
-        previousTitle = title;
+        _last = bucket;
+        _previousTitle = title;
         [_paths[bucket] addObject:path];
     }
-    return self;
+    if (_added < _order.count) return NO;
+    _rows = nil;
+    _metadata = nil;
+    _order = nil;
+    _added = 0;
+    return YES;
 }
 - (NSIndexPath *)target:(NSInteger)section {
     NSArray *paths = _paths[section];
@@ -106,6 +127,18 @@ static void jump(UICollectionView *list, UIViewController *page, NSIndexPath *pa
     UITapGestureRecognizer *_tap;
     UIPanGestureRecognizer *_drag;
     BOOL _covered, _pending, _below, _visibilityPending;
+    NSUInteger _retries;
+}
+
+// Titles already asked for: the index is made again every time its page comes back.
+static NSCache<NSString *, NSArray<NSString *> *> *knownTitles(void) {
+    static NSCache *known;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        known = [NSCache new];
+        known.countLimit = 20000;
+    });
+    return known;
 }
 
 - (instancetype)initWithPage:(UIViewController *)page list:(UICollectionView *)list {
@@ -198,6 +231,7 @@ static void jump(UICollectionView *list, UIViewController *page, NSIndexPath *pa
     if (_cancel) _cancel();
     _cancel = nil;
     _rows = current;
+    _retries = 0;
     _sections = nil;
     _section = NSNotFound;
     _below = NO;
@@ -208,22 +242,57 @@ static void jump(UICollectionView *list, UIViewController *page, NSIndexPath *pa
     [self updateVisibility];
     if (!_metadata) _metadata = [NSMutableDictionary dictionary];
     [_metadata addEntriesFromDictionary:[SGLikedTracks searchMetadataIn:_page source:_list.dataSource]];
+    [self loadTitles];
+}
+- (void)loadTitles {
+    SGLikedRows *rows = _rows;
     NSMutableOrderedSet *missing = [NSMutableOrderedSet orderedSet];
-    for (NSString *uri in current.allValues) if (![_metadata[uri][0] length]) [missing addObject:uri];
+    for (NSString *uri in rows.allValues) {
+        if ([_metadata[uri][0] length]) continue;
+        NSArray *known = [knownTitles() objectForKey:uri];
+        if (known) _metadata[uri] = known;
+        else [missing addObject:uri];
+    }
     if (!missing.count) { [self ready]; return; }
+    __block BOOL failed = NO;
     __weak typeof(self) weak = self;
     _cancel = SGLoadTrackMetadata(missing.array, YES, ^(SGTrackMetadata *loaded, SGMetadataBatch status, BOOL finished) {
         SGPlaylistIndex *live = weak;
         if (!live) return;
         [live->_metadata addEntriesFromDictionary:loaded];
+        for (NSString *uri in loaded) [knownTitles() setObject:loaded[uri] forKey:uri];
+        if (status == SGMetadataFailed) failed = YES;
         if (finished) {
             live->_cancel = nil;
             [live ready];
+            if (failed) [live retryTitles:rows];
         }
     });
 }
+// Letters whose songs did not load lead nowhere, and the list may not change again while the page is open.
+- (void)retryTitles:(SGLikedRows *)rows {
+    static const NSUInteger mostRetries = 3;
+    if (_retries >= mostRetries) return;
+    _retries++;
+    __weak typeof(self) weak = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        SGPlaylistIndex *live = weak;
+        if (live.superview && live->_rows == rows && !live->_cancel) [live loadTitles];
+    });
+}
 - (void)ready {
-    _sections = [[SGTitleSections alloc] initWithRows:_rows metadata:_metadata];
+    [self build:[[SGTitleSections alloc] initForRows:_rows metadata:_metadata] rows:_rows];
+}
+// The system's collation belongs to the main thread, so a large library is sorted a little per turn.
+- (void)build:(SGTitleSections *)sections rows:(SGLikedRows *)rows {
+    static const NSUInteger rowsPerTurn = 300;
+    if (!self.superview || _rows != rows) return;
+    if (![sections addRows:rowsPerTurn]) {
+        __weak typeof(self) weak = self;
+        dispatch_async(dispatch_get_main_queue(), ^{ [weak build:sections rows:rows]; });
+        return;
+    }
+    _sections = sections;
     self.accessibilityValue = _sections.titles.firstObject;
     [self setNeedsDisplay];
     [self setCovered:_covered];

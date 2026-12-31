@@ -449,7 +449,8 @@ static void fill(Reader reader, uint64_t end, uint64_t token, uint64_t epoch, di
         // Half a ring remains for burst pulls, scheduling and decode; source invalidations signal wake via retire().
         const uint64_t lowWater = kRing / 2;
         if (parked && buffered > lowWater) {
-            double seconds = (buffered - lowWater) / rate;
+            // AutoMix gathers a song's end at twice the speed, so look again halfway.
+            double seconds = MAX(0.05, (buffered - lowWater) / rate / 2);
             dispatch_semaphore_wait(wake, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)));
             continue;
         }

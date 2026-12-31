@@ -1825,6 +1825,14 @@ static BOOL CanRetryBlockedStart(BOOL credentialsChanged) {
 
 static void RetryPendingStart(BOOL credentialsChanged) {
     SGWGState state = SGWGCurrentState();
+    os_unfair_lock_lock(&gReadinessLock);
+    BOOL unavailable = gHandedOff && !gBlockAll && gEngineEvent == SGWGEngineUnavailable;
+    os_unfair_lock_unlock(&gReadinessLock);
+    // The engine gives up on its UDP socket after a few tries. Traffic stays blocked until it answers.
+    if (!credentialsChanged && unavailable && !gOfflinePaused && gPathSatisfied && [gKind isEqualToString:SGWGKindWireGuard]) {
+        RebindEngine();
+        return;
+    }
     if (state == SGWGStateFailed && gRetryStart) {
         if (credentialsChanged) RetryBootstrap();
         else if (gStartRetries > MaxStartRetries && !gOfflinePaused && gPathSatisfied)

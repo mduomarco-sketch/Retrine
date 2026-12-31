@@ -213,9 +213,9 @@ static void exerciseRing(NSString *directory, int rate) {
     await(arrived);
     uint64_t end = sg_ringEnd, start = sg_ringStart;
     uint64_t reading = MAX(atomic_load(&sg_readAt), start);
-    uint64_t expectedPark = (uint64_t)(((end - reading - kRing/2) / (double)rate) * NSEC_PER_SEC);
+    uint64_t expectedPark = (uint64_t)(((end - reading - kRing/2) / (double)rate / 2) * NSEC_PER_SEC); // AutoMix reads at twice the speed
     HARNESS_CHECK(llabs((int64_t)parkDelay - (int64_t)expectedPark) < NSEC_PER_SEC/1000);
-    HARNESS_CHECK(parkDelay > (rate == 44100 ? 5*NSEC_PER_SEC : 2*NSEC_PER_SEC));
+    HARNESS_CHECK(parkDelay > (rate == 44100 ? 5*NSEC_PER_SEC/2 : NSEC_PER_SEC));
     HARNESS_CHECK(end - start <= kRing - kChunk && end - start >= kRing - 2*kChunk);
     dispatch_semaphore_t owner = dispatch_semaphore_create(0), release = dispatch_semaphore_create(0);
     dispatch_async(control(), ^{ dispatch_semaphore_signal(owner); await(release); });
@@ -230,7 +230,7 @@ static void exerciseRing(NSString *directory, int rate) {
     blockAt(read, NO, YES);
     dispatch_semaphore_signal(resume);
     await(arrived);
-    HARNESS_CHECK(llabs((int64_t)parkDelay - (int64_t)(NSEC_PER_SEC/8)) < NSEC_PER_SEC/1000);
+    HARNESS_CHECK(llabs((int64_t)parkDelay - (int64_t)(NSEC_PER_SEC/16)) < NSEC_PER_SEC/1000);
     HARNESS_CHECK(sg_ringEnd == end);
     blockAt(end - kRing/2, NO, YES);
     dispatch_semaphore_signal(resume);

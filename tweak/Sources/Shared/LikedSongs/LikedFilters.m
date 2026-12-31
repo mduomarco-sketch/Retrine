@@ -24,6 +24,7 @@
     SGFilterScan *_scan;
     SGFilterChips *_chips;
     __weak UIAlertController *_alert;
+    BOOL _awake, _wasOff;
 }
 - (instancetype)initWithPage:(UIViewController *)page list:(UICollectionView *)list selection:(SGLikedSelection *)selection {
     if (!(self = [super init])) return nil;
@@ -47,7 +48,18 @@
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(defaultsChanged:) name:NSUserDefaultsDidChangeNotification object:NSUserDefaults.standardUserDefaults];
     return self;
 }
+// A scan of a large library takes minutes with nothing touched, and the phone locking would end it.
+- (void)keepAwake:(BOOL)awake {
+    if (_awake == awake) return;
+    _awake = awake;
+    UIApplication *app = UIApplication.sharedApplication;
+    if (awake) {
+        _wasOff = app.idleTimerDisabled;
+        app.idleTimerDisabled = YES;
+    } else if (!_wasOff) app.idleTimerDisabled = NO;
+}
 - (void)stop {
+    [self keepAwake:NO];
     [_scan cancel];
     _scan = nil;
     [_alert dismissViewControllerAnimated:NO completion:nil];
@@ -155,6 +167,7 @@
     [self scan:nil];
 }
 - (void)confirm {
+    [self keepAwake:NO];
     if (!_scan.pending.count) { [self showResults]; return; }
     NSString *service = SGLikedService();
     NSString *recipient = SGLikedServiceName(service);
@@ -185,6 +198,7 @@
 }
 - (void)scan:(NSString *)service {
     if (!_scan || !_page.viewIfLoaded.window) return;
+    [self keepAwake:YES];
     NSString *message = service ? nil : SGL(@"liked.search.loading", @"Searching…");
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:_scan.name message:message preferredStyle:UIAlertControllerStyleAlert];
     _alert = alert;
@@ -212,6 +226,7 @@
     }];
 }
 - (void)finished:(NSString *)problem {
+    [self keepAwake:NO];
     if (!_scan) return;
     if (problem) SGPresentInformation(_page, _scan.name, problem);
     [self showResults];

@@ -142,7 +142,9 @@ static void easeOut(CAGradientLayer *gradient, CGFloat from, CGFloat to) {
 // Full-height video needs the same untinted blur, but no reflection or color adjustment.
 - (void)layoutSoftFor:(BOOL)visible width:(CGFloat)width height:(CGFloat)height total:(CGFloat)total blurBy:(CGFloat)blurBy {
     BOOL shown = visible && width > 0 && height > 0 && _soft.filters.count;
-    _soft.hidden = !shown;
+    // Under the lyrics it would be blurred every frame only to be blurred again. Its clip stays ready for them closing.
+    _soft.hidden = !shown || (_softCovered && _veil.hidden);
+    _soft.opacity = _lyricsUp && _veil.hidden && _picture.layer.filters.count ? 0 : 1;
     if (shown && _player && !_softClip) {
         _softClip = [AVPlayerLayer layer];
         _softClip.videoGravity = AVLayerVideoGravityResizeAspectFill;

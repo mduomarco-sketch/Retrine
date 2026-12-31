@@ -104,11 +104,12 @@ SGLyricsAsk SGGeniusAsk = ^(SGLyricsQuery *query, void (^done)(SGLyricsResult *r
             BOOL empty = [sections isKindOfClass:NSArray.class];
             for (id section in empty ? sections : @[]) {
                 id hits = SGLyricsField(section, @"hits");
-                if (![hits isKindOfClass:NSArray.class] || [hits count]) empty = NO;
+                if (![hits isKindOfClass:NSArray.class]) malformed = YES;
+                if (malformed || [hits count]) empty = NO;
             }
             NSNumber *song = SGGeniusSongIn(response, title, artist);
             NSMutableDictionary *parsed = [NSMutableDictionary dictionaryWithCapacity:3];
-            if (malformed) parsed[@"malformed"] = @YES;
+            if (malformed && !song) parsed[@"malformed"] = @YES;
             if (empty) parsed[@"empty"] = @YES;
             if (song) parsed[@"song"] = song;
             return [parsed copy];

@@ -1178,6 +1178,7 @@ static void runChecks(UIWindowScene *scene) {
                                                    @"second": @{@"forgot": @{@"spotify:artist:b": @789}}}};
         [defaults setObject:djHistory forKey:SGKeyVitrineDJMemory];
         [defaults setBool:YES forKey:SGKeyVitrineDJ];
+        [defaults setBool:YES forKey:SGRKeyPlayerFooterShowStage];
         id save = [NSNotificationCenter.defaultCenter addObserverForName:SGWillRestartNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
             [defaults setObject:@{@"track":@"pending"} forKey:@"spotifyglass.lastTrack"];
         }];
@@ -1187,7 +1188,7 @@ static void runChecks(UIWindowScene *scene) {
         HARNESS_CHECK([[defaults dictionaryForKey:SGKeyVitrineDJMemory] isEqual:djHistory] && ![defaults objectForKey:SGKeyVitrineDJ]);
         HARNESS_CHECK([defaults boolForKey:SGKeyStock] && [defaults boolForKey:SGKeyOnboardingSeen]);
         HARNESS_CHECK([[defaults stringForKey:SGKeyWhatsNewSeen] isEqual:@"1.0.0"]);
-        HARNESS_CHECK(![defaults objectForKey:SGKeyTrackColors]);
+        HARNESS_CHECK(![defaults objectForKey:SGKeyTrackColors] && ![defaults objectForKey:SGRKeyPlayerFooterShowStage]);
         HARNESS_CHECK(![defaults objectForKey:SGKeyDJQueueSession] && ![defaults objectForKey:correctionsKey]);
         if (initialDomain) [defaults setPersistentDomain:initialDomain forName:domain];
         else [defaults removePersistentDomainForName:domain];

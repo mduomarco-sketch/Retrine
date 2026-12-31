@@ -455,6 +455,8 @@ static CGImageRef headOf(CGImageRef cover) CF_RETURNS_RETAINED {
     _dim.colors = dimColors(blurred, NO);
     _dimTopOnly = NO;
     [self updateDim];
+    // The foot's own blur goes over the same fade, so hiding it afterwards changes nothing on screen.
+    _soft.opacity = blurred && _veil.hidden && layer.filters.count ? 0 : 1;
     if (layer.filters) {
         __weak SGRPlayerMotionView *weakSelf = self;
         [CATransaction setCompletionBlock:^{

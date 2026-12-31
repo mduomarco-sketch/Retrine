@@ -144,6 +144,7 @@ static void easeOut(CAGradientLayer *gradient, CGFloat from, CGFloat to) {
     BOOL shown = visible && width > 0 && height > 0 && _soft.filters.count;
     // Under the lyrics it would be blurred every frame only to be blurred again. Its clip stays ready for them closing.
     _soft.hidden = !shown || (_softCovered && _veil.hidden);
+    _soft.opacity = _lyricsUp && _veil.hidden && _picture.layer.filters.count ? 0 : 1;
     if (shown && _player && !_softClip) {
         _softClip = [AVPlayerLayer layer];
         _softClip.videoGravity = AVLayerVideoGravityResizeAspectFill;

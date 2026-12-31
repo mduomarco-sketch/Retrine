@@ -33,6 +33,8 @@ static void sweepSettings(void) {
     for (NSString *key in [store persistentDomainForName:NSBundle.mainBundle.bundleIdentifier].allKeys) {
         if (![key hasPrefix:@"spotifyglass."] && ![key hasPrefix:@"retrine."]) continue;
         if ([key isEqualToString:SGKeyOnboardingSeen] || [key isEqualToString:SGKeyWhatsNewSeen]) continue;
+        // The order the listener dragged their Library pins into (PinOrder.x) is theirs, not a setting.
+        if ([key isEqualToString:@"retrine.library.pinOrder"]) continue;
         // The DJ notebooks survive a settings reset, so their per-account forget cutoffs must survive too.
         if ([key isEqual:SGKeyVitrineDJQueues] || [key isEqual:SGKeyVitrineDJMemory]) continue;
         [store removeObjectForKey:key];

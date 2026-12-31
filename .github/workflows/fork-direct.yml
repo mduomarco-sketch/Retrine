@@ -1,0 +1,30 @@
+name: Fork direct checks
+on:
+  push:
+    branches: [test/ours4]
+permissions:
+  contents: read
+jobs:
+  direct:
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-theos
+        with:
+          logos-only: 'true'
+      - shell: bash --noprofile --norc {0}
+        env:
+          THEOS: ${{ github.workspace }}/theos
+        run: |
+          say() { echo "VERDICT $1 exit $2 $(grep -E 'FAILED|\[harness\] FAIL|^ *FAIL|Error|error:|^OK|^Ran ' "$RUNNER_TEMP/o" | cut -c1-240 | head -4 | tr '\n' ';')"; [ $2 = 0 ] || tail -25 "$RUNNER_TEMP/o"; }
+          for v in ours:c673f6bc7fb50c47c573b0a24cfb3f86e39b8378 original:2278d43238663757e637c2b2524a23b26f245d44; do
+            git checkout -qf "${v#*:}"; w=${v%%:*}
+            bash harness/liked-songs/check.sh > "$RUNNER_TEMP/o" 2>&1; say "$w liked-songs" $?
+            python3 -B -m unittest discover -s scripts -p test_prebuilt_kit.py > "$RUNNER_TEMP/o" 2>&1; say "$w kit" $?
+            python3 scripts/harness-plan.py run --names "Tab organizer backup" > "$RUNNER_TEMP/o" 2>&1; say "$w backup" $?
+          done
+          exit 0

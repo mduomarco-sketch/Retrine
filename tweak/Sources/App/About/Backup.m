@@ -101,7 +101,8 @@ static BOOL isRetrineSetting(NSString *key) {
     if ([key hasPrefix:@"retrine.sing.stage."])
         return [key isEqual:SGKeyStageSeat] || SGStageLayoutRanges()[key] || stagePresetKey(key);
     return [key isEqual:SGRKeyFollowingHideNonReleases] || [key isEqual:SGRKeyFollowingHiddenReleases] ||
-        [key isEqual:SGKeyArtistAIBadge] || [key isEqual:SGKeyArtistAIOverrides];
+        [key isEqual:SGKeyArtistAIBadge] || [key isEqual:SGKeyArtistAIOverrides] ||
+        [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano];
 }
 
 // Install-local state must survive replacement as well as stay out of the exported document.
@@ -387,7 +388,8 @@ static Class settingClass(NSString *key, NSDictionary *registered) {
         [key isEqual:SGKeyVitrineDJMatch] || [key isEqual:SGKeyVitrineDJMatchFile]) return NSNumber.class;
     if ([key isEqual:SGKeyVitrineDJRequests] || [key isEqual:SGKeyVitrineDJWords] || [key isEqual:SGKeyVitrineDJPhoneVoice]) return NSString.class;
     if ([key isEqual:SGKeyLegacyGlass] || [key isEqual:SGRKeyPodcast] ||
-        [key isEqual:SGRKeyFollowingHideNonReleases] || [key isEqual:SGKeyArtistAIBadge]) return NSNumber.class;
+        [key isEqual:SGRKeyFollowingHideNonReleases] || [key isEqual:SGKeyArtistAIBadge] ||
+        [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano]) return NSNumber.class;
     if ([key isEqual:SGRKeyFollowingHiddenReleases] || [key isEqual:SGKeyArtistAIOverrides]) return NSDictionary.class;
     if (![key hasPrefix:@"spotifyglass."]) return Nil;
     NSString *name = [key substringFromIndex:@"spotifyglass.".length];
@@ -439,10 +441,14 @@ static Class settingClass(NSString *key, NSDictionary *registered) {
             "redesign.home.playingColor redesign.library.playingColor redesign.lyrics.keepMic redesign.lyrics.behindMic redesign.lyrics.progressiveBacking redesign.lyrics.tapHighlight "
             "redesign.lyricsSize.fullScreen redesign.lyricsSize.player redesign.menuIcons redesign.navbar.minimize.expandOnScrollUp redesign.nowPlayingBar.artists "
             "redesign.player.coverCD redesign.player.shrinkOnPause redesign.player.lyricLine.small redesign.player.musicClose redesign.player.queueStyle redesign.playingBars "
-            "redesign.playlist.fullCover redesign.search.resultColor redesign.search.spotifyCodes redesign.tabbar.accent" componentsSeparatedByString:@" "]];
+            "redesign.playlist.fullCover redesign.search.resultColor redesign.search.spotifyCodes redesign.tabbar.accent "
+            "episodeStep homeGradientCustom motion.lowPower motion.rainbow motion.titles redesign.home.fridayRing redesign.nowPlayingBar.compact "
+            "redesign.nowPlayingBar.motion redesign.nowPlayingBar.trackDepth redesign.player.coverShape redesign.player.coverSize redesign.player.deviceName "
+            "redesign.player.marqueeLoop redesign.player.pullUp redesign.player.smoothColors redesign.player.trackDepth redesign.tabbar.system "
+            "stats.menu stats.others" componentsSeparatedByString:@" "]];
         strings = [NSSet setWithArray:[@"font.family font.library lyrics.pip.font lyrics.openai.model lyrics.claude.model lyrics.gemini.model "
             "lyrics.openai.thinking lyrics.claude.thinking lyrics.gemini.thinking lyrics.translationPrompt planLabel.text redesign.home.topPicksFrom dsp.eq.gains dsp.compander.gains dsp.geq.nodes "
-            "dsp.geq.headphone startPage redesign.lyricsStyle visualizer.shader visualizer.shuffle.home shaderport.tabbar redesign.navbar.collapsedTrailing" componentsSeparatedByString:@" "]];
+            "dsp.geq.headphone startPage redesign.lyricsStyle visualizer.shader visualizer.shuffle.home shaderport.tabbar shaderport.player shaderport.lyrics shaderport.lockscreen redesign.navbar.collapsedTrailing" componentsSeparatedByString:@" "]];
         stringLists = [NSSet setWithArray:@[@"motion.sources", @"motion.artistSources", @"lyricsProviders", @"lyrics.knownProviders", @"redesign.lyricsTextOrder", @"navbar.split", @"redesign.navbar.split", @"appicon.hidden", @"shaderport.favorites"]];
         numberLists = [NSSet setWithArray:@[@"accent.recent", @"redesign.accent.recent", @"redesign.lyrics.autoTranslationOrder"]];
     });

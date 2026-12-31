@@ -453,7 +453,7 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
     NSDictionary *looks = @{@"retrine.player.footer.showStage": @YES, @"retrine.sing.guitar": @0.5, @"retrine.sing.piano": @0,
                             @"spotifyglass.motion.titles": @YES, @"spotifyglass.homeGradientCustom": @0x336699,
                             @"spotifyglass.redesign.nowPlayingBar.compact": @YES, @"spotifyglass.redesign.player.coverSize": @90,
-                            @"spotifyglass.stats.menu": @YES, @"spotifyglass.shaderport.player": @"Prism"};
+                            @"spotifyglass.stats.menu": @YES};
     [store removePersistentDomainForName:suite];
     importSettings(exportSettings(looks), store, @{});
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:looks]);

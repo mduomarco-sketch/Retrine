@@ -451,5 +451,36 @@ int main(void) { @autoreleasepool {
     CHECK([plays[beforeReplay].uri isEqual:upgraded] && plays[beforeReplay].ms == 60000);
     CHECK([plays[beforeReplay + 1].uri isEqual:upgraded] && plays[beforeReplay + 1].ms == 35000);
     puts("recorder: quality replay keeps one interval in both orderings while genuine repeat counts separately");
+
+    // A paused play that counts waits in its own file, and is written down only once.
+    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *kept = [support stringByAppendingPathComponent:@"Retrine/ListeningPaused.plist"];
+    BOOL (^keptIs)(BOOL) = ^BOOL(BOOL wanted) {
+        NSDate *until = [NSDate dateWithTimeIntervalSinceNow:60];
+        while ([NSFileManager.defaultManager fileExistsAtPath:kept] != wanted && until.timeIntervalSinceNow > 0)
+            [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.001]];
+        return [NSFileManager.defaultManager fileExistsAtPath:kept] == wanted;
+    };
+    NSUInteger beforePause = recordedPlays().count;
+    RecorderState *held = (RecorderState *)state(@"spotify:track:held", @"Held", @"Artist");
+    setElapsed(9600);
+    [observer playerStateDidChange:(SPTPlayerState *)held];
+    setElapsed(9640);
+    held.isPaused = YES;
+    [observer playerStateDidChange:(SPTPlayerState *)held];
+    CHECK(keptIs(YES));
+    CHECK([[NSDictionary dictionaryWithContentsOfFile:kept][@"ms"] isEqual:@40000]);
+    held.isPaused = NO;
+    [observer playerStateDidChange:(SPTPlayerState *)held];
+    CHECK(keptIs(NO));
+    setElapsed(9650);
+    held.isPaused = YES;
+    [observer playerStateDidChange:(SPTPlayerState *)held];
+    CHECK(keptIs(YES));
+    [observer playerStateDidChange:nil];
+    CHECK(keptIs(NO));
+    plays = recordedPlays();
+    CHECK(plays.count == beforePause + 1 && plays.lastObject.ms == 50000);
+    puts("recorder: a paused play is kept for the next launch until it goes on or is recorded");
     return 0;
 } }

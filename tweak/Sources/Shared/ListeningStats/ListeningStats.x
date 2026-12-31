@@ -5,7 +5,9 @@
 // announces, so that boundary is taken from the reports. A seek keeps the playbackId and splits nothing.
 //
 // A play in progress is also written down when the app terminates or the mod restarts it (SGWillRestartNotification).
-// ponytail: a play cut off by Spotify being killed is lost; position polling would catch it.
+// iOS often ends Spotify while it is paused, without a word, so a paused play that counts is also kept in a file of its
+// own until it goes on or is written down, and the next launch records what is left there.
+// ponytail: a play cut off by Spotify being killed while it plays is lost; position polling would catch it.
 #import "Core/SGCore.h"
 #import "Core/SGDataRoot.h"
 #import "Shared/Player/PlayerState.h"
@@ -65,6 +67,42 @@ static NSString *playbackIDOf(SPTPlayerState *state) {
     return playbackID.length ? playbackID : nil;
 }
 
+static NSURL *pausedFile(void) {
+    return [SGDataRoot(NSApplicationSupportDirectory) URLByAppendingPathComponent:@"ListeningPaused.plist"];
+}
+
+static dispatch_queue_t pausedQueue(void) {
+    static dispatch_queue_t queue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ queue = dispatch_queue_create("spotifyglass.listening.paused", DISPATCH_QUEUE_SERIAL); });
+    return queue;
+}
+
+static void writeDown(SGPlay *play, BOOL chosen) {
+    [SGListeningLog() record:play];
+    if (!chosen) return;
+    SGPlay *choice = [SGPlay new];
+    choice.uri = play.uri;
+    choice.title = choice.artist = choice.album = @"";
+    choice.end = play.end;
+    choice.ms = play.ms;
+    [SGListeningChosenLog() record:choice];
+}
+
+// What the last launch left paused.
+static void recordPaused(NSDictionary *kept) {
+    SGPlay *play = [SGPlay new];
+    play.uri = stringIn(kept[@"uri"]) ?: @"";
+    play.title = stringIn(kept[@"title"]);
+    play.artist = stringIn(kept[@"artist"]);
+    play.album = stringIn(kept[@"album"]) ?: @"";
+    NSNumber *end = kept[@"end"], *ms = kept[@"ms"];
+    if (!play.title.length || !play.artist.length || ![end isKindOfClass:NSNumber.class] || ![ms isKindOfClass:NSNumber.class]) return;
+    play.end = end.longLongValue;
+    play.ms = ms.longLongValue;
+    writeDown(play, [kept[@"chosen"] isEqual:@YES]);
+}
+
 @interface SGPlayRecorder : NSObject <SGPlayerStateObserver>
 @end
 
@@ -81,6 +119,7 @@ static NSString *playbackIDOf(SPTPlayerState *state) {
     BOOL _recordingEnabled;
     BOOL _chosen;
     BOOL _here;
+    BOOL _kept;   // the play is in pausedFile
 }
 
 static SGPlayRecorder *sg_recorder;
@@ -105,23 +144,40 @@ static BOOL isMusic(NSString *uri) {
     if (_duration <= 0) _duration = state.duration;
 }
 
+- (BOOL)counts {
+    return _play.title.length && _play.artist.length && SGPlayCounts(_clock.listenedSeconds, _duration);
+}
+
+- (void)keepPaused {
+    if (_kept || ![self counts]) return;
+    _kept = YES;
+    NSDictionary *play = @{@"uri": _play.uri ?: @"", @"title": _play.title, @"artist": _play.artist, @"album": _play.album ?: @"",
+                           @"end": @((int64_t)_clock.endedAt), @"ms": @((int64_t)(_clock.listenedSeconds * 1000)), @"chosen": @(_chosen)};
+    dispatch_async(pausedQueue(), ^{
+        NSURL *file = pausedFile();
+        if (file) [play writeToURL:file error:nil];
+    });
+}
+
+- (void)dropPaused {
+    if (!_kept) return;
+    _kept = NO;
+    dispatch_async(pausedQueue(), ^{
+        NSURL *file = pausedFile();
+        if (file) [NSFileManager.defaultManager removeItemAtURL:file error:nil];
+    });
+}
+
 - (void)finishAt:(NSTimeInterval)now {
-    BOOL counts = _play.title.length && _play.artist.length && SGPlayCounts(_clock.listenedSeconds, _duration);
+    BOOL counts = [self counts];
     if (_here && _play && (!counts || now > _clock.endedAt + 1) && SGHidden(SGKeyOtherPlays))
         SGOtherDeviceLeft((int64_t)now);
     if (counts) {
         _play.end = (int64_t)_clock.endedAt;
         _play.ms = (int64_t)(_clock.listenedSeconds * 1000);
-        [SGListeningLog() record:_play];
-        if (_chosen) {
-            SGPlay *choice = [SGPlay new];
-            choice.uri = _play.uri;
-            choice.title = choice.artist = choice.album = @"";
-            choice.end = _play.end;
-            choice.ms = _play.ms;
-            [SGListeningChosenLog() record:choice];
-        }
+        writeDown(_play, _chosen);
     }
+    [self dropPaused];
     _play = nil;
     _clock = nil;
     _finishedPlaybackID = _playbackID;
@@ -199,6 +255,8 @@ static BOOL isMusic(NSString *uri) {
         _clock.secondsPerPlay = speed > 0 ? _duration / speed : _duration;
     }
     [_clock setPlaying:audible elapsed:elapsed at:now];
+    if (audible) [self dropPaused];
+    else if (state.isPaused) [self keepPaused];
 }
 
 - (void)playerStateDidChange:(SPTPlayerState *)state {
@@ -212,6 +270,7 @@ static BOOL isMusic(NSString *uri) {
 
 - (void)historyErased {
     if (![SGURIString(_state.track.URI) isEqualToString:_play.uri]) _playbackID = nil;
+    [self dropPaused];
     _play = nil;
     _clock = nil;
     _recordingEnabled = SGEnabled(SGKeyListeningStats);
@@ -233,6 +292,7 @@ static BOOL isMusic(NSString *uri) {
     NSTimeInterval now = NSDate.date.timeIntervalSince1970;
     [_clock setPlaying:NO elapsed:continuousSeconds() at:now];
     [self finishAt:now];
+    dispatch_sync(pausedQueue(), ^{});   // or the next launch would record it again
     if (![SGListeningLog() drainForTermination])
         NSLog(@"[spotifyglass] history: final recorder write not confirmed before termination");
     if (sg_djChoice && ![SGListeningChosenLog() drainForTermination])
@@ -256,6 +316,14 @@ void SGListeningReplayed(int64_t at) {
     static uint_fast64_t appliedRevision;
     SGPlayRecorder *recorder = sg_recorder = [SGPlayRecorder new];
     if (!SGEnabled(SGKeyListeningStats)) SGOtherDeviceRecording(NO, (int64_t)NSDate.date.timeIntervalSince1970);
+    // First on the queue, so ahead of anything this launch keeps there.
+    dispatch_async(pausedQueue(), ^{
+        NSURL *file = pausedFile();
+        NSDictionary *kept = file ? [NSDictionary dictionaryWithContentsOfURL:file error:nil] : nil;
+        if (!kept) return;
+        [NSFileManager.defaultManager removeItemAtURL:file error:nil];
+        dispatch_async(dispatch_get_main_queue(), ^{ if (SGEnabled(SGKeyListeningStats)) recordPaused(kept); });
+    });
     SGAddPlayerStateObserver(recorder);
     [NSNotificationCenter.defaultCenter addObserver:recorder selector:@selector(playbackLocationChanged:)
         name:SGPlayerPlaybackLocationDidChangeNotification object:nil];

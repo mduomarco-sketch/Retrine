@@ -6,7 +6,8 @@
 //
 // A play in progress is also written down when the app terminates or the mod restarts it (SGWillRestartNotification).
 // iOS often ends Spotify while it is paused, without a word, so a paused play that counts is also kept in a file of its
-// own until it goes on or is written down, and the next launch records what is left there.
+// own until it goes on or is written down, and the next launch records what is left there. Its song going on after that
+// is a play of its own, as after a restart.
 // ponytail: a play cut off by Spotify being killed while it plays is lost; position polling would catch it.
 #import "Core/SGCore.h"
 #import "Core/SGDataRoot.h"
@@ -155,7 +156,9 @@ static BOOL isMusic(NSString *uri) {
                            @"end": @((int64_t)_clock.endedAt), @"ms": @((int64_t)(_clock.listenedSeconds * 1000)), @"chosen": @(_chosen)};
     dispatch_async(pausedQueue(), ^{
         NSURL *file = pausedFile();
-        if (file) [play writeToURL:file error:nil];
+        if (!file) return;
+        [NSFileManager.defaultManager createDirectoryAtURL:file.URLByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [play writeToURL:file error:nil];
     });
 }
 

@@ -348,8 +348,9 @@ __attribute__((constructor)) static void installShaderFeed(void) {
     static SGRShaderFeedObserver *observer;
     observer = [SGRShaderFeedObserver new];
     SGAddPlayerStateObserver(observer);
+    // An accent that follows the cover changes after the song does.
     for (NSString *name in @[SGRNowPlayingArtworkDidChangeNotification, SGShaderPortDidChangeNotification,
-                             UIApplicationDidBecomeActiveNotification]) {
+                             SGRAccentDidChangeNotification, UIApplicationDidBecomeActiveNotification]) {
         [NSNotificationCenter.defaultCenter addObserverForName:name object:nil queue:nil usingBlock:^(NSNotification *note) {
             if (NSThread.isMainThread) refreshFeed();
             else dispatch_async(dispatch_get_main_queue(), ^{ refreshFeed(); });

@@ -28,6 +28,8 @@ INPUTS = (
     "tweak/Sources/", "tweak/Makefile", "tweak/layout/", "extension/", "WireGuard/",
     "NativeDownloads/src/", "NativeDownloads/targets/", "NativeDownloads/tools/",
     "vendor/audio/", "vendor/clover-wgsl/", "vendor/zsign/", "icons/*.png", "scripts/build-extension.sh", "scripts/whats-new.sh",
+    # A fork's own icons are packed when the bundle is built, so a kit made without them does not match.
+    "icons/Collections/", "icons/Custom/", "icons/Custom.zip", "icons/omit.txt", "scripts/icon_pack.py",
     "scripts/build-appgroups.sh", "scripts/add-icons.sh", "scripts/prebuilt_kit.py",
     "version.txt", "CHANGELOG.md", "plist/RetrineLaunch.storyboardc/",
 )

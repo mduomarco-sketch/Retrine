@@ -450,6 +450,15 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
     [store removePersistentDomainForName:suite];
     importSettings(exportSettings(mix), store, @{});
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:mix]);
+    NSDictionary *looks = @{@"retrine.player.footer.showStage": @YES, @"retrine.sing.guitar": @0.5, @"retrine.sing.piano": @0,
+                            @"spotifyglass.motion.titles": @YES, @"spotifyglass.homeGradientCustom": @0x336699,
+                            @"spotifyglass.redesign.nowPlayingBar.compact": @YES, @"spotifyglass.redesign.player.coverSize": @90,
+                            @"spotifyglass.stats.menu": @YES};
+    [store removePersistentDomainForName:suite];
+    importSettings(exportSettings(looks), store, @{});
+    HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:looks]);
+    HARNESS_CHECK(!exportSettings(@{@"spotifyglass.vitrineDJ.name": @"Name"}).count);
+    [store setPersistentDomain:mix forName:suite];
     NSDictionary *spatial = @{@"spotifyglass.sing": @YES, @"spotifyglass.sing.spatial": @YES,
                               @"spotifyglass.sing.spatial.distance": @3.5, @"spotifyglass.sing.spatial.room": @20};
     importSettings(spatial, store, mix);

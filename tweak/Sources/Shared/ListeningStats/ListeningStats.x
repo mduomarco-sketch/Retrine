@@ -317,6 +317,7 @@ void SGListeningReplayed(int64_t at) {
     static atomic_uint_fast64_t notificationRevision;
     // Accessed only on main, including when the enabled value did not change.
     static uint_fast64_t appliedRevision;
+    static BOOL erased;   // on main: what the last launch left paused goes with the history
     SGPlayRecorder *recorder = sg_recorder = [SGPlayRecorder new];
     if (!SGEnabled(SGKeyListeningStats)) SGOtherDeviceRecording(NO, (int64_t)NSDate.date.timeIntervalSince1970);
     // First on the queue, so ahead of anything this launch keeps there.
@@ -325,7 +326,7 @@ void SGListeningReplayed(int64_t at) {
         NSDictionary *kept = file ? [NSDictionary dictionaryWithContentsOfURL:file error:nil] : nil;
         if (!kept) return;
         [NSFileManager.defaultManager removeItemAtURL:file error:nil];
-        dispatch_async(dispatch_get_main_queue(), ^{ if (SGEnabled(SGKeyListeningStats)) recordPaused(kept); });
+        dispatch_async(dispatch_get_main_queue(), ^{ if (!erased && SGEnabled(SGKeyListeningStats)) recordPaused(kept); });
     });
     SGAddPlayerStateObserver(recorder);
     [NSNotificationCenter.defaultCenter addObserver:recorder selector:@selector(playbackLocationChanged:)
@@ -333,6 +334,7 @@ void SGListeningReplayed(int64_t at) {
     [NSNotificationCenter.defaultCenter addObserverForName:SGPlayLogDidEraseNotification object:nil queue:nil
         usingBlock:^(NSNotification *note) {
             if (note.object != sg_log) return;
+            erased = YES;
             SGOtherDeviceErase((int64_t)NSDate.date.timeIntervalSince1970);
             [SGListeningChosenLog() erase];
             // A queued consent transition from before erase cannot restart the clock in the past.

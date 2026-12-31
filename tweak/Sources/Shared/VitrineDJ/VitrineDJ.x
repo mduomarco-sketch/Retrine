@@ -1581,9 +1581,21 @@ static void queueKind(NSNumber *kind, NSString *without, NSUInteger failures, SG
     findSources(^{
         if (gone(account)) return;
         // Radios keep their first song for the DJ's own set.
-        SGDJSource *source = failures >= kGiveUpAfter ? nil : SGDJNextSource([sSources filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(SGDJSource *one, NSDictionary *b) {
+        NSArray<SGDJSource *> *able = [sSources filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(SGDJSource *one, NSDictionary *b) {
             return !one.unproven && one.kind != SGDJKindRadio && (!kind || one.kind == kind.integerValue);
-        }]], sSet, sLast, weights(), chance);
+        }]];
+        SGDJSource *source = failures >= kGiveUpAfter ? nil : SGDJNextSource(able, sSet, sLast, weights(), chance);
+        NSArray<SGDJSource *> *spent = [able filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"spent == YES"]];
+        if (!source && failures < kGiveUpAfter && spent.count) {
+            // All of their songs were played lately: they play again, as in nextSet.
+            NSMutableOrderedSet *recent = [NSMutableOrderedSet orderedSetWithArray:SGDJOwn()[@"recent"] ?: @[]];
+            for (SGDJSource *one in spent) {
+                [recent minusSet:[NSSet setWithArray:one.tracks ?: @[]]];
+                one.spent = NO;
+            }
+            remember(recent.array);
+            source = SGDJNextSource(spent, sSet, sLast, weights(), chance);
+        }
         if (!source) { notice(SGL(@"settings.dj.retrine.empty", @"Retrine DJ found no songs. Try again.")); return; }
         loadSongs(source, ^{
             if (gone(account)) return;

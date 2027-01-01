@@ -38,8 +38,7 @@ void SGAutoMixShowEditor(void) {
     SGAutoMixPlan plan;
     if (!SGAutoMixPlanCurrent(state, NULL, &plan)) { unavailable(); return; }
     __block SGAutoMixPair draft = plan.pair;
-    // The sliders open at the plain crossfade's times, though a song-aware one may be what plays. Saved untouched,
-    // they would pin this pair to the plain one.
+    // Untouched sliders show plain crossfade times, not the song-aware transition.
     __block BOOL moved = NO;
     SGAutoMixSongMap *old = SGAutoMixMap(SGURIString(state.track.URI));
     SGAutoMixSongMap *fresh = SGAutoMixMap(SGURIString(SGTransitionNext(state).URI));

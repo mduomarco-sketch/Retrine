@@ -1576,6 +1576,18 @@ static void queueChoice(SGDJChoice *choice, NSString *without, NSString *said, S
     });
 }
 
+static NSSet<NSString *> *playingOrQueued(void) {
+    SPTPlayerState *state = SGPlayerState();
+    NSMutableSet *songs = [NSMutableSet set];
+    NSString *playing = SGURIString(state.track.URI);
+    if (playing) [songs addObject:playing];
+    for (SPTPlayerTrack *track in state.future) {
+        NSString *uri = SGURIString(track.URI);
+        if (uri) [songs addObject:uri];
+    }
+    return songs;
+}
+
 // "Queue something new", and "queue some songs", which leaves it to the DJ. The next source has the turn when one has no songs.
 static void queueKind(NSNumber *kind, NSString *without, NSUInteger failures, SGAccountScope *account, SGDJDeliver deliver) {
     findSources(^{
@@ -1584,32 +1596,36 @@ static void queueKind(NSNumber *kind, NSString *without, NSUInteger failures, SG
         NSArray<SGDJSource *> *able = [sSources filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(SGDJSource *one, NSDictionary *b) {
             return !one.unproven && one.kind != SGDJKindRadio && (!kind || one.kind == kind.integerValue);
         }]];
-        SGDJSource *source = failures >= kGiveUpAfter ? nil : SGDJNextSource(able, sSet, sLast, weights(), chance);
-        NSArray<SGDJSource *> *spent = [able filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"spent == YES"]];
-        if (!source && failures < kGiveUpAfter && spent.count) {
-            // All of their songs were played lately: they play again, as in nextSet, but for those still in the queue.
-            NSMutableSet<NSString *> *queued = [NSMutableSet set];
-            for (SPTPlayerTrack *track in SGPlayerState().future) if (track.URI) [queued addObject:SGURIString(track.URI)];
+        NSDictionary *taste = weights();
+        SGDJSource *source = failures >= kGiveUpAfter ? nil : SGDJNextSource(able, sSet, sLast, taste, chance);
+        if (!source && failures < kGiveUpAfter) {
+            NSSet *queued = playingOrQueued();
             NSMutableOrderedSet *recent = [NSMutableOrderedSet orderedSetWithArray:SGDJOwn()[@"recent"] ?: @[]];
-            for (SGDJSource *one in spent) {
-                NSMutableSet<NSString *> *again = [NSMutableSet setWithArray:one.tracks ?: @[]];
+            NSMutableArray<SGDJSource *> *restored = [NSMutableArray array];
+            for (SGDJSource *one in able) {
+                if (!one.spent || one.missed) continue;
+                NSMutableSet *again = [NSMutableSet setWithArray:shown(one.tracks) ?: @[]];
                 [again minusSet:queued];
+                if (!again.count) continue;
                 [recent minusSet:again];
                 one.spent = NO;
+                [restored addObject:one];
             }
-            remember(recent.array);
-            source = SGDJNextSource(spent, sSet, sLast, weights(), chance);
+            if (restored.count) {
+                remember(recent.array);
+                source = SGDJNextSource(restored, sSet, sLast, taste, chance);
+            }
         }
         if (!source) { notice(SGL(@"settings.dj.retrine.empty", @"Retrine DJ found no songs. Try again.")); return; }
         loadSongs(source, ^{
             if (gone(account)) return;
             NSSet *out = [[NSSet setWithArray:SGDJOwn()[@"recent"] ?: @[]] setByAddingObjectsFromSet:SGDJTasteNow().hidden ?: NSSet.set];
-            NSString *playing = SGURIString(SGPlayerState().track.URI);
-            if (suggestions() && playing) out = [out setByAddingObject:playing];
+            out = [out setByAddingObjectsFromSet:playingOrQueued()];
             NSArray<NSString *> *songs = SGDJPickSongs(source, out, SGDJQueuedMost, chance);
             if (source.tracks && !songs.count) source.spent = YES;
             lookUp(songs, without, nil, NO, ^(NSArray<NSString *> *kept, NSDictionary *lengths, NSDictionary *sounds, NSDictionary<NSString *, NSNumber *> *lets) {
                 if (gone(account)) return;
+                kept = [kept filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"NOT SELF IN %@", playingOrQueued()]];
                 if (kept.count) deliver(kept, nil);
                 else queueKind(kind, without, failures + 1, account, deliver);
             });

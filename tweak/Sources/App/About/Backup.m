@@ -30,11 +30,15 @@
 #import "Shared/LyricsBackground/LyricsBackground.h"
 #import "Shared/Flags/Flags.h"
 #import "Settings/SGPageStyle.h"
+#import "Settings/SGMarquee.h"
+#import "Settings/SGMotion.h"
 #import "Settings/SGModPage.h"
 #import "Settings/SGSettingsIndex.h"
 #import "Settings/SGLikedColor.h"
 #import "About.h"
 #import "SGDiagnosticRedaction.h"
+#import "Native/Home/Home.h"
+#import "Redesigned/Kit/SGRFlow.h"
 #import "Redesigned/Kit/SGRHeaderInfo.h"
 #import "Redesigned/Kit/SGRDiscView.h"
 #import "Redesigned/Kit/SGRPageStyle.h"
@@ -60,6 +64,7 @@
 #import "Redesigned/Player/PlayerChorus.h"
 #import "Redesigned/Player/PlayerElements.h"
 #import "Redesigned/Player/PlayerLyricLine.h"
+#import "Redesigned/Player/PlayerTrackMotion.h"
 #import "Redesigned/Podcast/Podcast.h"
 #import "Redesigned/Artist/ArtistHiddenReleases.h"
 #import "Shared/ArtistProfile/SGArtistAIBadge.h"
@@ -80,6 +85,8 @@
 #import "Shared/Gestures/TapActions.h"
 #import "Shared/Player/AudioQuality.h"
 #import "Shared/Player/DJQueue.h"
+#import "Shared/Player/EpisodeStep.h"
+#import "Shared/ListeningStats/ListeningStats.h"
 #import "Shared/Player/PlayerSettings.h"
 #import "Shared/Player/SGLastTrack.h"
 #import "Shared/VitrineDJ/VitrineDJ.h"
@@ -388,8 +395,7 @@ static Class settingClass(NSString *key, NSDictionary *registered) {
         [key isEqual:SGKeyVitrineDJMatch] || [key isEqual:SGKeyVitrineDJMatchFile]) return NSNumber.class;
     if ([key isEqual:SGKeyVitrineDJRequests] || [key isEqual:SGKeyVitrineDJWords] || [key isEqual:SGKeyVitrineDJPhoneVoice]) return NSString.class;
     if ([key isEqual:SGKeyLegacyGlass] || [key isEqual:SGRKeyPodcast] ||
-        [key isEqual:SGRKeyFollowingHideNonReleases] || [key isEqual:SGKeyArtistAIBadge] || [key isEqual:SGKeyArtistAISkip] ||
-        [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano]) return NSNumber.class;
+        [key isEqual:SGRKeyFollowingHideNonReleases] || [key isEqual:SGKeyArtistAIBadge] || [key isEqual:SGKeyArtistAISkip]) return NSNumber.class;
     if ([key isEqual:SGRKeyFollowingHiddenReleases] || [key isEqual:SGKeyArtistAIOverrides]) return NSDictionary.class;
     if (![key hasPrefix:@"spotifyglass."]) return Nil;
     NSString *name = [key substringFromIndex:@"spotifyglass.".length];
@@ -441,11 +447,7 @@ static Class settingClass(NSString *key, NSDictionary *registered) {
             "redesign.home.playingColor redesign.library.playingColor redesign.lyrics.keepMic redesign.lyrics.behindMic redesign.lyrics.progressiveBacking redesign.lyrics.tapHighlight "
             "redesign.lyricsSize.fullScreen redesign.lyricsSize.player redesign.menuIcons redesign.navbar.minimize.expandOnScrollUp redesign.nowPlayingBar.artists "
             "redesign.player.coverCD redesign.player.shrinkOnPause redesign.player.lyricLine.small redesign.player.musicClose redesign.player.queueStyle redesign.playingBars "
-            "redesign.playlist.fullCover redesign.search.resultColor redesign.search.spotifyCodes redesign.tabbar.accent "
-            "episodeStep homeGradientCustom motion.lowPower motion.rainbow motion.titles redesign.home.fridayRing redesign.nowPlayingBar.compact "
-            "redesign.nowPlayingBar.motion redesign.nowPlayingBar.trackDepth redesign.player.coverShape redesign.player.coverSize redesign.player.deviceName "
-            "redesign.player.marqueeLoop redesign.player.pullUp redesign.player.smoothColors redesign.player.trackDepth redesign.tabbar.system "
-            "stats.menu stats.others" componentsSeparatedByString:@" "]];
+            "redesign.playlist.fullCover redesign.search.resultColor redesign.search.spotifyCodes redesign.tabbar.accent" componentsSeparatedByString:@" "]];
         strings = [NSSet setWithArray:[@"font.family font.library lyrics.pip.font lyrics.openai.model lyrics.claude.model lyrics.gemini.model "
             "lyrics.openai.thinking lyrics.claude.thinking lyrics.gemini.thinking lyrics.translationPrompt planLabel.text redesign.home.topPicksFrom dsp.eq.gains dsp.compander.gains dsp.geq.nodes "
             "dsp.geq.headphone startPage redesign.lyricsStyle visualizer.shader visualizer.shuffle.home shaderport.tabbar redesign.navbar.collapsedTrailing" componentsSeparatedByString:@" "]];
@@ -506,6 +508,7 @@ static BOOL validParticleRange(id value, SGParticleRange range) {
 static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDictionary *catalog) {
     if (!isSetting(key)) return NO;
     if ([key isEqual:SGKeyImageFraming]) return SGImageFramingValid(value);
+    if ([key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano]) return SGStageValidNumber(value, 0, 1, NO);
     if ([key hasPrefix:@"retrine.sing.stage."] || [key hasPrefix:@"spotifyglass.sing.stage."] || [key hasPrefix:SGKeyStage]) {
         if ([key isEqual:SGKeyStage] || [key isEqual:SGKeyStageHead] || [key isEqual:SGKeyStageBands])
             return [value isEqual:@0] || [value isEqual:@1];
@@ -573,7 +576,7 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
     if ([key isEqual:SGRKeyHomeTopPicksStyle]) return SGBackgroundValidNumber(value, SGRHomeTopPicksStylePoster);
     if ([key isEqual:SGKeyParticles] || [key isEqual:SGKeyParticleCustom]) return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGKeyParticlePreset]) return SGBackgroundValidNumber(value, SGParticleCount - 1);
-    if ([key isEqual:SGKeyParticleRGB]) return SGBackgroundValidNumber(value, 0xFFFFFF);
+    if ([key isEqual:SGKeyParticleRGB] || [key isEqual:SGKeyHomeGradientCustom]) return SGBackgroundValidNumber(value, 0xFFFFFF);
     if ([key isEqual:SGKeyParticleSpeed]) return validParticleRange(value, SGParticleSpeed);
     if ([key isEqual:SGKeyParticleDensity]) return validParticleRange(value, SGParticleDensity);
     if ([key isEqual:SGKeyParticleSize]) return validParticleRange(value, SGParticleSize);
@@ -610,7 +613,15 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
         return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGRKeyLandscapeTurnMode]) return SGBackgroundValidNumber(value, SGRLandscapeTurnNever);
     if ([key isEqual:SGRKeyLandscapeArtworkStyle]) return SGBackgroundValidNumber(value, SGRLandscapeArtworkNone);
+    if ([key isEqual:SGRKeyPlayerCoverShape]) return SGBackgroundValidNumber(value, 2);
+    if ([key isEqual:SGRKeyPlayerCoverSize]) return SGStageValidNumber(value, SGRPlayerCoverSizeLeast, 100, YES);
     if ([key isEqual:SGKeyPictureInPicture] || [key isEqual:SGKeySponsorBlockContribute] ||
+        [key isEqual:SGKeyEpisodeStep] || [key isEqual:SGKeyStatsMenu] || [key isEqual:SGKeyOtherPlays] ||
+        [key isEqual:SGKeyMotionLowPower] || [key isEqual:SGKeyMotionRainbow] || [key isEqual:SGKeyMotionTitles] ||
+        [key isEqual:SGRKeyHomeFridayRing] || [key isEqual:SGRKeyBarCompact] || [key isEqual:SGRKeyBarMotion] ||
+        [key isEqual:SGRKeyBarTrackDepth] || [key isEqual:SGRKeyPlayerTrackDepth] || [key isEqual:SGRKeyPlayerDeviceName] ||
+        [key isEqual:SGKeyPlayerMarqueeLoop] || [key isEqual:@"spotifyglass.redesign.player.pullUp"] ||
+        [key isEqual:SGRKeyFlowSmooth] || [key isEqual:SGRKeySystemTabBar] ||
         [key isEqual:SGRKeyTabTintAccent] || [key isEqual:SGRKeyTabTintTranslucent] ||
         [key isEqual:SGRKeyDiscVinyl] || [key isEqual:SGRKeyRestingCovers] ||
         [key isEqual:SGRKeyAlbumDiscEntrance] || [key isEqual:SGRKeyAlbumDiscShine] ||
@@ -619,7 +630,7 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
         [key isEqual:SGRKeyPlayerHideDislike] || [key isEqual:SGRKeyPlayerHideAIChat] ||
         [key isEqual:SGRKeyPlayerHideLyricsRotate] || [key isEqual:SGRKeyLandscapeInset] ||
         [key isEqual:SGRKeyPlayerFooterHideLyrics] || [key isEqual:SGRKeyPlayerFooterHideDevices] ||
-        [key isEqual:SGRKeyPlayerFooterHideQueue] || [key isEqual:SGRKeyPlayerLyricLineFullScreen] ||
+        [key isEqual:SGRKeyPlayerFooterHideQueue] || [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGRKeyPlayerLyricLineFullScreen] ||
         [key isEqual:SGRKeyPlayerChorusMarks] || [key isEqual:SGRKeyPlayerChorusButton] ||
         [key isEqual:SGKeyOptimizeLowPower] || [key isEqual:SGRKeyPlayerControlsBlur] ||
         [key isEqual:SGRKeyPlayerDeviceSymbols] || [key isEqual:SGRKeyPlayerDeviceSpeakerIcon] ||

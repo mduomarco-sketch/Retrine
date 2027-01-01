@@ -459,6 +459,54 @@ void SGWGSetStateCallback(uintptr_t callback, uintptr_t gate) { if (!getenv("SGW
 
 static void drain(void) { dispatch_sync(gQueue, ^{}); }
 
+static void checkBindRecovery(void) {
+    NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+    unsigned before = rebinds;
+    presenterAvailable = YES;
+    [center postNotificationName:@"UIApplicationDidBecomeActiveNotification" object:nil];
+    EngineChanged(SGWGEngineUnavailable);
+    dispatch_sync(gQueue, ^{ CHECK(!SGWGReady() && !fireRecovery() && rebinds == before); });
+    [center postNotificationName:@"UIApplicationWillResignActiveNotification" object:nil];
+    EngineChanged(SGWGEngineBindExhausted);
+    dispatch_sync(gQueue, ^{ CHECK(!fireRecovery()); });
+    [center postNotificationName:@"UIApplicationDidBecomeActiveNotification" object:nil];
+    dispatch_sync(gQueue, ^{
+        CHECK(fireRecovery() && rebinds == before + 1);
+        CHECK(!SGWGHealthy() && !ProxyAdmitted());
+    });
+    EngineChanged(SGWGEngineUnavailable);
+    EngineChanged(SGWGEngineBindExhausted);
+    dispatch_sync(gQueue, ^{
+        PathUpdated(@"wifi", YES);
+        CHECK(!fireRecovery() && rebinds == before + 1);
+    });
+    [center postNotificationName:@"UIApplicationWillResignActiveNotification" object:nil];
+    dispatch_sync(gQueue, ^{ CHECK(!fireRecovery()); });
+    [center postNotificationName:@"UIApplicationDidBecomeActiveNotification" object:nil];
+    dispatch_sync(gQueue, ^{
+        CHECK(!fireRecovery());
+        PathUpdated(@"cell", YES);
+    });
+    drain();
+    CHECK(rebinds == before + 2);
+    EngineChanged(SGWGEngineUnavailable);
+    EngineChanged(SGWGEngineBindExhausted);
+    dispatch_sync(gQueue, ^{ CHECK(fireRecovery() && rebinds == before + 3 && !SGWGReady()); });
+    [center postNotificationName:@"UIApplicationWillEnterForegroundNotification" object:nil];
+    drain();
+    drain();
+    CHECK(rebinds == before + 4);
+    EngineChanged(SGWGEngineUnavailable);
+    EngineChanged(SGWGEngineBindExhausted);
+    dispatch_sync(gQueue, ^{ CHECK(fireRecovery() && rebinds == before + 5 && !SGWGHealthy()); });
+    EngineChanged(SGWGEngineAvailable);
+    dispatch_sync(gQueue, ^{ CHECK(SGWGReady() && !fireRecovery()); });
+    EngineChanged(SGWGEngineUnavailable);
+    EngineChanged(SGWGEngineBindExhausted);
+    dispatch_sync(gQueue, ^{ CHECK(fireRecovery() && rebinds == before + 6); });
+    presenterAvailable = NO;
+}
+
 static void imageBurst(void) {
     for (int i = 0; i < 100; ++i) {
         registeredRemove(NULL, 0);
@@ -1380,8 +1428,7 @@ int main(int argc, char **argv) {
             CHECK(SGWGReady() == admitted);
             if (admitted) {
                 dispatch_sync(gQueue, ^{ CHECK(fireRecovery() == 0); });
-                EngineChanged(SGWGEngineUnavailable);
-                dispatch_sync(gQueue, ^{ CHECK(!SGWGReady() && fireRecovery() == 1); });
+                checkBindRecovery();
                 EngineChanged(SGWGEngineAvailable);
                 dispatch_sync(gQueue, ^{ CHECK(SGWGReady() && fireRecovery() == 0); });
                 dispatch_sync(gQueue, ^{ RefuseListener(); });

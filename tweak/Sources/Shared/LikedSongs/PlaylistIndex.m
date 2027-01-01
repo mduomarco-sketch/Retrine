@@ -153,7 +153,6 @@ static NSCache<NSString *, NSArray<NSString *> *> *knownTitles(NSString *locale)
     _list = list;
     _section = NSNotFound;
     self.hidden = YES;
-    self.userInteractionEnabled = NO;
     self.isAccessibilityElement = YES;
     self.accessibilityTraits = UIAccessibilityTraitAdjustable;
     self.accessibilityLabel = SGL(@"liked.index", @"Song title index");
@@ -164,8 +163,8 @@ static NSCache<NSString *, NSArray<NSString *> *> *knownTitles(NSString *locale)
     _tap = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(choose:)];
     _drag = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(choose:)];
     _tap.delegate = _drag.delegate = self;
-    [page.view addGestureRecognizer:_tap];
-    [page.view addGestureRecognizer:_drag];
+    [self addGestureRecognizer:_tap];
+    [self addGestureRecognizer:_drag];
     [page.view addSubview:self];
     self.translatesAutoresizingMaskIntoConstraints = NO;
     UILayoutGuide *safe = page.view.safeAreaLayoutGuide;
@@ -376,11 +375,8 @@ static NSCache<NSString *, NSArray<NSString *> *> *knownTitles(NSString *locale)
             withAttributes:attributes];
     }
 }
-- (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
-    if (self.hidden || _list.editing || !CGRectContainsPoint(self.bounds, [touch locationInView:self])) return NO;
-    for (UIView *v = touch.view; v && v != _list; v = v.superview)
-        if ([v isKindOfClass:UIButton.class] || [v.accessibilityIdentifier hasPrefix:@"Components.UI.ContextMenuButton-"]) return NO;
-    return YES;
+- (BOOL)pointInside:(CGPoint)point withEvent:(UIEvent *)event {
+    return !_list.editing && [super pointInside:point withEvent:event];
 }
 - (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer *)gesture {
     if (gesture != _drag) return YES;

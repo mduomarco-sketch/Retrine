@@ -2,6 +2,12 @@
 #import "Shared/Lyrics/Lyrics.h"
 #import "Shared/LyricsTranslation/LyricsTranslation.h"
 
+static inline UIColor *SGRLyricsInkOn(UIColor *color) {
+    CGFloat r = 0, g = 0, b = 0, a = 0;
+    [color getRed:&r green:&g blue:&b alpha:&a];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? UIColor.blackColor : UIColor.whiteColor;
+}
+
 typedef NS_ENUM(NSInteger, SGRLyricsMotion) {
     SGRLyricsMotionDefault,
     SGRLyricsMotionNatural,

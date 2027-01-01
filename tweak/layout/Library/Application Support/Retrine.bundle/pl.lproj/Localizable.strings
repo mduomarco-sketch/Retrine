@@ -2802,8 +2802,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Twoje ciasteczko ARL";
 "settings.lyricssources.deezer.row.subtitle" = "Tekst z własnym ciasteczkiem logowania Deezer";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "Wył.";
-"settings.lyricssources.deezer.status.set" = "Ustawiono";
 "settings.lyricssources.deezer.subtitle" = "Synchronizacja słów i wersów, własne ARL";
 "settings.lyricssources.genie.subtitle" = "Synchronizacja wersów, katalog koreański";
 "settings.lyricssources.genius.subtitle" = "Bez synchronizacji, gdy żadne inne nie ma tekstu";
@@ -4149,6 +4147,8 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.player.bg_desc.visualizer" = "Dźwięk utworu jako Hills, Bars, Nebula lub Halo albo zsynchronizowany tekst jako Lyrics, Poster lub Cut na nieruchomym Fluid. Wybierz styl poniżej; zatrzymuje się przy pauzie lub ciszy.";
 "settings.player.bg_suffix" = " tło";
 "settings.player.bg_visualizer.format" = "Tło wizualizatora, %@";
+"settings.player.ai_skip.subtitle" = "Liczy się tylko główny wykonawca: plakietka Spotify, biografia lub Twoje oznaczenie. Niektóre utwory AI mogą nadal być odtwarzane.";
+"settings.player.ai_skip.title" = "Pomijaj muzykę AI";
 "settings.player.blocked_artists.title" = "Zablokowani wykonawcy";
 "settings.player.bottom_sheets.header" = "Panele dolne";
 "settings.player.buttons.footer" = "Odtwarzacz pokazuje wybrane przyciski. Działa po ponownym uruchomieniu Spotify.";
@@ -4553,7 +4553,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.search.pip.keywords" = "PiP pływający tekst wideo";
 "settings.search.placeholder" = "Szukaj";
 "settings.search.plan_label.keywords" = "twój plan spotify free premium panel boczny plakietka tło etykieta konto kolor tekstu kontrast ukryj";
-"settings.search.playback.keywords" = "wyłącznik czasowy zablokowani wykonawcy utwory bezstratne import wczytuj wcześniej";
+"settings.search.playback.keywords" = "wyłącznik czasowy zablokowani wykonawcy utwory bezstratne import wczytuj wcześniej pomijaj muzykę AI";
 "settings.search.player.keywords" = "teraz odtwarzane losowe powtarzanie gesty kolejka";
 "settings.search.playlists.keywords" = "strona playlisty okładka albumu";
 "settings.search.premium_ads_privacy.keywords" = "reklamy blokuj telemetria śledzenie prywatność sponsorzy";
@@ -5041,7 +5041,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.translation.deepl.error.unreadable" = "Nie udało się odczytać odpowiedzi DeepL. Spróbuj ponownie.";
 "settings.translation.deeplkey.message" = "Tłumaczenie przez DeepL wysyła tekst utworu do DeepL, na Twoim własnym kluczu z deepl.com/your-account/keys. Klucz zostaje na tym iPhonie.";
 "settings.translation.deeplkey.placeholder" = "Klucz API";
-"settings.translation.deeplkey.set" = "Ustawiono";
 "settings.translation.deeplkey.subtitle" = "Tłumacz dowolny utwór własnym kluczem DeepL";
 "settings.translation.deeplkey.title" = "Klucz API DeepL";
 "settings.translation.download.message" = "Pobierz język utworu i swój język tłumaczenia w Ustawienia > Aplikacje > Tłumacz > Języki, a następnie spróbuj ponownie.";
@@ -5067,7 +5066,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.translation.geminikey.alert.message" = "Tłumaczenie przez Gemini wysyła tekst utworu do Google, na Twoim własnym kluczu z Google AI Studio. Klucz zostaje na tym iPhonie.";
 "settings.translation.geminikey.alert.title" = "Klucz API Gemini";
 "settings.translation.geminikey.placeholder" = "Klucz API";
-"settings.translation.geminikey.status.set" = "Ustawiono";
 "settings.translation.google.error.busy" = "Tłumacz Google jest teraz zajęty. Spróbuj ponownie za minutę.";
 "settings.translation.google.error.disabled" = "Najpierw włącz Tłumacz Google w Teksty › Tłumaczenie i AI.";
 "settings.translation.google.error.language" = "Wybierz prawidłowy język dla Tłumacza Google.";
@@ -5183,7 +5181,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.translation.openaikey.baseurl" = "Bazowy URL";
 "settings.translation.openaikey.key" = "Klucz API";
 "settings.translation.openaikey.model" = "Model";
-"settings.translation.openaikey.set" = "Ustawiono";
 "settings.translation.partial.title" = "Częściowo przetłumaczone";
 "settings.translation.prompt.default" = "Domyślne";
 "settings.translation.prompt.edited" = "Edytowany";
@@ -5612,6 +5609,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "updater.development" = "Development";
 "updater.enterprise" = "Enterprise";
 "updater.expired" = "Certyfikat podpisujący lub profil wygasł.";
+"updater.expires" = "Wygasa %@";
 "updater.files" = "Wybierz plik .p12 i odpowiadający mu .mobileprovision";
 "updater.import_access" = "Aplikacja nie ma dostępu do swojej prywatnej grupy w pęku kluczy. Sprawdź uprawnienia nadane przy podpisywaniu aplikacji.";
 "updater.import_certificate" = "Wybierz plik .p12 z jednym ważnym certyfikatem podpisu pasującym do tego profilu.";
@@ -5627,10 +5625,9 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "updater.invalid" = "Użyj ID z kropkami, np. com.example.app. Każda część może zawierać tylko litery, cyfry i łączniki.";
 "updater.ipa_error" = "Wybierz czytelny, odszyfrowany plik .ipa Spotify.";
 "updater.mismatch" = "Tym certyfikatem nie można podpisać %@. Wybierz inne ID pakietu lub inny certyfikat.";
-"updater.newer" = "Dostępna aktualizacja · Spotify %@";
-"updater.notes" = "Informacje o wydaniu";
-"updater.older" = "Starsza wersja · Spotify %@";
-"updater.running" = "Zainstalowano · Działa w Spotify %@";
+"updater.newer" = "Dostępna aktualizacja · %@";
+"updater.older" = "Starsza wersja · %@";
+"updater.running" = "Zainstalowano · %@";
 "updater.no_release" = "Najpierw sprawdź wydania";
 "updater.package_error" = "Nie udało się otworzyć podpisanego IPA. Sprawdź wolne miejsce i spróbuj ponownie.";
 "updater.packaging" = "Pakowanie Retrine…";
@@ -5663,7 +5660,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "updater.stage_error" = "Nie udało się przygotować tego wydania. Sprawdź połączenie i wolne miejsce lub wypróbuj inną wersję.";
 "updater.store" = "App Store";
 "updater.store_error" = "Profili App Store nie można instalować bezpośrednio.";
-"updater.whats_new" = "Nowości w %@";
 "updater.widgets" = "Widżety nie zostaną zachowane";
 "updater.continue" = "Kontynuuj bez tych funkcji";
 "updater.no_spotify_widget" = "Ta instalacja nie będzie zawierać widżetu Spotify.";

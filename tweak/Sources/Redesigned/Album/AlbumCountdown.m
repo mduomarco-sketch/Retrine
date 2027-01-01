@@ -9,33 +9,11 @@
 static char kCountdown, kGlass, kScroll;
 enum { minute = 60, hour = 60 * minute, day = 24 * hour };
 
-// A label whose one four-digit number is a year gone by ("Album • 2019") holds no release to count down to.
-static BOOL pastYear(NSString *text) {
-    static NSInteger year;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{ year = [[NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian] component:NSCalendarUnitYear fromDate:NSDate.date]; });
-    NSInteger found = 0;
-    for (NSUInteger i = 0; i < text.length;) {
-        NSUInteger start = i;
-        NSInteger value = 0;
-        while (i < text.length && [text characterAtIndex:i] >= '0' && [text characterAtIndex:i] <= '9') {
-            if (i - start < 4) value = value * 10 + [text characterAtIndex:i] - '0';
-            i++;
-        }
-        if (i - start == 4) {
-            if (found) return NO;
-            found = value;
-        }
-        if (i == start) i++;
-    }
-    return found >= 1900 && found < year;
-}
-
 static NSDate *headerDate(NSArray<NSString *> *metadata) {
     static NSString *lastText;
     static NSDate *lastDate;
     for (NSString *part in metadata.reverseObjectEnumerator) {
-        if (part.length < 8 || [part rangeOfCharacterFromSet:NSCharacterSet.decimalDigitCharacterSet].location == NSNotFound || pastYear(part)) continue;
+        if (part.length < 8 || [part rangeOfCharacterFromSet:NSCharacterSet.decimalDigitCharacterSet].location == NSNotFound) continue;
         if (![lastText isEqual:part]) {
             lastText = [part copy];
             lastDate = SGRAlbumLabelDate(part, NSDate.date);
@@ -240,7 +218,7 @@ void SGRAlbumCountdownUpdate(UIView *page, UIView *headerItem, NSString *uri, NS
     if (headerItem && SGEnabled(SGRKeyAlbumCountdown) && ![uri hasPrefix:@"spotify:show:"]) release = release ?: headerDate(metadata);
     else release = nil;
     BOOL same = [badge.releaseDate isEqual:release] && (badge.uri == uri || [badge.uri isEqual:uri]);
-    if (!release || (!same && release.timeIntervalSinceNow <= 0) || !SGEnabled(SGRKeyAlbumCountdown)) {
+    if (!release || (!same && release.timeIntervalSinceNow <= 0)) {
         if (badge) {
             [badge removeFromSuperview];
             objc_setAssociatedObject(page, &kCountdown, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);

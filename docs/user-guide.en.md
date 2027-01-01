@@ -182,7 +182,7 @@ Choose `Artwork` (default), `Black` (`Pure Black`), or `Your Photo` under **Behi
 |---|---|
 | **Still** | Holds a blurred album cover in place. |
 | **Colors** (default) | Slowly drifts colors sampled from the cover. |
-| **Fluid** | Flowing blurred artwork that rests on pause. Options: `Style` (default GPU `Smooth` / `Light`), `Speed` (100%), `Warp` (100%), `Blur` (24), `Saturation` (110%), `Brightness` (100%), `Grain` (100%, Smooth only), and `Reset`. |
+| **Fluid** | Flowing blurred artwork that rests on pause. Options: `Style` (default GPU `Smooth` / `Light`), `Speed` (100%), `Warp` (100%), `Blur` (24), `Saturation` (110%), `Brightness` (100%), `Contrast` (100%), `Grain` (100%, Smooth only), and `Reset`. |
 | **Animated** | Plays Spotify Canvas or Apple Music animated album covers. Set `Song without a clip` fallback (default `Fluid`, plus Still, Colors, Full-screen cover, Visualizer) and `Keep background still` (Off). Configure source priority under **Playback & local files → Artwork sources**. |
 | **Visualizer** | Four audio-reactive styles (**Hills** default, **Bars**, **Nebula**, **Halo**) and three synced-lyric styles (**Lyrics**, **Poster**, **Cut**). `Shuffle styles` and `Ignore heat warnings` default Off. |
 

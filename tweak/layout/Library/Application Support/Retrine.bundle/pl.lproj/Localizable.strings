@@ -1102,6 +1102,8 @@
 "settings.artist.profile.edit" = "Edytuj zdjęcie lub wideo wykonawcy";
 "settings.artist.profile.error" = "Nie udało się zaktualizować grafiki wykonawcy. Sprawdź plik i dostępne miejsce.";
 "settings.artist.profile.hint" = "Tylko dla tego konta na tym urządzeniu. Wideo zapętla się bez dźwięku przez maksymalnie 30 sekund.";
+"settings.artist.profile.original" = "Zachowaj zdjęcie profilowe ze Spotify";
+"settings.artist.profile.video" = "Użyj kadru z filmu jako zdjęcia profilowego";
 "settings.artist.releases.featured.subtitle" = "Pokazuje gościnne występy w Najnowszych wydaniach na stronach wykonawców i w Home › Obserwowane.";
 "settings.artist.releases.featured.title" = "Uwzględnij wydania gościnne";
 "settings.artist.releases.header" = "Wydania";
@@ -2742,6 +2744,7 @@
 "settings.lyrics.use_beside_eevee.subtitle" = "Tylko jeśli teksty EeveeSpotify są naprawdę wyłączone";
 "settings.lyrics.use_beside_eevee.title" = "Użyj tych źródeł mimo to";
 "settings.lyrics.while_open" = "Gdy tekst jest otwarty";
+"settings.lyrics.written_by" = "Słowa: %@";
 "settings.lyricslook.adjust" = "Dostosuj styl";
 "settings.lyricslook.adjust.a11y" = "Dostosuj";
 "settings.lyricslook.adjust.hint.a11y" = "Otwiera suwaki";
@@ -2802,8 +2805,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Twoje ciasteczko ARL";
 "settings.lyricssources.deezer.row.subtitle" = "Tekst z własnym ciasteczkiem logowania Deezer";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "Wył.";
-"settings.lyricssources.deezer.status.set" = "Ustawiono";
 "settings.lyricssources.deezer.subtitle" = "Synchronizacja słów i wersów, własne ARL";
 "settings.lyricssources.genie.subtitle" = "Synchronizacja wersów, katalog koreański";
 "settings.lyricssources.genius.subtitle" = "Bez synchronizacji, gdy żadne inne nie ma tekstu";
@@ -4180,6 +4181,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.player.expand_sticky_header.title" = "Rozwijaj przypięty nagłówek po dotknięciu";
 "settings.player.fluid.blur" = "Rozmycie";
 "settings.player.fluid.brightness" = "Jasność";
+"settings.player.fluid.contrast" = "Kontrast";
 "settings.player.fluid.footer" = "Płynne pozwala okładce falować i wprowadza przez nią okładkę następnego utworu, zużywając nieco więcej baterii. Jasność powyżej 100% może utrudnić czytanie białego tekstu. Wstrzymany utwór zatrzymuje tło. Animowane i Wizualizator używają tych ustawień tam, gdzie pokazują Fluid.";
 "settings.player.fluid.grain" = "Ziarno";
 "settings.player.fluid.renderer.light" = "Lekki";
@@ -4302,7 +4304,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.player.queue.autoplaying" = "Autoodtwarzanie podobnej muzyki";
 "settings.player.queue.blend.crossfade" = "Przenikanie, %ld s";
 "settings.player.queue.blend.spotify" = "Spotify AutoMix";
-"settings.player.queue.clear" = "Przezroczyste";
+"settings.player.queue.clear" = "Wyczyść";
 "settings.player.queue.clear_history.message" = "Ukryć historię wyświetlaną na tej stronie? Twoja historia Spotify i nadchodzące utwory nie ulegną zmianie.";
 "settings.player.queue.continue" = "Odtwarzaj dalej";
 "settings.player.queue.empty" = "Nic nie jest następne.";
@@ -5043,7 +5045,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.translation.deepl.error.unreadable" = "Nie udało się odczytać odpowiedzi DeepL. Spróbuj ponownie.";
 "settings.translation.deeplkey.message" = "Tłumaczenie przez DeepL wysyła tekst utworu do DeepL, na Twoim własnym kluczu z deepl.com/your-account/keys. Klucz zostaje na tym iPhonie.";
 "settings.translation.deeplkey.placeholder" = "Klucz API";
-"settings.translation.deeplkey.set" = "Ustawiono";
 "settings.translation.deeplkey.subtitle" = "Tłumacz dowolny utwór własnym kluczem DeepL";
 "settings.translation.deeplkey.title" = "Klucz API DeepL";
 "settings.translation.download.message" = "Pobierz język utworu i swój język tłumaczenia w Ustawienia > Aplikacje > Tłumacz > Języki, a następnie spróbuj ponownie.";
@@ -5069,7 +5070,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.translation.geminikey.alert.message" = "Tłumaczenie przez Gemini wysyła tekst utworu do Google, na Twoim własnym kluczu z Google AI Studio. Klucz zostaje na tym iPhonie.";
 "settings.translation.geminikey.alert.title" = "Klucz API Gemini";
 "settings.translation.geminikey.placeholder" = "Klucz API";
-"settings.translation.geminikey.status.set" = "Ustawiono";
 "settings.translation.google.error.busy" = "Tłumacz Google jest teraz zajęty. Spróbuj ponownie za minutę.";
 "settings.translation.google.error.disabled" = "Najpierw włącz Tłumacz Google w Teksty › Tłumaczenie i AI.";
 "settings.translation.google.error.language" = "Wybierz prawidłowy język dla Tłumacza Google.";
@@ -5185,7 +5185,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "settings.translation.openaikey.baseurl" = "Bazowy URL";
 "settings.translation.openaikey.key" = "Klucz API";
 "settings.translation.openaikey.model" = "Model";
-"settings.translation.openaikey.set" = "Ustawiono";
 "settings.translation.partial.title" = "Częściowo przetłumaczone";
 "settings.translation.prompt.default" = "Domyślne";
 "settings.translation.prompt.edited" = "Edytowany";
@@ -5614,6 +5613,7 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "updater.development" = "Development";
 "updater.enterprise" = "Enterprise";
 "updater.expired" = "Certyfikat podpisujący lub profil wygasł.";
+"updater.expires" = "Wygasa %@";
 "updater.files" = "Wybierz plik .p12 i odpowiadający mu .mobileprovision";
 "updater.import_access" = "Aplikacja nie ma dostępu do swojej prywatnej grupy w pęku kluczy. Sprawdź uprawnienia nadane przy podpisywaniu aplikacji.";
 "updater.import_certificate" = "Wybierz plik .p12 z jednym ważnym certyfikatem podpisu pasującym do tego profilu.";
@@ -5629,10 +5629,9 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "updater.invalid" = "Użyj ID z kropkami, np. com.example.app. Każda część może zawierać tylko litery, cyfry i łączniki.";
 "updater.ipa_error" = "Wybierz czytelny, odszyfrowany plik .ipa Spotify.";
 "updater.mismatch" = "Tym certyfikatem nie można podpisać %@. Wybierz inne ID pakietu lub inny certyfikat.";
-"updater.newer" = "Dostępna aktualizacja · Spotify %@";
-"updater.notes" = "Informacje o wydaniu";
-"updater.older" = "Starsza wersja · Spotify %@";
-"updater.running" = "Zainstalowano · Działa w Spotify %@";
+"updater.newer" = "Dostępna aktualizacja · %@";
+"updater.older" = "Starsza wersja · %@";
+"updater.running" = "Zainstalowano · %@";
 "updater.no_release" = "Najpierw sprawdź wydania";
 "updater.package_error" = "Nie udało się otworzyć podpisanego IPA. Sprawdź wolne miejsce i spróbuj ponownie.";
 "updater.packaging" = "Pakowanie Retrine…";
@@ -5665,7 +5664,6 @@ Przeniesione z niego na stronę Premium, reklamy i prywatność: Ukryj reklamy (
 "updater.stage_error" = "Nie udało się przygotować tego wydania. Sprawdź połączenie i wolne miejsce lub wypróbuj inną wersję.";
 "updater.store" = "App Store";
 "updater.store_error" = "Profili App Store nie można instalować bezpośrednio.";
-"updater.whats_new" = "Nowości w %@";
 "updater.widgets" = "Widżety nie zostaną zachowane";
 "updater.continue" = "Kontynuuj bez tych funkcji";
 "updater.no_spotify_widget" = "Ta instalacja nie będzie zawierać widżetu Spotify.";

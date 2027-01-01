@@ -528,8 +528,7 @@ extern NSNotificationName const SGRKaraokeLoadingDidChange;
 }
 
 - (void)sgr_thumbTapped {
-    // The kept title's cover doesn't close the lyrics while the controls are hidden. In two columns the player is already visible.
-    if (sg_open && !sg_alone && !sg_wide) {
+    if (sg_open && !sg_wide && (!sg_alone || keepsTitle())) {
         UIWindow *window = sg_queuePage ? nil : self.window;
         forgetPreview();
         setOpen(NO, YES);
@@ -1437,7 +1436,6 @@ static void replace(void) {
         leaveWide(host);
     }
     answerLyricsOnOpen(host);
-    // Closed, nothing below reads the measurement, and opening takes its own (setOpen).
     SGRLyricsLayout l = sg_open ? layoutIn(host, NO) : (SGRLyricsLayout){0};
     if (sg_open && !l.ok) {
         fadeFloating(sg_open && !sg_wide);

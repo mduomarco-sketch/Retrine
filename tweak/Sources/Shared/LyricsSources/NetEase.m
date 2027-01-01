@@ -1,6 +1,7 @@
 // NetEase Cloud Music censors swear words with asterisks.
 #import "Core/SGCore.h"
 #import "LyricsSources.h"
+#import "LyricsWriters.h"
 #import "LyricsHosts.h"
 
 static const NSTimeInterval kTimeout = 3;
@@ -126,6 +127,7 @@ static void tryLyrics(SGLyricsRequestContext *context, NSString *title, NSString
             result.wordTimed = result.synced = YES;
             result.karaokeLines = lines;
             result = SGLyricsWithoutCredits(result, title, artist, NULL);
+            if (result && !result.lyricists.count) result.lyricists = SGLyricsWritersFromLRC(lrcText);
             if (result) return result;
         }
         if (hasFallback) return nil;

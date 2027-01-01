@@ -157,7 +157,7 @@
     _collectingDrop = NO;
     [self applyHeldTracks];
     [self searchChanged];
-    if (!_signature) [self showTracks:_tracks past:_past current:_current dj:_displayedDJ];
+    if (!_signature) [self showTracks:_tracks past:_historyTracker.rawPast current:_current dj:_displayedDJ];
     if (_badgeRefreshPending) [self refreshBadgeStyle];
     if (moved && before == _signature) {
         // showTracks replaces the signature when it reloads and places the reconciled rows.

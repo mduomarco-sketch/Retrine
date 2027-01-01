@@ -42,8 +42,7 @@ static inline BOOL sgr_homeIsBuiltInTarget(NSString *target) {
            [target isEqualToString:SGRHomeShortcutTargetRadio];
 }
 
-// Control characters alone. NSCharacterSet.controlCharacterSet holds the format characters as well, among them the
-// joiner inside many emoji and the marks of right-to-left text, which a shelf's own heading can carry.
+// NSCharacterSet.controlCharacterSet also rejects format characters, including the joiner in emoji.
 static inline BOOL SGRHomeHasControlCharacter(NSString *text) {
     for (NSUInteger i = 0; i < text.length; i++) {
         unichar c = [text characterAtIndex:i];

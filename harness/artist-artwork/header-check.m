@@ -93,7 +93,6 @@ static const CGFloat kBar = 100;
     NSArray *_artistSources;
     BOOL _artistMotion;
     NSString *_artistIdentity;
-    NSString *_framingURI;
     SGRArtistArtworkRequest *_request;
     HeaderMotionBoundary *_motion;
     SGArtistProfile *_profile;

@@ -58,7 +58,6 @@ static void mountRow(UICollectionViewCell *cell, UIView *row) {
     Class elementCell = NSClassFromString(@"_TtC35ListUXPlatform_FreeTierPlaylistImpl25ElementCollectionViewCell");
     if (!elementCell) return;
     SGRPassView(elementCell, ^(UIView *cell) {
-        // A song's own row never holds one, and a search that finds nothing is not remembered.
         if (!cell.window || [cell.accessibilityIdentifier isEqual:@"Playlist.ItemCell"]) return;
         static char key;
         UIView *row = SGFindRemembered(cell, &key, ^BOOL(UIView *v) { return isAddRow(v); });

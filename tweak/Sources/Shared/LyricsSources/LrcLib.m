@@ -10,6 +10,7 @@
 #import "Core/SGCore.h"
 #import "LyricsSources.h"
 #import "LyricsWordMatch.h"
+#import "LyricsWriters.h"
 
 static NSString *const kGet = @"https://lrclib.net/api/get";
 static NSString *const kSearch = @"https://lrclib.net/api/search";
@@ -124,11 +125,15 @@ static BOOL timesWords(NSDictionary *record) {
 }
 
 SGLyricsResult *SGLyricsLRCResult(NSString *lrc) {
-    return SGLyricsResultWithLines([lrc isKindOfClass:NSString.class] ? linesFromLRC(lrc, NO) : nil, nil);
+    SGLyricsResult *result = SGLyricsResultWithLines([lrc isKindOfClass:NSString.class] ? linesFromLRC(lrc, NO) : nil, nil);
+    result.lyricists = SGLyricsWritersFromLRC(lrc);
+    return result;
 }
 
 SGLyricsResult *SGLyricsStrictLRCResult(NSString *lrc) {
-    return SGLyricsResultWithLines(linesFromLRC(lrc, YES), nil);
+    SGLyricsResult *result = SGLyricsResultWithLines(linesFromLRC(lrc, YES), nil);
+    result.lyricists = SGLyricsWritersFromLRC(lrc);
+    return result;
 }
 
 SGLyricsResult *SGLyricsPlainResult(NSArray<NSString *> *rows) {
@@ -162,6 +167,8 @@ static SGLyricsResult *resultFrom(NSDictionary *record, NSArray<SGKaraokeLine *>
     }
     result.provider = @"LRCLIB";
     result.pageProvider = @"LRCLIB";
+    if (!result.lyricists.count) result.lyricists = SGLyricsWritersFromLRC(record[@"syncedLyrics"]);
+    if (!result.lyricists.count) result.lyricists = SGLyricsWritersFromLRC(record[@"plainLyrics"]);
     return result;
 }
 

@@ -44,7 +44,6 @@ static void checkHomeRules(void) {
     HARNESS_CHECK(!SGRHomeSectionOrderValid(@[@"Bad\nShelf"]));
     HARNESS_CHECK(!SGRHomeSectionOrderValid(@[[NSString stringWithFormat:@"Bad%CShelf", (unichar)0x85]]));
     HARNESS_CHECK(!SGRHomeSectionOrderValid(@"not-an-array"));
-    // The joiner in an emoji and a right-to-left mark are format characters, not control ones.
     HARNESS_CHECK(SGRHomeSectionOrderValid(@[@"Family \U0001F468\u200D\U0001F469\u200D\U0001F467", @"\u200Fmix"]));
 
     NSArray<NSString *> *applied = SGRHomeApplySectionOrder(

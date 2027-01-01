@@ -232,7 +232,7 @@ typedef NS_ENUM(NSInteger, SGRCoverEditionsState) {
             SGRCoverEditionsSheet *me = weakSelf;
             if (!me) return;
             if (!image) {
-                [me->_fetches removeObjectForKey:identifier];   // asked again when its row next shows
+                [me->_fetches removeObjectForKey:identifier];
                 return;
             }
             me->_artwork[identifier] = image;

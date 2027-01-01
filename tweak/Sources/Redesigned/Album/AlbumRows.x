@@ -2415,7 +2415,7 @@ static void rowLaidOut(UIView *view) {
         BOOL rtl = row.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
         if (!CGRectEqualToRect(more, download.menuBox) || !CGRectEqualToRect(target, download.savedBox) ||
             !CGRectEqualToRect(download.slot, downloadSlot(row, download.icon, more, target, rtl))) {
-            [cell setNeedsLayout];   // all that anything below would do
+            [cell setNeedsLayout];
             return;
         }
     }

@@ -1370,7 +1370,7 @@ static void placeQueueGlyph(UIView *host, UIView *spotifyQueue, CGPoint center) 
     // The Agent prompt adds height below the row. The queue only moves sideways, so its y stays on the row.
     CGFloat rowY = queue.window && !queue.hidden ? round([queue convertPoint:queueMiddle toView:host].y) : middleY;
     SGRGlyphButton *lyrics = SGRPlayerLyricsGlyphIn(host);
-    footerLyricsLaidOut(host);
+    SGRPlayerLyricsChanged();
     if (hideLyrics) {
         lyrics.hidden = YES;
         lyrics.userInteractionEnabled = NO;

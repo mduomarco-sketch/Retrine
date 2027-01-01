@@ -16,7 +16,6 @@ NSArray<NSString *> *SGRHomeStoredSectionOrder(void) {
 
 void SGRHomeSaveSectionOrder(NSArray<NSString *> *order) {
     if (order.count) {
-        // One heading the rules refuse must not cost the order kept before it.
         if (!SGRHomeSectionOrderValid(order)) return;
         [NSUserDefaults.standardUserDefaults setObject:[order copy] forKey:SGRKeyHomeSectionOrder];
     } else {

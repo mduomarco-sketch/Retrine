@@ -5,17 +5,6 @@
 #import "Redesigned/Kit/SGRModeFinish.h"
 #import "Redesigned/Kit/SGRTokens.h"
 
-// The covers shown lately, decoded: a list scrolled back or loaded again has them at once.
-static NSCache<NSURL *, UIImage *> *releaseCovers(void) {
-    static NSCache *covers;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        covers = [NSCache new];
-        covers.totalCostLimit = 24 * 1024 * 1024;
-    });
-    return covers;
-}
-
 @implementation SGRReleaseCard {
     SGRReleaseCover *_art;
     UILabel *_title, *_detail;
@@ -97,6 +86,15 @@ static NSCache<NSURL *, UIImage *> *releaseCovers(void) {
 }
 @end
 
+static NSCache<NSURL *, UIImage *> *releaseCovers(void) {
+    static NSCache *covers;
+    if (!covers) {
+        covers = [NSCache new];
+        covers.totalCostLimit = 24 * 1024 * 1024;
+    }
+    return covers;
+}
+
 @implementation SGRReleaseCover {
     NSURLSessionDataTask *_task;
 }
@@ -111,11 +109,12 @@ static NSCache<NSURL *, UIImage *> *releaseCovers(void) {
     _task = [NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         if (error || !data.length || ![response isKindOfClass:NSHTTPURLResponse.class] || ((NSHTTPURLResponse *)response).statusCode != 200) return;
         UIImage *image = [[UIImage imageWithData:data] imageByPreparingForDisplay];
-        CGImageRef bitmap = image.CGImage;
-        if (image) [releaseCovers() setObject:image forKey:url cost:bitmap ? CGImageGetBytesPerRow(bitmap) * CGImageGetHeight(bitmap) : 0];
         dispatch_async(dispatch_get_main_queue(), ^{
             SGRReleaseCover *cover = weakSelf;
-            if (cover && cover->_task && cover->_task == request) cover.image = image;
+            if (!cover || !cover->_task || cover->_task != request) return;
+            CGImageRef bitmap = image.CGImage;
+            if (bitmap) [releaseCovers() setObject:image forKey:url cost:CGImageGetBytesPerRow(bitmap) * CGImageGetHeight(bitmap)];
+            cover.image = image;
         });
     }];
     request = _task;

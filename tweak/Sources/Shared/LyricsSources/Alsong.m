@@ -4,6 +4,7 @@
 // ALSong shows it: three lines to a row. Envelope and client key as the ALSong client sends them.
 #import "Core/SGCore.h"
 #import "LyricsSources.h"
+#import "LyricsWriters.h"
 
 static NSString *const kAlsongEndpoint = @"http://lyrics.alsong.co.kr/alsongwebservice/service1.asmx";
 // The client key every ALSong build sends; not a user credential.
@@ -311,7 +312,9 @@ SGLyricsResult *SGAlsongResult(NSString *lrc) {
         line.translation = stack.lastObject;
         line.translationLanguage = @"ko";
     }
-    return SGLyricsResultWithLines(lines, @"ALSong");
+    SGLyricsResult *result = SGLyricsResultWithLines(lines, @"ALSong");
+    result.lyricists = SGLyricsWritersFromLRC(lrc);
+    return result;
 }
 
 #pragma mark - what ALSong is asked

@@ -174,6 +174,7 @@ void SGRHarnessSetTrack(NSString *uri, NSString *imageURI, BOOL paused) {
     SPTPlayerTrack *track = [SPTPlayerTrack new];
     [track setValue:uri forKey:@"URI"];
     NSMutableDictionary *metadata = [@{@"title": uri} mutableCopy];
+    if ([uri isEqual:@"spotify:track:nativePreview"]) metadata[@"has_lyrics"] = @"true";
     BOOL settings = [NSProcessInfo.processInfo.environment[@"HARNESS_SCENARIO"] isEqualToString:@"settings"];
     if (settings && [uri isEqualToString:@"spotify:track:harnessA"]) metadata[@"title"] = @"Loose Canon";
     [track setValue:metadata[@"title"] forKey:@"trackTitle"];
@@ -433,6 +434,8 @@ UIImage *SGLocalFileFallbackCover(SPTPlayerTrack *track, BOOL *isMetadata) {
 // The lyrics source chain and its settings page (LyricsSources.m): no provider is asked here, the
 // harness feeds SGRKaraokeView its lines itself.
 #import "Shared/LyricsSources/LyricsSources.h"
+NSInteger SGLyricsSpotifyHas(NSString *trackID) { return -1; }
+BOOL SGLyricsFetching(NSString *trackID) { return NO; }
 NSNotificationName const SGLyricsSourceChosenNotification = @"spotifyglass.lyricsSourceChosen";
 NSNotificationName const SGLyricsDidReloadNotification = @"harness.lyricsDidReload";
 NSNotificationName const SGLyricsOffsetsDidChangeNotification = @"harness.lyricsOffsetsDidChange";
@@ -592,12 +595,16 @@ void SGAudioSetOutputReader(SGAudioOutputReader reader) {
 
 // Sing (the mic on the lyrics, SGRSingButton.m): never available, as on a phone that cannot run it.
 #import "Shared/Sing/Sing.h"
+#import "Shared/Sing/SGStageReady.h"
 #import "Core/SGPrefs.h"
 NSString *const SGSingChangedNotification = @"harness.singChanged";
-static BOOL stageSounds;
-BOOL SGStageSounds(void) { return stageSounds; }
-void SGRHarnessStageSounds(BOOL active) {
-    stageSounds = active;
+// What Stage is ready for, and whether the song plays.
+static BOOL stageReady, stagePlays;
+BOOL SGStageReady(void) { return stageReady; }
+BOOL SGStageSounds(void) { return stageReady && stagePlays; }
+void SGRHarnessStage(BOOL ready, BOOL plays) {
+    stageReady = ready;
+    stagePlays = plays;
     [NSNotificationCenter.defaultCenter postNotificationName:SGSingChangedNotification object:nil];
 }
 NSString *const SGSingButtonDidChangeNotification = @"harness.singButtonDidChange";

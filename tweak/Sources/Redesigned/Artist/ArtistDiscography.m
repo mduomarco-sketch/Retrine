@@ -52,7 +52,7 @@ static NSString *originArtist(UIView *page, NSString **name) {
 @property (nonatomic, strong) SGLocalMusicGroup *local;
 @property (nonatomic, copy) NSString *year, *searchText, *editURI, *typeName;
 @property (nonatomic) ReleaseKind shelf;
-@property (nonatomic) NSUInteger dateRank;
+@property (nonatomic) NSUInteger dateRank, manualRank;
 @end
 @implementation SGRDiscRecord
 @end
@@ -906,7 +906,7 @@ static UIView *releaseChips(UIViewController *controller) {
     for (SGSpotifyRelease *source in sources) {
         if (!source.title.length) continue;
         BOOL local = [source isKindOfClass:SGRDiscRecord.class];
-        if (!_pending && !local && ![_albums containsObject:source.uri]) continue;
+        if (!_pending && !local && ![_albums containsObject:source.uri] && ![_load.overflowGuests containsObject:source.uri]) continue;
         NSString *editURI = SGRReleaseEditKey(source, page[@"releases"]);
         NSDictionary *edit = page[@"releases"][editURI];
         NSString *type = edit[@"type"];
@@ -914,6 +914,7 @@ static UIView *releaseChips(UIViewController *controller) {
         SGRDiscRecord *item = local ? (SGRDiscRecord *)source : [SGRDiscRecord new];
         item.uri = source.uri;
         item.editURI = editURI;
+        item.manualRank = NSNotFound;
         item.title = source.title;
         item.image = source.image;
         if (!item.local) item.source = source;
@@ -951,15 +952,20 @@ static UIView *releaseChips(UIViewController *controller) {
     NSMutableArray *display = [NSMutableArray array];
     for (NSString *uri in page[@"order"]) {
         NSString *key = aliases[uri] ?: uri;
-        if (items[key]) [display addObject:items[key]];
+        SGRDiscRecord *item = items[key];
+        if (!item) continue;
+        item.manualRank = display.count;
+        [display addObject:item];
         [items removeObjectForKey:key];
     }
     NSUInteger rank = 0;
+    NSMutableArray *guests = _includesFeatured ? [NSMutableArray array] : nil;
     for (SGRDiscRecord *item in (_fullList || _includesFeatured) ? SGSpotifyLatestReleases(projected) : projected) {
         item.dateRank = rank++;
-        if (items[item.uri]) [display addObject:item];
+        if (items[item.uri]) [(guests && item.featured ? guests : display) addObject:item];
     }
     for (SGRDiscRecord *item in undated) if (items[item.uri]) [display addObject:item];
+    if (guests) [display addObjectsFromArray:guests];
     _display = display;
 }
 - (void)sizeSongRows {
@@ -1267,7 +1273,8 @@ static NSSet<NSString *> *visibleReleaseURIs(NSDictionary<NSNumber *, NSArray<SG
     BOOL available = _refilling && (_tokens.count || _selection);
     BOOL showLatest = !_tokens.count && !_filter && !SGHidden(SGRKeyArtistHideLatest);
     SGRDiscRecord *nativeLatest = nil;
-    SGRDiscRecord *own = nil, *guest = nil;
+    SGRDiscRecord *own = nil;
+    NSMutableArray<SGRDiscRecord *> *guests = showLatest && _includesFeatured ? [NSMutableArray array] : nil;
     NSMutableIndexSet *primaryShelves = [NSMutableIndexSet indexSet];
     NSSet *hidden = [NSSet setWithArray:_hidden.allKeys];
     for (SGRDiscRecord *item in _display) {
@@ -1276,6 +1283,11 @@ static NSSet<NSString *> *visibleReleaseURIs(NSDictionary<NSNumber *, NSArray<SG
         if (_filter == Compilations && [self isCompilation:item]) shelf = Compilations;
         if (_filter && shelf != _filter && !(_filter == Singles && shelf == EPs)) continue;
         BOOL displayed = item.local || [_albums containsObject:item.uri];
+        if (showLatest && _includesFeatured && item.date.length) {
+            if (item.featured) {
+                if (displayed || [_load.overflowGuests containsObject:item.uri]) [guests addObject:item];
+            } else if (displayed && (!own || item.dateRank < own.dateRank)) own = item;
+        }
         if (!displayed && !_tokens.count) continue;
         if (displayed) available = YES;
         BOOL match = NO;
@@ -1305,21 +1317,25 @@ static NSSet<NSString *> *visibleReleaseURIs(NSDictionary<NSNumber *, NSArray<SG
         if (!match) match = containsTokens(item.searchText, _tokens);
         if (!match) continue;
         if (!item.featured) [primaryShelves addIndex:shelf];
-        if (showLatest && _includesFeatured && item.date.length) {
-            if (item.featured) {
-                if (!guest || item.dateRank < guest.dateRank) guest = item;
-            } else if (!own || item.dateRank < own.dateRank) own = item;
-        }
         if (showLatest && _latestURI && [item.editions containsObject:_latestURI]) nativeLatest = item;
         NSNumber *key = @(shelf);
         if (!sections[key]) sections[key] = [NSMutableArray array];
         [sections[key] addObject:item];
     }
-    _showsLatest = guest != nil;
+    _showsLatest = NO;
+    NSMutableArray *latest = guests.count ? [NSMutableArray array] : nil;
+    if (own) [latest addObject:own];
+    for (SGRDiscRecord *guest in SGSpotifyLatestReleases(guests)) {
+        if (latest.count == SGReleaseShelfLimit) break;
+        if (own && guest.dateRank > own.dateRank && !(own.date.length == 10 && [guest.date isEqual:own.date])) break;
+        [latest addObject:guest];
+        _showsLatest = YES;
+    }
     if (_showsLatest) {
-        if (!own) sections[@(Latest)] = @[guest];
-        else sections[@(Latest)] = [_display indexOfObjectIdenticalTo:own] < [_display indexOfObjectIdenticalTo:guest] ?
-            @[own, guest] : @[guest, own];
+        sections[@(Latest)] = [latest sortedArrayUsingComparator:^NSComparisonResult(SGRDiscRecord *a, SGRDiscRecord *b) {
+            if (a.manualRank != b.manualRank) return a.manualRank < b.manualRank ? NSOrderedAscending : NSOrderedDescending;
+            return [@(a.dateRank) compare:@(b.dateRank)];
+        }];
     } else if (_fullList && nativeLatest) {
         sections[@(Latest)] = @[nativeLatest];
     }

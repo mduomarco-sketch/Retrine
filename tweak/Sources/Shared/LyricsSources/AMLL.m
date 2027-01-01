@@ -21,7 +21,7 @@ void SGAMLLForget(NSString *trackID) {
 static SGLyricsResult *sheet(id root, NSInteger seconds) {
     id data = [root isKindOfClass:NSDictionary.class] ? root[@"data"] : nil;
     if (![data isKindOfClass:NSDictionary.class]) return nil;
-    SGLyricsResult *result = SGTTMLResult(data[@"lyrics"], NO);
+    SGLyricsResult *result = SGTTMLResult(data[@"lyrics"], NO, data[@"metadata"] ?: root[@"metadata"]);
     if (!result) return nil;
     NSInteger end = [[result.karaokeLines valueForKeyPath:@"@max.end"] integerValue];
     if (seconds > 0 && seconds < SGKaraokeMaxTimeMs / 1000 && end > (seconds + kLengthSlackSeconds) * 1000) return nil;

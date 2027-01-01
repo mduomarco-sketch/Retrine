@@ -567,6 +567,7 @@
 "settings.liveactivity.sleep.in_minutes" = "%ld분 후 Spotify가 일시 정지됩니다.";
 "settings.liveactivity.sleep.off" = "수면 타이머가 꺼져 있습니다.";
 "settings.lyrics.credit.from" = "가사 제공: %@";
+"settings.lyrics.written_by" = "작사 %@";
 "settings.lyrics.meaning.by_community" = "Genius 커뮤니티";
 "settings.lyrics.meaning.by_editors" = "Genius 편집자";
 "settings.lyricstools.menu.gemini" = "Gemini로 번역";
@@ -1350,6 +1351,8 @@
 "settings.artist.profile.edit" = "아티스트 사진 또는 동영상 변경";
 "settings.artist.profile.error" = "프로필을 변경하지 못했어요. 파일과 저장 공간을 확인해 주세요.";
 "settings.artist.profile.hint" = "이 기기에서 현재 계정에만 적용돼요. 동영상은 최대 30초까지 소리 없이 반복 재생돼요.";
+"settings.artist.profile.original" = "Spotify 기본 프로필 사진 유지";
+"settings.artist.profile.video" = "동영상 장면을 프로필 사진으로 사용";
 "settings.artist.photo_fade.title" = "흐림 효과로 페이드";
 "settings.artist.play.header" = "재생";
 "settings.artist.popular.default" = "Spotify 기본값";
@@ -2696,8 +2699,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "내 ARL 쿠키";
 "settings.lyricssources.deezer.row.subtitle" = "내 Deezer 로그인 쿠키로 가사 가져오기";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "끔";
-"settings.lyricssources.deezer.status.set" = "설정됨";
 "settings.lyricssources.deezer.subtitle" = "단어 단위 싱크 및 줄 단위 싱크, 내 ARL 필요";
 "settings.lyricssources.genie.subtitle" = "줄 단위 싱크, 국내 음원";
 "settings.lyricssources.genius.subtitle" = "싱크 없음, 다른 소스에 가사가 없을 때";
@@ -3946,6 +3947,7 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.player.expand_sticky_header.title" = "탭하여 고정 헤더 펼치기";
 "settings.player.fluid.blur" = "흐림";
 "settings.player.fluid.brightness" = "밝기";
+"settings.player.fluid.contrast" = "대비";
 "settings.player.fluid.footer" = "'스무스'는 커버가 물처럼 부드럽게 움직이고 다음 노래의 커버가 그 사이로 흘러들도록 표현하며, 배터리를 조금 더 소모합니다. 밝기가 100%를 넘으면 흰색 텍스트가 잘 보이지 않을 수 있습니다. 노래를 일시 정지하면 배경도 멈춥니다. 움직임과 비주얼라이저에서 플루이드를 표시할 때도 이 설정이 적용됩니다.";
 "settings.player.fluid.grain" = "그레인";
 "settings.player.fluid.renderer.light" = "라이트";
@@ -4710,7 +4712,6 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.translation.deepl.error.unreadable" = "DeepL의 응답을 읽을 수 없습니다. 다시 시도해 주세요.";
 "settings.translation.deeplkey.message" = "DeepL로 번역하면 deepl.com/your-account/keys에서 발급받은 본인의 키로 곡의 가사를 DeepL에 보냅니다. 키는 이 iPhone에 보관됩니다.";
 "settings.translation.deeplkey.placeholder" = "API 키";
-"settings.translation.deeplkey.set" = "설정됨";
 "settings.translation.deeplkey.subtitle" = "본인의 DeepL 키로 모든 곡 번역";
 "settings.translation.deeplkey.title" = "DeepL API 키";
 "settings.translation.download.message" = "설정 > 앱 > 번역 > 언어에서 노래의 언어와 번역할 언어를 다운로드한 뒤 다시 시도하세요.";
@@ -4735,7 +4736,6 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.translation.geminikey.alert.message" = "Gemini 번역을 사용하면 Google AI Studio에서 발급받은 본인의 API 키를 통해 노래 가사가 Google로 전송됩니다. API 키는 이 iPhone에만 보관됩니다.";
 "settings.translation.geminikey.alert.title" = "Gemini API 키";
 "settings.translation.geminikey.placeholder" = "API 키";
-"settings.translation.geminikey.status.set" = "설정됨";
 "settings.translation.google.error.busy" = "현재 Google 번역이 혼잡합니다. 잠시 후 다시 시도해 주세요.";
 "settings.translation.google.error.disabled" = "먼저 가사 › 번역 및 AI에서 Google 번역을 켜 주세요.";
 "settings.translation.google.error.language" = "Google 번역에 쓸 수 있는 언어를 선택해 주세요.";
@@ -4817,7 +4817,6 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "settings.translation.openaikey.baseurl" = "기본 URL";
 "settings.translation.openaikey.key" = "API 키";
 "settings.translation.openaikey.model" = "모델";
-"settings.translation.openaikey.set" = "설정됨";
 "settings.translation.partial.title" = "일부만 번역됨";
 "settings.translation.pronunciation.ipa" = "IPA";
 "settings.translation.pronunciation.latin" = "로마자";
@@ -5706,6 +5705,7 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "updater.development" = "Development";
 "updater.enterprise" = "Enterprise";
 "updater.expired" = "서명 인증서 또는 프로필이 만료되었습니다.";
+"updater.expires" = "%@ 만료";
 "updater.files" = ".p12 및 해당 .mobileprovision 파일을 선택하세요";
 "updater.import_access" = "앱 전용 키체인에 접근할 수 없습니다. 앱 서명 시 부여한 키체인 권한을 확인하세요.";
 "updater.import_certificate" = "이 프로필과 일치하는 유효한 서명 인증서가 하나만 들어 있는 .p12 파일을 선택하세요.";
@@ -5721,10 +5721,9 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "updater.invalid" = "com.example.app 같은 점으로 구분된 ID를 사용하세요. 각 부분에는 영문자, 숫자, 하이픈만 사용할 수 있습니다.";
 "updater.ipa_error" = "읽을 수 있는 복호화된 Spotify .ipa를 선택하세요.";
 "updater.mismatch" = "이 인증서로는 %@에 서명할 수 없습니다. 다른 번들 ID나 인증서를 선택하세요.";
-"updater.newer" = "업데이트 가능 · Spotify %@";
-"updater.notes" = "릴리스 노트";
-"updater.older" = "이전 버전 · Spotify %@";
-"updater.running" = "설치됨 · Spotify %@에서 실행 중";
+"updater.newer" = "업데이트 가능 · %@";
+"updater.older" = "이전 버전 · %@";
+"updater.running" = "설치됨 · %@";
 "updater.no_release" = "먼저 릴리스를 확인하세요";
 "updater.package_error" = "서명된 IPA를 열 수 없습니다. 여유 공간을 확인하고 다시 시도하세요.";
 "updater.packaging" = "Retrine 패키징 중…";
@@ -5757,7 +5756,6 @@ Premium, 광고 및 개인정보 페이지에서 포팅된 기능: 광고 숨기
 "updater.stage_error" = "이 릴리스를 준비할 수 없습니다. 연결과 여유 공간을 확인하거나 다른 버전을 시도하세요.";
 "updater.store" = "App Store";
 "updater.store_error" = "App Store 프로필로는 직접 설치할 수 없습니다.";
-"updater.whats_new" = "%@의 새로운 기능";
 "updater.widgets" = "위젯이 유지되지 않습니다";
 "updater.continue" = "이 기능 없이 계속";
 "updater.no_spotify_widget" = "이번 설치에는 Spotify 위젯이 포함되지 않습니다.";

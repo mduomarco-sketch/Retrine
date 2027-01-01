@@ -155,6 +155,9 @@ void SGLrcLibGetIDIn(SGLyricsRequestContext *context, NSNumber *recordID, void (
 // show wherever its lines do, Show source or not.
 @property (nonatomic, copy) NSArray<SGLyricsLink *> *creditLinks;
 @property (nonatomic) BOOL creditRequired;
+// The people the sheet credits as lyricists (TTML lyricist metadata, LRC [lr:] tags, opening
+// lyricist rows in QRC or NetEase), shown after the last line. Not its own source.
+@property (nonatomic, copy) NSArray<NSString *> *lyricists;
 // The source of the text Spotify's own page shows, when it is not the one the lines came from.
 @property (nonatomic, copy) NSString *pageProvider;
 @property (nonatomic) BOOL synced;                // the lines have starts of their own
@@ -412,14 +415,15 @@ NSArray<SGKaraokeLine *> *SGTTMLLines(NSString *xml);
 // For a file the listener chose: with "Any" on the Lyrics page and no translation in one of the iPhone's languages,
 // its first one is taken, where SGTTMLLines takes none.
 NSArray<SGKaraokeLine *> *SGTTMLLinesForImport(NSString *xml);
-// LyricsCredits.m. The rows of a song that are sung: without the credits it opens with ("Title - Artist", "作词：…", a rights notice)
-// and the roles it ends with. Only an unbroken run at either end goes, and a line with a colon that names no known role is sung.
+// LyricsCredits.m. The rows of a song that are sung: without the credits it opens with ("Title - Artist", credit rows,
+// a rights notice) and the roles it ends with. Only an unbroken run at either end goes, and a line with a colon that
+// names no known role is sung.
 NSRange SGLyricsSungRange(NSArray<NSString *> *texts, NSString *title, NSString *artist);
 // The answer without them, nil when nothing else is left. The first line keeps its time. `kept`, when not NULL, is the lines left.
 SGLyricsResult *SGLyricsWithoutCredits(SGLyricsResult *result, NSString *title, NSString *artist, NSRange *kept);
 void SGLyricsApplyAgents(NSArray<SGKaraokeLine *> *lines, id agents);
 // Provider timing metadata is kept verbatim; page lines retain the parser's order.
-SGLyricsResult *SGTTMLResult(NSString *xml, BOOL wordTimed);
+SGLyricsResult *SGTTMLResult(NSString *xml, BOOL wordTimed, id metadata);
 // SGLyricsBareText and SGLyricsShownTranslation are declared in Lyrics.h, beside the lines they read.
 // Timed `words` take precedence; plain readings follow the source beats or the estimated line.
 SGKaraokeLine *SGLyricsPronunciation(NSArray<SGKaraokeWord *> *words, NSString *plain, SGKaraokeLine *of);

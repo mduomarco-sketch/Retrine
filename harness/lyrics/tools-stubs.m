@@ -22,7 +22,6 @@ static SGLyricsResult *currentImport, *cachedImport, *kept;
 @implementation SGLyricsResult
 @end
 
-NSInteger SGLyricsDelayMs(void) { return 0; }
 BOOL SGLyricsMayHave(NSString *track) { return !SGHarnessMissing; }
 BOOL SGKaraokeLookupEnded(NSString *track) {
     return !SGKaraokeLooking(track) && (SGKaraokeLinesForTrack(track) || [track isEqual:SGHarnessCompletedLookup]);
@@ -115,6 +114,7 @@ void SGLyricsChooseSource(NSString *track, NSString *key) {
 void SGLyricsChooseAutomatic(NSString *track) { SGLyricsChooseSource(track, nil); }
 NSInteger SGLyricsTrackOffsetMs(NSString *track) { return [song isEqual:track] ? songOffset : 0; }
 NSString *SGLyricsRouteName(void) { return @"Headphones"; }
+NSInteger SGLyricsDelayMs(void) { return 0; }
 NSInteger SGLyricsRouteOffsetMs(void) { return routeOffset; }
 void SGLyricsSetTrackOffsetMs(NSString *track, NSInteger ms) {
     song = track;

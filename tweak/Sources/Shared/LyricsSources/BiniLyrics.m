@@ -9,6 +9,7 @@
 #import "Shared/Haptics/Haptics.h"
 #import "Shared/Haptics/SGHapticTrack.h"
 #import "LyricsSources.h"
+#import "LyricsWriters.h"
 #import "LyricsHosts.h"
 #import "Shared/Lyrics/KaraokeTiming.h"
 
@@ -79,7 +80,7 @@ static void searchByName(SGLyricsQuery *query, void (^done)(SGLyricsResult *resu
             return;
         }
         SGLyricsGetTextTransformIn(query.requestContext, fileURL, ^id(NSString *ttml) {
-            SGLyricsResult *result = SGTTMLResult(ttml, wordTimed);
+            SGLyricsResult *result = SGTTMLResult(ttml, wordTimed, found[@"metadata"]);
             if (ttml && !result) [query.requestContext noteFailure:YES];
             return result;
         }, ^(SGLyricsResult *result) {
@@ -102,7 +103,7 @@ static void recordingFile(SGLyricsRequestContext *context, NSString *isrc, BOOL 
         SGLyricsTransform(^id {
             if (context.cancelled) return nil;
             NSString *text = status == 200 && data.length ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
-            SGLyricsResult *result = lrc ? SGLyricsStrictLRCResult(text) : SGTTMLResult(text, [text containsString:@"timing=\"Word\""]);
+            SGLyricsResult *result = lrc ? SGLyricsStrictLRCResult(text) : SGTTMLResult(text, [text containsString:@"timing=\"Word\""], nil);
             if (status != 404 && !result) [context noteFailure:YES];
             return result;
         }, done);
@@ -211,8 +212,10 @@ static SGLyricsResult *generatedLyrics(NSData *data, NSString *track, NSString *
     id payload = [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingFragmentsAllowed error:nil];
     if (!payload) payload = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
     SGBiniClockUnit unit = BiniImplicit;
+    id metadata = nil;
     while ([payload isKindOfClass:NSDictionary.class]) {
         NSDictionary *object = payload;
+        if (SGLyricsMetadataWriters(object[@"metadata"]).count) metadata = object[@"metadata"];
         if (object[@"error"] || (object[@"success"] && ![object[@"success"] isEqual:@YES]) ||
             !syncIdentity(object, track, isrc)) return nil;
         for (NSString *key in @[@"track", @"metadata"]) {
@@ -231,8 +234,9 @@ static SGLyricsResult *generatedLyrics(NSData *data, NSString *track, NSString *
         payload = object[@"ttml"] ?: object[@"lyrics"] ?: object[@"lines"] ?: object[@"data"] ?: object[@"result"];
     }
     NSArray<SGKaraokeLine *> *lines;
+    NSArray<NSString *> *lyricists = nil;
     if ([payload isKindOfClass:NSString.class]) {
-        lines = SGTTMLLines(payload);
+        lines = SGTTMLRead(payload, NO, metadata, &lyricists);
     } else {
         if (![payload isKindOfClass:NSArray.class] || [payload count] > 2000) return nil;
         NSMutableArray *parsed = [NSMutableArray array];
@@ -242,6 +246,7 @@ static SGLyricsResult *generatedLyrics(NSData *data, NSString *track, NSString *
             [parsed addObject:line];
         }
         lines = parsed;
+        lyricists = SGLyricsMetadataWriters(metadata);
     }
     if (!SGKaraokeRepairClocks(lines, SGKaraokeMaxTimeMs)) return nil;
     NSInteger previousEnd = 0;
@@ -249,7 +254,9 @@ static SGLyricsResult *generatedLyrics(NSData *data, NSString *track, NSString *
         if (!validSyncLine(line, previousEnd, SGKaraokeMaxTimeMs)) return nil;
         previousEnd = line.end;
     }
-    return SGLyricsResultWithLines(lines, nil);
+    SGLyricsResult *result = SGLyricsResultWithLines(lines, nil);
+    result.lyricists = lyricists;
+    return result;
 }
 
 BOOL SGBiniRequestSync(NSString *track, NSString *isrc, void (^done)(SGLyricsResult *)) {

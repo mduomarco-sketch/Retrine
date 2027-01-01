@@ -49,7 +49,6 @@ static NSString *const kCategoryIdentifier = @"Components.UI.CategoryCardBrowse"
 @property (nonatomic, weak) UILabel *original;
 @property (nonatomic) NSHashTable<UILabel *> *captions;
 @property (nonatomic) CGFloat originalAlpha;
-@property (nonatomic, copy) NSArray *measured;   // what the title was last fitted for; nil to fit it again
 @property (nonatomic) BOOL settingCaptionAlpha;
 @property (nonatomic, weak) UIImageView *cover;
 @property (nonatomic, copy) dispatch_block_t restoreCover;
@@ -164,7 +163,6 @@ static void setCaptionAlpha(SGRSearchCardParts *parts, CGFloat alpha) {
 }
 
 static void restoreTitle(SGRSearchCardParts *parts) {
-    parts.measured = nil;
     setCaptionAlpha(parts, parts.originalAlpha);
     parts.original = nil;
 }
@@ -366,7 +364,6 @@ static void placeTitle(SGRSearchCardParts *parts, UILabel *theirs, UIView *art, 
     CGFloat width = size.width - 2 * inset;
     parts.shade.hidden = !theirs || width <= 0 || size.height <= 2 * vertical;
     if (parts.shade.hidden) {
-        parts.measured = nil;
         mine.text = nil;
         setCaptionAlpha(parts, parts.originalAlpha);
         return;
@@ -374,18 +371,8 @@ static void placeTitle(SGRSearchCardParts *parts, UILabel *theirs, UIView *art, 
     UIFontTextStyle style = compact ? UIFontTextStyleHeadline : featured ? UIFontTextStyleTitle3 : UIFontTextStyleCallout;
     UIFont *font = SGCategoryCappedFont(style,
                                         featured ? UIFontWeightBold : UIFontWeightSemibold, UIContentSizeCategoryExtraExtraLarge);
-    BOOL rtl = content.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
-    // A card is styled several times as it comes in; the same title in the same room is fitted once.
-    NSArray *measured = @[theirs.text ?: @"", font, [NSValue valueWithCGSize:size], @(featured), @(compact), @(rtl),
-                          @(!art || art.hidden), [NSValue valueWithCGRect:art ? art.bounds : CGRectZero],
-                          [NSValue valueWithCGPoint:art ? art.center : CGPointZero],
-                          [NSValue valueWithCGAffineTransform:art ? art.transform : CGAffineTransformIdentity]];
-    if ([measured isEqualToArray:parts.measured]) {
-        setCaptionAlpha(parts, 0);
-        return;
-    }
-    parts.measured = nil;
     if (![mine.text isEqual:theirs.text]) mine.text = theirs.text;
+    BOOL rtl = content.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
     mine.textAlignment = rtl ? NSTextAlignmentRight : NSTextAlignmentLeft;
     // UILabel's Korean line breaks differ from NSString's bounding rect. Compare its full and capped layouts.
     CGRect frame;
@@ -416,7 +403,6 @@ static void placeTitle(SGRSearchCardParts *parts, UILabel *theirs, UIView *art, 
     CAGradientLayer *shade = (CAGradientLayer *)parts.shade.layer;
     shade.startPoint = CGPointMake(0.5, CGRectGetMaxY(frame) / size.height);
     shade.endPoint = CGPointMake(0.5, 1);
-    parts.measured = measured;
 }
 
 static UIView *artIn(UIView *content) {

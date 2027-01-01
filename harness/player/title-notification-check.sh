@@ -16,7 +16,7 @@ printf '#import "landscape-lifecycle.h"\n#define UIDevice LandscapeDevice\n' > "
 sed '/^@interface SGRSkinWatcher/,$d' "$SRC/Redesigned/Theme/PlayerSkin.x" > "$OUT/skin-placement.inc"
 sed -n '/^id SGPlayerAdvanceRepeat(/,/^}/p' "$SRC/Shared/Player/PlayerState.x" > "$OUT/repeat.inc"
 sed -n '/^BOOL SGRPlayerCanRepeat(/,/^}/p' "$SRC/Redesigned/Player/PlayerQueuePage.inc" >> "$OUT/repeat.inc"
-sed -n '/^static NSHashTable \*sgr_holders;/,/^static BOOL sgr_wasOff;/p; /^void SGRLyricsHoldAwake(/,/^}/p' \
+sed -n '/^#import "Core\/SGScreenAwake.h"/p; /^void SGRLyricsHoldAwake(/,/^}/p' \
     "$SRC/Redesigned/Lyrics/LyricsTools.m" > "$OUT/awake.inc"
 sed -n '/^static const CGFloat kEdgeFade = /p' "$SRC/Redesigned/Lyrics/SGRKaraokeFade.inc" > "$OUT/edge-fade.inc"
 sed -n '/^- (CGFloat)restingAnchor {/,/^}/p' "$SRC/Redesigned/Lyrics/SGRKaraokeView.m" > "$OUT/resting-anchor.inc"
@@ -31,7 +31,7 @@ xcrun clang -target $(uname -m)-apple-ios17.0-macabi -fobjc-arc -DSG_CLOVER=1 -g
     "$HERE/../shared/settings-bars.m" \
     "$SRC/Redesigned/Player/PlayerLandscapeCover.m" "$SRC/Redesigned/Player/PlayerScrubber.m" \
     "$SRC/Redesigned/Player/PlayerChorus.m" "$SRC/Redesigned/Player/PlayerDeviceName.m" \
-    "$SRC/Core/SGAppMark.m" \
+    "$SRC/Core/SGAppMark.m" "$SRC/Core/SGScreenAwake.m" \
     "$SRC/Redesigned/Player/SGRLyricLine.m" "$SRC/Redesigned/Player/LyricLineTiming.m" \
     "$SRC/Shared/Lyrics/KaraokeTiming.m" "$SRC/Shared/AdBlock/Protobuf.m" \
     "$HERE/skin-check.m" "$SRC/Redesigned/Theme/SkinArt.m" "$SRC/Redesigned/Theme/SkinRetro.m" "$SRC/Redesigned/Theme/SkinVis.m" \

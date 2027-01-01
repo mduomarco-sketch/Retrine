@@ -23,6 +23,7 @@
 #define SGKeyDriverTokenLegacyRotation @"spotifyglass.driver.token.rotated"
 // Device-local state stays out of backups and screen trees.
 #define SGKeyLyricsOutputDelays @"spotifyglass.lyricsOutputDelays"
+#define SGKeyLyricsLyricists @"spotifyglass.lyrics.lyricists"
 NSSet<NSString *> *SGPrivatePreferenceKeys(void);
 BOOL SGPrivatePreferenceKey(NSString *key);
 

@@ -18,7 +18,7 @@ static SGArtistProfile *fixtureProfile;
 @property (nonatomic, strong, readwrite) UIImage *poster;
 @end
 @implementation SGArtistProfile
-+ (NSArray *)artistsForAccount:(SGAccountScope *)scope { return nil; }
++ (NSDictionary *)avatarOverridesForAccount:(SGAccountScope *)scope { return nil; }
 + (UIImage *)avatarForArtist:(NSString *)uri account:(SGAccountScope *)scope { return nil; }
 + (instancetype)forArtist:(NSString *)uri {
     return [uri isEqual:@"spotify:artist:1Xyo4u8uXC1ZmMpatF05PJ"] ? fixtureProfile : nil;

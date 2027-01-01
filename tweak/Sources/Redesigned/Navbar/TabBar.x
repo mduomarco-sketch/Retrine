@@ -1893,7 +1893,6 @@ static CGFloat touchFraction(CGRect rowFrom, CGRect rowTo, CGFloat scaleFrom, CG
 // velocity), stepped a tenth of a millisecond at a time; its whole duration when it does not get there.
 static CFTimeInterval springTimeTo(CASpringAnimation *spring, CGFloat share) {
     const CFTimeInterval stepS = 1e-4;
-    // Read once: each is a Core Animation property lookup, and there are thousands of steps.
     const double stiffness = spring.stiffness, damping = spring.damping, mass = spring.mass;
     const CFTimeInterval duration = spring.duration;
     double done = 0, speed = spring.initialVelocity;

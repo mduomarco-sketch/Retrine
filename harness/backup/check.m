@@ -450,6 +450,34 @@ static void checkPresetBackups(NSUserDefaults *store, NSString *suite) {
     [store removePersistentDomainForName:suite];
     importSettings(exportSettings(mix), store, @{});
     HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:mix]);
+    NSDictionary *looks = @{SGRKeyPlayerFooterShowStage:@YES, SGKeySingGuitar:@0.5, SGKeySingPiano:@0,
+                            SGKeyEpisodeStep:@NO, SGKeyHomeGradientCustom:@0x336699, SGKeyMotionTitles:@YES,
+                            SGKeyMotionLowPower:@NO, SGKeyMotionRainbow:@1, SGRKeyHomeFridayRing:@1,
+                            SGRKeyBarCompact:@YES, SGRKeyBarMotion:@NO, SGRKeyBarTrackDepth:@YES,
+                            SGRKeyPlayerCoverShape:@2, SGRKeyPlayerCoverSize:@90, SGRKeyPlayerDeviceName:@1,
+                            SGKeyPlayerMarqueeLoop:@0, @"spotifyglass.redesign.player.pullUp":@YES,
+                            SGRKeyFlowSmooth:@NO, SGRKeyPlayerTrackDepth:@YES, SGRKeySystemTabBar:@0,
+                            SGKeyStatsMenu:@YES, SGKeyOtherPlays:@NO};
+    [store removePersistentDomainForName:suite];
+    importSettings(exportSettings(looks), store, @{});
+    HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:looks]);
+    NSMutableDictionary *badLooks = [NSMutableDictionary dictionary];
+    for (NSString *key in looks) badLooks[key] = @2;
+    badLooks[SGKeySingGuitar] = @YES;
+    badLooks[SGKeySingPiano] = @1.01;
+    badLooks[SGKeyHomeGradientCustom] = @0x1000000;
+    badLooks[SGRKeyPlayerCoverShape] = @3;
+    badLooks[SGRKeyPlayerCoverSize] = @YES;
+    HARNESS_CHECK(!exportSettings(badLooks).count);
+    importSettings(badLooks, store, looks);
+    HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:looks]);
+    NSDictionary *badRanges = @{SGKeySingGuitar:@(-0.1), SGKeySingPiano:@NO, SGKeyHomeGradientCustom:@YES,
+                                SGRKeyPlayerCoverShape:@0.5, SGRKeyPlayerCoverSize:@69};
+    HARNESS_CHECK(!exportSettings(badRanges).count);
+    HARNESS_CHECK(!exportSettings(@{SGRKeyPlayerCoverSize:@90.5}).count);
+    HARNESS_CHECK(!exportSettings(@{SGRKeyPlayerCoverSize:@101}).count);
+    HARNESS_CHECK(!exportSettings(@{@"spotifyglass.vitrineDJ.name": @"Name"}).count);
+    [store setPersistentDomain:mix forName:suite];
     NSDictionary *spatial = @{@"spotifyglass.sing": @YES, @"spotifyglass.sing.spatial": @YES,
                               @"spotifyglass.sing.spatial.distance": @3.5, @"spotifyglass.sing.spatial.room": @20};
     importSettings(spatial, store, mix);
@@ -1169,11 +1197,14 @@ static void runChecks(UIWindowScene *scene) {
         NSDictionary *corrections = @{@"spotify:track:private123": @{@"1000|source|0": @"private edited words"}};
         [defaults setObject:@{@"currentUID":@"private"} forKey:SGKeyDJQueueSession];
         [defaults setObject:corrections forKey:correctionsKey];
+        NSArray *lyricists = @[@{@"track": @"0123456789012345678901", @"source": @"spotify", @"names": @[@"Local Writer"]}];
+        [defaults setObject:lyricists forKey:SGKeyLyricsLyricists];
         [defaults setBool:YES forKey:SGKeyDJQueuePickButton];
         NSMutableString *dump = [NSMutableString string];
         appendModState(dump);
         HARNESS_CHECK([dump containsString:SGKeyDJQueuePickButton] && ![dump containsString:SGKeyDJQueueSession]);
         HARNESS_CHECK(![dump containsString:correctionsKey] && ![dump containsString:@"private123"] && ![dump containsString:@"private edited words"]);
+        HARNESS_CHECK(![dump containsString:SGKeyLyricsLyricists]);
         HARNESS_CHECK(([exportSettings(@{correctionsKey: corrections, SGKeySponsorBlock: @YES}) isEqual:@{SGKeySponsorBlock: @YES}]));
         [defaults setObject:@{@"global":@{@"title":@12}} forKey:SGKeyTrackColors];
         [defaults setBool:YES forKey:SGKeyOnboardingSeen];
@@ -1182,6 +1213,13 @@ static void runChecks(UIWindowScene *scene) {
                                                    @"second": @{@"forgot": @{@"spotify:artist:b": @789}}}};
         [defaults setObject:djHistory forKey:SGKeyVitrineDJMemory];
         [defaults setBool:YES forKey:SGKeyVitrineDJ];
+        [defaults setBool:YES forKey:SGRKeyPlayerFooterShowStage];
+        NSDictionary *pinOrder = @{@"account": @[@"spotify:playlist:b", @"spotify:playlist:a"]};
+        [defaults setObject:pinOrder forKey:@"retrine.library.pinOrder"];
+        NSMutableDictionary *stagePreset = [@{@"name": @"Desk"} mutableCopy];
+        for (NSString *field in SGStageLayoutRanges()) stagePreset[field] = SGStageLayoutRanges()[field].firstObject;
+        [defaults setObject:stagePreset forKey:SGStagePresetKey(0)];
+        [defaults setInteger:SGStageSeatBalcony forKey:SGKeyStageSeat];
         id save = [NSNotificationCenter.defaultCenter addObserverForName:SGWillRestartNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
             [defaults setObject:@{@"track":@"pending"} forKey:@"spotifyglass.lastTrack"];
         }];
@@ -1192,7 +1230,12 @@ static void runChecks(UIWindowScene *scene) {
         HARNESS_CHECK([defaults boolForKey:SGKeyStock] && [defaults boolForKey:SGKeyOnboardingSeen]);
         HARNESS_CHECK([[defaults stringForKey:SGKeyWhatsNewSeen] isEqual:@"1.0.0"]);
         HARNESS_CHECK(![defaults objectForKey:SGKeyTrackColors]);
+        HARNESS_CHECK(![defaults objectForKey:SGRKeyPlayerFooterShowStage]);
+        HARNESS_CHECK([[defaults dictionaryForKey:@"retrine.library.pinOrder"] isEqual:pinOrder]);
+        HARNESS_CHECK([[defaults dictionaryForKey:SGStagePresetKey(0)] isEqual:stagePreset]);
+        HARNESS_CHECK(![defaults objectForKey:SGKeyStageSeat]);
         HARNESS_CHECK(![defaults objectForKey:SGKeyDJQueueSession] && ![defaults objectForKey:correctionsKey]);
+        HARNESS_CHECK(![defaults objectForKey:SGKeyLyricsLyricists]);
         if (initialDomain) [defaults setPersistentDomain:initialDomain forName:domain];
         else [defaults removePersistentDomainForName:domain];
         restartCount = 0;
@@ -1348,6 +1391,7 @@ static void runChecks(UIWindowScene *scene) {
                                   @"spotifyglass.home.savedWithoutPreviews":@YES, @"spotifyglass.redesign.player.menuRows.glyphs":@{},
                                   SGKeySponsorBlockDrafts:@{@"episode":@[]}, SGKeySponsorBlockUserIDServer:@"https://local.example:443",
                                   SGKeyLyricsRouteOffsets:@{@"local-output":@50}, SGKeySpeedPitchBaseline:@{@"speed":@1.25},
+                                  SGKeyLyricsLyricists:lyricists,
                                   @"spotifyglass.font.files.revision":@"installed",
                                   SGKeySearchRecents:@[@[@"page.mod"]], SGKeySeenNew:@{@"reportProblem":@YES},
                                   @"spotifyglass.localFiles.lrcLinks":@{@"track":@"kept.lrc"}};
@@ -1367,6 +1411,9 @@ static void runChecks(UIWindowScene *scene) {
         NSMutableDictionary *expected = [install mutableCopy];
         expected[ordinary] = @YES;
         BOOL safe = [[store persistentDomainForName:suite] isEqual:expected] && !exportSettings(install).count;
+        importSettings(@{SGKeyLyricsLyricists: @[@{@"track": @"foreign", @"names": @[@"Other Writer"], @"source": @"spotify"}]},
+                       store, expected);
+        HARNESS_CHECK([[store arrayForKey:SGKeyLyricsLyricists] isEqual:lyricists]);
         [store removePersistentDomainForName:suite];
         HARNESS_CHECK(safe);
         importSettings(@{@"spotifyglass.lyricsProviders":@[@[]], @"spotifyglass.lyrics.trackOffsets":@{@"song":@{}},
@@ -1388,6 +1435,7 @@ static void runChecks(UIWindowScene *scene) {
             @"spotifyglass.lockscreen.lyricsSize":@2, @"spotifyglass.lockscreen.keepWidgetCover":@YES,
             @"spotifyglass.homeGradientHeight":@1, @"spotifyglass.navbar.layout":@[@{@"id":@"home", @"hidden":@NO}],
             @"spotifyglass.navbar.split":@[@"home"], @"spotifyglass.redesign.fluid.speed":@125,
+            @"spotifyglass.redesign.fluid.contrast":@140,
             @"spotifyglass.lyrics.pip.original.size":@64, @"spotifyglass.lyrics.pip.original.weight":@2,
             @"spotifyglass.lyrics.pip.verticalPosition":@2,
             @"spotifyglass.lyrics.pip.pronunciation.size":@16, @"spotifyglass.lyrics.pip.pronunciation.weight":@0,
@@ -1567,6 +1615,26 @@ static void runChecks(UIWindowScene *scene) {
             NSDictionary *bad = @{SGRKeyBarButtonSize:invalid};
             HARNESS_CHECK(!exportSettings(bad).count);
         }
+        [store removePersistentDomainForName:suite];
+        for (NSString *qhKey in @[SGKeyPlayerQueueHistory, SGRKeyPlayerQueueHistory]) {
+            for (id valid in @[@0, @1, @NO, @YES]) {
+                NSDictionary *qhValid = @{qhKey:valid};
+                NSData *qhJSON = [NSJSONSerialization dataWithJSONObject:exportSettings(qhValid) options:0 error:nil];
+                [store removePersistentDomainForName:suite];
+                importSettings([NSJSONSerialization JSONObjectWithData:qhJSON options:0 error:nil], store, @{});
+                HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:qhValid]);
+            }
+            NSDictionary *qhSaved = @{qhKey:@NO};
+            [store setPersistentDomain:qhSaved forName:suite];
+            for (id invalid in @[@2, @0.5, @(-1), @"1"]) {
+                NSDictionary *bad = @{qhKey:invalid};
+                HARNESS_CHECK(!exportSettings(bad).count);
+                importSettings(bad, store, qhSaved);
+                HARNESS_CHECK([[store persistentDomainForName:suite] isEqual:qhSaved]);
+            }
+        }
+        HARNESS_CHECK(![SGRedactDiagnostics(@"played spotify:track:0123456789abcdef and spotify:episode:xyz987", @{}) containsString:@"spotify:"]);
+        HARNESS_CHECK([SGRedactDiagnostics(@"played spotify:track:0123456789abcdef and spotify:episode:xyz987", @{}) isEqual:@"played [redacted] and [redacted]"]);
         [store removePersistentDomainForName:suite];
         owner = [ExportPresenter new];
         exportDirectory = [NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];

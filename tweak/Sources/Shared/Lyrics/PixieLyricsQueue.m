@@ -254,9 +254,9 @@ static void removeTracks(NSSet *ids, BOOL all) {
     removeProjection(all ? nil : tracks,nil);
 }
 static void budget(unsigned long long room) {
-    // Only songs that found no room have anything to gain from more of it.
     if (room > writableBytes && (!writableBytes || capacity.count)) {
-        [pending addObjectsFromArray:verified.allObjects];
+        // Only a zero budget prevented even trying tracks not already marked for capacity.
+        [pending addObjectsFromArray:writableBytes ? capacity.allObjects : verified.allObjects];
         [capacity removeAllObjects];
     }
     writableBytes = room;
@@ -577,9 +577,14 @@ static void pump(void) {
     }
 }
 
-static void update(void) {
+static void update(BOOL defaultsWrite) {
+    static NSArray *last;
     NSArray *selected = lookupOptions();
-    if (enabled() && ![selected isEqual:options]) {
+    BOOL on = enabled(), paused = SGFlag(SGKeyPixieLyricsPaused,NO);
+    NSArray *now = @[@(on), @(paused), @(SGEnabled(SGKeyLoadAhead)), selected];
+    if (defaultsWrite && [now isEqualToArray:last]) return;
+    last = now;
+    if (on && ![selected isEqual:options]) {
         retireJob(); [marks removeAllObjects]; [providerUntil removeAllObjects]; [pending addObjectsFromArray:verified.allObjects];
         if (SGPixieLyricsPatched()) {
             refreshAfterRead = YES;
@@ -588,18 +593,21 @@ static void update(void) {
         }
         options = selected; persist();
     }
-    BOOL want = enabled() && !storageFailed;
-    if (!want || SGFlag(SGKeyPixieLyricsPaused,NO)) { waitReason = Ready; requestedBatch = NO; }
+    BOOL want = on && !storageFailed;
+    if (!want || paused) { waitReason = Ready; requestedBatch = NO; }
     if (active != want) {
         active = want; observe(active); retireJob(); [verified removeAllObjects]; [pending removeAllObjects]; [present removeAllObjects];
         catalogKnown = NO;
         if (active) reconcile(NO,NO); else if (!takingDeletionSnapshot) stopScan();
-    } else if (SGFlag(SGKeyPixieLyricsPaused,NO)) retireJob();
+    } else if (paused) retireJob();
     schedule(0); notify();
 }
-void SGPixieLyricsSettingsChanged(void) {
+static void settingsChanged(BOOL defaultsWrite) {
     if (!SGPixieLyricsAvailable() || (!loaded && !loading && !enabled())) return;
-    load(^{ update(); });
+    load(^{ update(defaultsWrite); });
+}
+void SGPixieLyricsSettingsChanged(void) {
+    settingsChanged(NO);
 }
 void SGPixieLyricsDownloadMissing(void) {
     if (!active) return;
@@ -753,18 +761,9 @@ __attribute__((constructor)) static void install(void) {
                 });
             });
         }];
-        // Any write in the app comes here, Spotify's included: only one that changes what the queue reads is its own.
-        [nc addObserverForName:NSUserDefaultsDidChangeNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
-            dispatch_async(dispatch_get_main_queue(), ^{
-                static NSArray *last;
-                SGPrefsChanged();
-                NSArray *now = @[@(enabled()), @(SGFlag(SGKeyPixieLyricsPaused,NO)),
-                                 @(SGEnabled(SGKeyLoadAhead)), lookupOptions() ?: @[]];
-                if ([now isEqualToArray:last]) return;
-                last = now;
-                SGPixieLyricsSettingsChanged();
-            });
-        }];
+        SGObservePrefs(^{
+            dispatch_async(dispatch_get_main_queue(), ^{ settingsChanged(YES); });
+        });
         for (NSString *name in @[SGLyricsPinDidChangeNotification,SGLyricsSourceChosenNotification,SGLyricsDidReloadNotification]) {
             [nc addObserverForName:name object:nil queue:nil usingBlock:^(NSNotification *n) {
                 if ([working isEqual:n.object]) { retireJob(); schedule(0); }

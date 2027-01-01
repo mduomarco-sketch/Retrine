@@ -1282,6 +1282,8 @@
 "settings.artist.profile.edit" = "Đổi ảnh hoặc video nghệ sĩ";
 "settings.artist.profile.error" = "Không thể cập nhật hình ảnh nghệ sĩ. Hãy kiểm tra tệp và dung lượng trống.";
 "settings.artist.profile.hint" = "Chỉ áp dụng cho tài khoản này trên thiết bị này. Video dài tối đa 30 giây được lặp lại không có âm thanh.";
+"settings.artist.profile.original" = "Giữ ảnh đại diện trên Spotify";
+"settings.artist.profile.video" = "Dùng khung hình video làm ảnh đại diện";
 "settings.artist.releases.featured.subtitle" = "Hiện cả các bản có nghệ sĩ góp giọng trong mục Bản phát hành mới nhất trên trang nghệ sĩ và ở Trang chủ › Đang theo dõi.";
 "settings.artist.releases.featured.title" = "Bao gồm các bản góp giọng";
 "settings.artist.releases.header" = "Bản phát hành";
@@ -2660,6 +2662,7 @@
 "settings.lyrics.card.share.label" = "Chia sẻ thẻ lời bài hát";
 "settings.lyrics.card.title" = "Thẻ lời bài hát";
 "settings.lyrics.credit.from" = "Lời bài hát từ %@";
+"settings.lyrics.written_by" = "Lời: %@";
 "settings.lyrics.delay.format" = "%ld ms";
 "settings.lyrics.delay.title" = "Độ trễ chung";
 "settings.lyrics.display.header" = "Hiển thị";
@@ -2900,8 +2903,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Cookie ARL của bạn";
 "settings.lyricssources.deezer.row.subtitle" = "Lời bài hát bằng cookie đăng nhập Deezer của bạn";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "Tắt";
-"settings.lyricssources.deezer.status.set" = "Đã đặt";
 "settings.lyricssources.deezer.subtitle" = "Đồng bộ theo từ và dòng, dùng ARL riêng";
 "settings.lyricssources.genie.subtitle" = "Đồng bộ theo dòng, kho nhạc Hàn Quốc";
 "settings.lyricssources.genius.subtitle" = "Không đồng bộ, dùng khi không nguồn nào có lời";
@@ -4276,6 +4277,7 @@
 "settings.player.expand_sticky_header.title" = "Mở rộng tiêu đề cố định khi chạm";
 "settings.player.fluid.blur" = "Độ mờ";
 "settings.player.fluid.brightness" = "Độ sáng";
+"settings.player.fluid.contrast" = "Độ tương phản";
 "settings.player.fluid.footer" = "Mượt mà cho phép ảnh bìa chuyển động trôi và hòa ảnh bìa bài tiếp theo vào, tốn thêm một ít pin. Độ sáng trên 100% có thể khiến chữ trắng khó đọc hơn. Bài hát tạm dừng sẽ giữ nền đứng yên. Chuyển động và Hiệu ứng hình ảnh dùng các thiết lập này ở phần hiển thị Lưu chuyển.";
 "settings.player.fluid.grain" = "Nhiễu hạt";
 "settings.player.fluid.renderer.light" = "Nhẹ";
@@ -5053,7 +5055,6 @@
 "settings.translation.deepl.error.unreadable" = "Không thể đọc câu trả lời của DeepL. Hãy thử lại.";
 "settings.translation.deeplkey.message" = "Dịch bằng DeepL gửi lời bài hát tới DeepL, bằng khóa của riêng bạn từ deepl.com/your-account/keys. Khóa được lưu trên iPhone này.";
 "settings.translation.deeplkey.placeholder" = "Khóa API";
-"settings.translation.deeplkey.set" = "Đã đặt";
 "settings.translation.deeplkey.subtitle" = "Dịch bất kỳ bài hát nào bằng khóa DeepL của riêng bạn";
 "settings.translation.deeplkey.title" = "Khóa API DeepL";
 "settings.translation.download.message" = "Hãy tải ngôn ngữ của bài hát và ngôn ngữ dịch của bạn trong Cài đặt > Ứng dụng > Dịch thuật > Ngôn ngữ, rồi thử lại.";
@@ -5079,7 +5080,6 @@
 "settings.translation.geminikey.alert.message" = "Dịch bằng Gemini gửi lời bài hát tới Google, bằng khóa của riêng bạn từ Google AI Studio. Khóa được lưu trên iPhone này.";
 "settings.translation.geminikey.alert.title" = "Khóa API Gemini";
 "settings.translation.geminikey.placeholder" = "Khóa API";
-"settings.translation.geminikey.status.set" = "Đã đặt";
 "settings.translation.google.error.busy" = "Google Dịch hiện đang bận. Hãy thử lại sau ít phút.";
 "settings.translation.google.error.disabled" = "Hãy bật Google Dịch trong Lời bài hát › Dịch & AI trước.";
 "settings.translation.google.error.language" = "Chọn ngôn ngữ hợp lệ cho Google Dịch.";
@@ -5195,7 +5195,6 @@
 "settings.translation.openaikey.baseurl" = "Base URL";
 "settings.translation.openaikey.key" = "Khóa API";
 "settings.translation.openaikey.model" = "Mô hình";
-"settings.translation.openaikey.set" = "Đã đặt";
 "settings.translation.partial.title" = "Dịch một phần";
 "settings.translation.prompt.default" = "Mặc định";
 "settings.translation.prompt.edited" = "Đã chỉnh sửa";
@@ -5701,6 +5700,7 @@
 "updater.development" = "Development";
 "updater.enterprise" = "Enterprise";
 "updater.expired" = "Chứng chỉ ký hoặc hồ sơ đã hết hạn.";
+"updater.expires" = "Hết hạn %@";
 "updater.files" = "Chọn tệp .p12 và tệp .mobileprovision tương ứng";
 "updater.import_access" = "Ứng dụng không thể truy cập nhóm Chuỗi khóa riêng. Hãy kiểm tra các quyền được cấp khi ký ứng dụng.";
 "updater.import_certificate" = "Chọn tệp .p12 có đúng một chứng chỉ ký hợp lệ khớp với hồ sơ này.";
@@ -5716,10 +5716,9 @@
 "updater.invalid" = "Dùng ID có dấu chấm như com.example.app. Mỗi phần chỉ được dùng chữ cái, số và dấu gạch nối.";
 "updater.ipa_error" = "Chọn tệp .ipa Spotify đã giải mã và đọc được.";
 "updater.mismatch" = "Không thể dùng chứng chỉ này để ký %@. Hãy chọn Bundle ID hoặc chứng chỉ khác.";
-"updater.newer" = "Có bản cập nhật · Spotify %@";
-"updater.notes" = "Ghi chú phát hành";
-"updater.older" = "Phiên bản cũ · Spotify %@";
-"updater.running" = "Đã cài đặt · Đang chạy trên Spotify %@";
+"updater.newer" = "Có bản cập nhật · %@";
+"updater.older" = "Phiên bản cũ · %@";
+"updater.running" = "Đã cài đặt · %@";
 "updater.no_release" = "Hãy kiểm tra bản phát hành trước";
 "updater.package_error" = "Không thể mở IPA đã ký. Kiểm tra dung lượng trống và thử lại.";
 "updater.packaging" = "Đang đóng gói Retrine…";
@@ -5752,7 +5751,6 @@
 "updater.stage_error" = "Không thể chuẩn bị bản phát hành này. Kiểm tra kết nối và dung lượng trống, hoặc thử phiên bản khác.";
 "updater.store" = "App Store";
 "updater.store_error" = "Không thể cài đặt trực tiếp bằng hồ sơ App Store.";
-"updater.whats_new" = "Điểm mới trong %@";
 "updater.widgets" = "Các tiện ích sẽ không được giữ lại";
 "updater.continue" = "Tiếp tục mà không có các tính năng này";
 "updater.no_spotify_widget" = "Bản cài đặt này sẽ không bao gồm tiện ích Spotify.";

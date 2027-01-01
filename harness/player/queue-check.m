@@ -2153,7 +2153,15 @@ static void checkPillTouch(QueueSnapshot *snapshot) {
     check(findReorderControl(queued) && findReorderControl([table cellForRowAtIndexPath:row(2,0)]),
           @"both queued rows have grips after the added occurrence is reported");
     check(dragRow(list, queued, -195, 0) && rowButton(queued) && !player.skippedTo, @"the newly queued occurrence reveals Remove without playing");
-    [rowButton(queued) sendActionsForControlEvents:UIControlEventTouchUpInside];
+    UIButton *removal = rowButton(queued);
+    [CATransaction flush];
+    until(@"Remove reveal animation settles", ^BOOL { return !removal.layer.animationKeys.count && !queued.contentView.layer.animationKeys.count; });
+    point = [removal convertPoint:CGPointMake(CGRectGetMidX(removal.bounds), CGRectGetMidY(removal.bounds)) toView:window];
+    hit = [window hitTest:point withEvent:nil];
+    check(findReorderControl(queued) && [hit isDescendantOfView:removal], @"Remove receives its tap on a row with a grip");
+    touch = SGHarnessTouchDown(window, point);
+    SGHarnessTouchUp(touch, point);
+    drainMainQueue();
     check([player.sentNextTracks isEqual:snapshot.nextTracks], @"Remove leaves the original album occurrence in place");
     [table removeFromSuperview];
     reduceMotion = YES;
@@ -2671,15 +2679,14 @@ static void run(void) {
     checkJPEG(1024, 88);
     [NSNotificationCenter.defaultCenter postNotificationName:UIApplicationDidEnterBackgroundNotification object:nil];
     check(![covers objectForKey:key], @"background suspension drops cached artwork");
-    // Back in the app with that cache empty: the row repaints before its cover can be read again, here never.
     UIImage *drawnCover = shown(path);
     offline = YES;
-    [screen performSelector:@selector(repaintVisibleArtwork)];
-    check(drawnCover && shown(path) == drawnCover, @"a row keeps the cover it shows while the emptied cache fetches it again");
+    [table.delegate tableView:table willDisplayCell:prepared forRowAtIndexPath:path];
+    check(drawnCover && shown(path) == drawnCover, @"redisplaying a row keeps its artwork after cache eviction");
     drained = NO;
     CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, ^{ drained = YES; });
     until(@"offline repaint delivered", ^BOOL { return drained; });
-    check(shown(path) == drawnCover, @"and keeps it when that fetch fails");
+    check(shown(path) == drawnCover, @"a failed reload does not erase the row's artwork");
     offline = NO;
     fetchedCover = savedCover;
     // The closed Music page lays out the local empty state without fetching a snapshot.

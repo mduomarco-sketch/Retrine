@@ -242,6 +242,7 @@ NSNotificationName const SGKaraokeLinesKeptNotification = @"harness.kept";
 @interface SGHarnessPlayback : NSObject
 @property(nonatomic) BOOL isPaused;
 @property(nonatomic) double positionAsOfTimestamp;
+@property(nonatomic) double duration;   // 0, as the player has it before it knows a song's length
 @end
 @implementation SGHarnessPlayback
 - (SGHarnessTrack *)track { return [SGHarnessTrack new]; }

@@ -281,6 +281,7 @@ static SGLyricsResult *amllAnswer(NSString *track, NSInteger seconds) {
 static void checkAMLL(void) {
     NSString *lang = NSLocale.preferredLanguages.firstObject ?: @"en-US";
     NSString *ttml = [NSString stringWithFormat:@"<tt xmlns=\"http://www.w3.org/ns/ttml\" xmlns:ttm=\"http://www.w3.org/ns/ttml#metadata\">"
+        "<head><metadata><songwriter>Composer</songwriter></metadata></head>"
         "<body><div><p begin=\"00:01.000\" end=\"00:03.000\" ttm:agent=\"v1\">"
         "<span begin=\"00:01.000\" end=\"00:02.000\">made</span> <span begin=\"00:02.000\" end=\"00:03.000\">up</span>"
         "<span ttm:role=\"x-translation\" xml:lang=\"%@\">编的</span><span ttm:role=\"x-roman\">meido appu</span>"
@@ -293,11 +294,12 @@ static void checkAMLL(void) {
         CHECK(SGLyricsRequestIsMarked(request) && [request.URL.host isEqual:@"api.amll.dev"]);
         CHECK([request.URL.path isEqual:@"/v1/lyrics/get"] && request.URL.query.length == 32 &&
             [request.URL.query hasPrefix:@"spotifyId="] && !request.HTTPBody.length);
-        return json(@{@"data": @{@"lyrics": xml}});
+        return json(@{@"data": @{@"lyrics": xml, @"metadata": @{@"lyricists": @[@"Alice"]}}});
     };
     replyStatus = 200;
     SGLyricsResult *got = amllAnswer(@"aaaaaaaaaaaaaaaaaaaaa1", 2);
     CHECK(got.synced && got.wordTimed && got.karaokeLines.count == 2);
+    CHECK([got.lyricists isEqual:@[@"Alice"]]);
     CHECK(got.karaokeLines[0].words.count == 2 && [got.karaokeLines[0].translation isEqual:@"编的"]);
     CHECK(got.karaokeLines[0].pronunciation && got.karaokeLines[0].backing);
     CHECK(got.karaokeLines[0].align != got.karaokeLines[1].align);
@@ -470,8 +472,9 @@ static void checkProbeShapes(void) {
         if ([request.URL.path isEqual:@"/s/FIXTUREISRC.ttml"]) { replyStatus = 404; return nil; }
         replyStatus = 200;
         if ([request.URL.host isEqual:@"lrc.red"] && [request.URL.path isEqual:@"/api/v1"]) return json(@{@"results": @[
-            @{@"lyricsUrl": @"https://lrc.red/s/name-fallback.ttml", @"timing_type": @"word", @"duration": @200}]});
-        return [@"<tt timing=\"Word\"><body><div><p begin=\"1s\" end=\"2s\"><span begin=\"1s\" end=\"2s\">Name fallback</span></p></div></body></tt>"
+            @{@"lyricsUrl": @"https://lrc.red/s/name-fallback.ttml", @"timing_type": @"word", @"duration": @200,
+              @"metadata": @{@"lyricists": @[@"Alice"]}}]});
+        return [@"<tt timing=\"Word\"><head><songwriter>Composer</songwriter></head><body><div><p begin=\"1s\" end=\"2s\"><span begin=\"1s\" end=\"2s\">Name fallback</span></p></div></body></tt>"
             dataUsingEncoding:NSUTF8StringEncoding];
     };
     context = [SGLyricsRequestContext new];
@@ -480,6 +483,7 @@ static void checkProbeShapes(void) {
         SGBiniLyricsAsk(query, done);
     }, context);
     CHECK(!context.failed && [SGKaraokeLineText(named.karaokeLines.firstObject) isEqual:@"Name fallback"]);
+    CHECK([named.lyricists isEqual:@[@"Alice"]]);
     reply = ^NSData *(NSURLRequest *request) {
         CHECK([request.URL.path isEqual:@"/s/FIXTUREISRC.ttml"]);
         return [@"<tt xmlns:lrc=\"http://lrc.red/lyric-ttml-internal\" lrc:timing=\"None\"><body><div><p>Exact words</p></div></body></tt>" dataUsingEncoding:NSUTF8StringEncoding];

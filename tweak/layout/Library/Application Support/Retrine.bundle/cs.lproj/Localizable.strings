@@ -2914,8 +2914,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Tvoje cookie ARL";
 "settings.lyricssources.deezer.row.subtitle" = "Texty s vlastní přihlašovací cookie z Deezeru";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "Vypnuto";
-"settings.lyricssources.deezer.status.set" = "Nastaveno";
 "settings.lyricssources.deezer.subtitle" = "Časování slov i řádků, vlastní ARL";
 "settings.lyricssources.genie.subtitle" = "Časování řádků, korejský katalog";
 "settings.lyricssources.genius.subtitle" = "Bez časování, když text nemá nikdo jiný";
@@ -5121,7 +5119,6 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.translation.deepl.error.unreadable" = "Odpověď DeepL se nepodařilo přečíst. Zkus to znovu.";
 "settings.translation.deeplkey.message" = "Přeložit přes DeepL odesílá text skladby do DeepL s tvým klíčem z deepl.com/your-account/keys. Klíč zůstává v tomto iPhonu.";
 "settings.translation.deeplkey.placeholder" = "Klíč API";
-"settings.translation.deeplkey.set" = "Nastaveno";
 "settings.translation.deeplkey.subtitle" = "Přeloží každou skladbu s tvým klíčem DeepL";
 "settings.translation.deeplkey.title" = "Klíč API pro DeepL";
 "settings.translation.download.message" = "Stáhni jazyk skladby a jazyk překladu v Nastavení > Aplikace > Překladač > Jazyky a zkus to znovu.";
@@ -5147,7 +5144,6 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.translation.geminikey.alert.message" = "Přeložit přes Gemini odesílá text skladby do Googlu s tvým klíčem z Google AI Studio. Klíč zůstává v tomto iPhonu.";
 "settings.translation.geminikey.alert.title" = "Klíč API pro Gemini";
 "settings.translation.geminikey.placeholder" = "Klíč API";
-"settings.translation.geminikey.status.set" = "Nastaveno";
 "settings.translation.google.error.busy" = "Překladač Google je teď vytížený. Zkus to za minutu.";
 "settings.translation.google.error.disabled" = "Nejdřív zapni Překladač Google v Texty › Překlad a AI.";
 "settings.translation.google.error.language" = "Vyber platný jazyk pro Překladač Google.";
@@ -5263,7 +5259,6 @@ Copyright (c) GD Studio (README neuvádí rok)
 "settings.translation.openaikey.baseurl" = "Základní URL";
 "settings.translation.openaikey.key" = "Klíč API";
 "settings.translation.openaikey.model" = "Model";
-"settings.translation.openaikey.set" = "Nastaveno";
 "settings.translation.partial.title" = "Přeloženo částečně";
 "settings.translation.prompt.default" = "Výchozí";
 "settings.translation.prompt.edited" = "Upraveno";
@@ -5841,6 +5836,7 @@ Copyright (c) GD Studio (README neuvádí rok)
 "updater.development" = "Development";
 "updater.enterprise" = "Enterprise";
 "updater.expired" = "Platnost podpisového certifikátu nebo profilu vypršela.";
+"updater.expires" = "Vyprší %@";
 "updater.files" = "Vyber soubor .p12 a k němu .mobileprovision";
 "updater.import_access" = "Aplikace nemá přístup ke své soukromé skupině v Klíčence. Zkontroluj oprávnění v podpisu aplikace.";
 "updater.import_certificate" = "Vyber soubor .p12 s jediným platným podpisovým certifikátem, který odpovídá tomuto profilu.";
@@ -5856,10 +5852,9 @@ Copyright (c) GD Studio (README neuvádí rok)
 "updater.invalid" = "Použij ID s tečkami, například com.example.app. Každá část smí obsahovat jen písmena, číslice a spojovníky.";
 "updater.ipa_error" = "Vyber čitelnou dešifrovanou .ipa Spotify.";
 "updater.mismatch" = "Tímto certifikátem nelze podepsat %@. Vyber jiné ID balíčku nebo jiný certifikát.";
-"updater.newer" = "Dostupná aktualizace · Spotify %@";
-"updater.notes" = "Poznámky k vydání";
-"updater.older" = "Starší verze · Spotify %@";
-"updater.running" = "Nainstalováno · Běží ve Spotify %@";
+"updater.newer" = "Dostupná aktualizace · %@";
+"updater.older" = "Starší verze · %@";
+"updater.running" = "Nainstalováno · %@";
 "updater.no_release" = "Nejdřív zkontroluj vydání";
 "updater.package_error" = "Podepsanou IPA se nepodařilo otevřít. Zkontroluj volné místo a zkus to znovu.";
 "updater.packaging" = "Balení Retrine…";
@@ -5892,7 +5887,6 @@ Copyright (c) GD Studio (README neuvádí rok)
 "updater.stage_error" = "Toto vydání se nepodařilo připravit. Zkontroluj připojení a volné místo, nebo zkus jinou verzi.";
 "updater.store" = "App Store";
 "updater.store_error" = "Profily App Store nelze instalovat přímo.";
-"updater.whats_new" = "Novinky ve verzi %@";
 "updater.widgets" = "Widgety se nezachovají";
 "updater.continue" = "Pokračovat bez těchto funkcí";
 "updater.no_spotify_widget" = "Tato instalace nebude obsahovat widget Spotify.";

@@ -1960,6 +1960,10 @@ static void checkPull(UIWindowScene *scene) {
 - (CGFloat)minimumHeight { return 105; }
 @end
 
+@interface SGPlaylistIndex (Input)
+- (void)choose:(UIGestureRecognizer *)gesture;
+@end
+
 static void checkIndexJump(void) {
     NSMutableArray *urls = [NSMutableArray array];
     for (int i = 0; i < 1100; i++) [urls addObject:[NSURL URLWithString:[NSString stringWithFormat:@"spotify:track:%022d", i]]];
@@ -2007,7 +2011,51 @@ static void checkIndexJump(void) {
     expect([list.indexPathsForVisibleItems isEqual:@[row(1100)]], @"only the last song is visible");
     [index willDisplay:row(1100)];
     waitFor(^BOOL { return !index.hidden; }, @"the last indexed song restores the index");
+    list.frame = page.view.bounds;
+    list.contentOffset = CGPointMake(0, -450);
+    [page.view layoutIfNeeded];
+    [index accessibilityDecrement];
+    NSArray *letters = UILocalizedIndexedCollation.currentCollation.sectionTitles;
+    CGFloat letterHeight = CGRectGetHeight(index.bounds) / letters.count;
+    CGFloat z = ([letters indexOfObject:@"Z"] + 0.5) * letterHeight;
+    CGPoint overlap = [index convertPoint:CGPointMake(4, z) toView:page.view];
+    CGPoint exposed = CGPointMake(overlap.x - 16, overlap.y);
+    UIButton *menu = [UIButton new];
+    menu.accessibilityIdentifier = @"Components.UI.ContextMenuButton-track";
+    menu.frame = CGRectMake(350, overlap.y - 24, 32, 48);
+    __block BOOL opened = NO;
+    [menu addAction:[UIAction actionWithHandler:^(UIAction *action) { opened = YES; }] forControlEvents:UIControlEventTouchUpInside];
+    [page.view insertSubview:menu belowSubview:index];
+    UIView *hit = [page.view hitTest:overlap withEvent:nil];
+    if ([hit isKindOfClass:UIControl.class]) [(UIControl *)hit sendActionsForControlEvents:UIControlEventTouchUpInside];
+    expect(hit == index && !opened, @"Z captures the overlap instead of opening the row menu");
+    BOOL tap = NO, pan = NO;
+    for (UIGestureRecognizer *gesture in hit.gestureRecognizers) {
+        if (!gesture.enabled) continue;
+        tap |= [gesture isKindOfClass:UITapGestureRecognizer.class];
+        pan |= [gesture isKindOfClass:UIPanGestureRecognizer.class];
+    }
+    expect(tap && pan, @"the hit view handles taps and scrubbing");
+    Press *press = [Press new];
+    press.phase = UIGestureRecognizerStateBegan;
+    press.index = z;
+    [(SGPlaylistIndex *)hit choose:press];
+    expect([index.accessibilityValue isEqual:@"Z"] &&
+           CGRectGetMinY([list layoutAttributesForItemAtIndexPath:row(1001)].frame) - list.contentOffset.y == 105,
+           @"scrubbing over the menu jumps to Z");
+    hit = [page.view hitTest:exposed withEvent:nil];
+    expect(hit == menu, @"the exposed menu remains tappable");
+    [(UIButton *)hit sendActionsForControlEvents:UIControlEventTouchUpInside];
+    expect(opened, @"tapping outside the index opens the menu");
+    [index setCovered:YES];
+    expect([page.view hitTest:overlap withEvent:nil] == menu, @"hidden index passes through");
+    [index setCovered:NO];
+    list.editing = YES;
+    expect(!index.hidden && [page.view hitTest:overlap withEvent:nil] == menu, @"editing passes through even before hiding");
+    list.editing = NO;
     [index detach];
+    expect(!index.superview && !index.gestureRecognizers.count && [page.view hitTest:overlap withEvent:nil] == menu,
+           @"detach removes the index and its gestures and restores menu access");
 }
 
 static SGFilterScan *prepareFilter(NSArray *tracks, BOOL rescan) {

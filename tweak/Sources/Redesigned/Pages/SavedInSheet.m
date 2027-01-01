@@ -171,6 +171,8 @@ static void dismissSheetFrom(UIView *view) {
 }
 @end
 
+static void reconcileHeader(UIView *mainView);
+
 @interface SGRSavedInTopBar : NSObject
 @property (nonatomic, weak) UIView *container;
 @property (nonatomic, weak) UINavigationController *navigation;
@@ -191,6 +193,8 @@ static void dismissSheetFrom(UIView *view) {
 @property (nonatomic) BOOL stylingList;
 @property (nonatomic, weak) UITableView *observedList;
 @property (nonatomic, weak) UIView *observedHeader, *observedHeaderHost, *observedSearch;
+@property (nonatomic, weak) UIView *actionMain;
+@property (nonatomic, strong) NSMutableArray<CALayer *> *actionLayers;
 @end
 @implementation SGRSavedInTopBar
 - (instancetype)init {
@@ -205,7 +209,31 @@ static void dismissSheetFrom(UIView *view) {
     return self;
 }
 - (void)dealloc {
+    for (CALayer *layer in _actionLayers) [layer removeObserver:self forKeyPath:@"position"];
     [NSNotificationCenter.defaultCenter removeObserver:self];
+}
+// Moving a header or its shared stack without resizing it does not trigger layoutSubviews.
+- (void)observeActionPositions:(UIView *)header inMain:(UIView *)main {
+    _actionMain = main;
+    if (header && !_actionLayers) _actionLayers = [NSMutableArray array];
+    NSUInteger index = 0;
+    for (UIView *view = header; view && view != main; view = view.superview, index++) {
+        CALayer *layer = view.layer;
+        if (index < _actionLayers.count) {
+            if (_actionLayers[index] == layer) continue;
+            [_actionLayers[index] removeObserver:self forKeyPath:@"position"];
+        }
+        _actionLayers[index] = layer;
+        [layer addObserver:self forKeyPath:@"position" options:NSKeyValueObservingOptionOld | NSKeyValueObservingOptionNew context:NULL];
+    }
+    while (_actionLayers.count > index) {
+        [_actionLayers.lastObject removeObserver:self forKeyPath:@"position"];
+        [_actionLayers removeLastObject];
+    }
+}
+- (void)observeValueForKeyPath:(NSString *)path ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if ([change[NSKeyValueChangeOldKey] CGPointValue].x != [change[NSKeyValueChangeNewKey] CGPointValue].x)
+        reconcileHeader(_actionMain);
 }
 - (void)environmentChanged:(NSNotification *)note {
     dispatch_block_t refresh = ^{
@@ -421,11 +449,16 @@ static void applyImmediately(dispatch_block_t changes) {
 }
 
 static void clearWash(UIView *view) {
-    if (!view || !isSheetWash(view)) return;
-    applyImmediately(^{
-        view.backgroundColor = UIColor.clearColor;
-        view.opaque = NO;
-    });
+    if (!view) return;
+    if (isSheetWash(view)) {
+        applyImmediately(^{
+            view.backgroundColor = UIColor.clearColor;
+            view.opaque = NO;
+        });
+    } else if (view.layer.backgroundColor && CGColorGetAlpha(view.layer.backgroundColor) > 0) {
+        return;
+    }
+    if ([view.layer animationForKey:@"backgroundColor"]) [view.layer removeAnimationForKey:@"backgroundColor"];
 }
 
 static void applyLabelStyle(UILabel *label, UIFont *font, UIColor *ink) {
@@ -1520,8 +1553,6 @@ static CGFloat navigationOffsetY(SGRSavedInTopBar *bar, UIView *mainView) {
     return CGRectGetMaxY(navigation.frame) - CGRectGetMaxY(bar.container.bounds);
 }
 
-static void reconcileHeader(UIView *mainView);
-
 static void observeHeaderLayout(SGRSavedInTopBar *bar, UIView *mainView, UIView *header, UIView *host, UIView *search) {
     if (bar.observedHeader == header && bar.observedHeaderHost == host && bar.observedSearch == search) return;
     __weak UIView *weakMain = mainView;
@@ -1577,6 +1608,7 @@ static void layoutHeaderActions(UIView *container, UIView *mainView, UITableView
     bar.manageProxy = headerProxy(bar.manageProxy, manageVisible ? manage : nil, header, kManageProxyIdentifier, ink, rtl);
     if (bar.headerNewProxy && !bar.headerNewProxy.hidden) headerNew = bar.headerNewProxy;
     if (bar.manageProxy && !bar.manageProxy.hidden) manage = bar.manageProxy;
+    [bar observeActionPositions:(headerNewVisible || manageVisible) ? header : nil inMain:mainView];
 
     UIView *topAction = topNewVisible ? bar.topNewPlaylistSource : nil;
     if (!topAction) {
@@ -1954,24 +1986,95 @@ static void reconcileHeader(UIView *mainView) {
     });
 }
 
-static void styleSheetSurface(UIView *container, UIView *mainView, UIView *sheet,
-                              UIUserInterfaceStyle style, SGRThemePalette *palette) {
-    UIView *surfaceRoot = sheet ?: container;
-    CGFloat width = CGRectGetWidth(surfaceRoot.bounds);
-    if (surfaceRoot.overrideUserInterfaceStyle != style) {
-        surfaceRoot.overrideUserInterfaceStyle = style;
-        if (@available(iOS 17.0, *)) [surfaceRoot updateTraitsIfNeeded];
+static char kBackingKey;
+
+@interface SGRSavedInBackingObserver : NSObject
+@property(nonatomic, weak) UIView *sheet, *host;
+@end
+
+@implementation SGRSavedInBackingObserver
+- (void)dealloc {
+    [_host removeObserver:self forKeyPath:@"backgroundColor" context:&kBackingKey];
+}
+- (void)observeValueForKeyPath:(NSString *)path ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if (context != &kBackingKey) {
+        [super observeValueForKeyPath:path ofObject:object change:change context:context];
+        return;
     }
-    if (container != surfaceRoot && container.overrideUserInterfaceStyle != style) {
-        container.overrideUserInterfaceStyle = style;
-        if (@available(iOS 17.0, *)) [container updateTraitsIfNeeded];
-    }
-    // Strip opaque gray fills on sheet drop-shadow/clipping ancestors (UIDropShadowView -> _UIDropShadowClippingView -> sheet-view)
-    // without touching UITransitionView or modal dimming views.
+    if (![self.sheet isDescendantOfView:object]) return;
+    // Large detents replace the native glass with an animated system fill after layout.
+    clearWash(object);
+}
+@end
+
+static void applySheetStyle(UIView *view, UIUserInterfaceStyle style) {
+    if (view.overrideUserInterfaceStyle == style) return;
+    view.overrideUserInterfaceStyle = style;
+    if (@available(iOS 17.0, *)) [view updateTraitsIfNeeded];
+}
+
+static void clearSheetAncestors(UIView *sheet) {
     for (UIView *ancestor = sheet.superview; ancestor && ![ancestor isKindOfClass:UIWindow.class]; ancestor = ancestor.superview) {
         if (SGClassNamed(ancestor.class, @"TransitionView") || SGClassNamed(ancestor.class, @"Dimming")) break;
         if (SGClassNamed(ancestor.class, @"DropShadow")) clearWash(ancestor);
     }
+}
+
+static void suppressSheetBacking(UISheetPresentationController *presentation, UIView *sheet) {
+    CALayer *boundary = presentation.containerView.layer;
+    SGRSavedInBackingObserver *watch = objc_getAssociatedObject(presentation, &kBackingKey);
+    BOOL matchedHost = NO;
+    NSUInteger hiddenSiblings = 0;
+    for (CALayer *branch = sheet.layer; branch.superlayer && branch.superlayer != boundary; branch = branch.superlayer) {
+        CALayer *parent = branch.superlayer;
+        // The wrapper owns both its view layer and the enclosing material group.
+        UIView *host = (id)branch.delegate;
+        if (![host isKindOfClass:UIView.class] || host.layer != branch || parent.delegate != host) continue;
+        matchedHost = YES;
+        if (watch.host != host || watch.sheet != sheet) {
+            watch = [SGRSavedInBackingObserver new];
+            watch.host = host;
+            watch.sheet = sheet;
+            [host addObserver:watch forKeyPath:@"backgroundColor" options:NSKeyValueObservingOptionInitial context:&kBackingKey];
+            objc_setAssociatedObject(presentation, &kBackingKey, watch, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        for (CALayer *layer in parent.sublayers) {
+            if (layer == branch) continue;
+            if (!layer.hidden) layer.hidden = YES;
+            hiddenSiblings++;
+        }
+        break;
+    }
+    if (!matchedHost && watch) objc_setAssociatedObject(presentation, &kBackingKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    static NSMutableSet<NSString *> *logged;
+    if (SGLogFirst(&logged, @"presentation"))
+        SGLog(@"redesign saved in: presentation matchedHost=%d hiddenSiblings=%lu match=%@", matchedHost,
+              (unsigned long)hiddenSiblings, SGRSavedInPresentation(presentation) ? @"atp" : @"uri");
+}
+
+void SGRSavedInStylePresentation(UISheetPresentationController *presentation) {
+    UIView *sheet = presentation.presentedViewController.viewIfLoaded;
+    applyImmediately(^{
+        SGRThemePalette *palette = paletteFor(sheet);
+        UIUserInterfaceStyle style = effectiveStyleFor(sheet, palette);
+        applySheetStyle(sheet, style);
+        clearSheetAncestors(sheet);
+        clearWash(sheet);
+        UIView *mainView = mainViewIn(sheet);
+        CGFloat width = CGRectGetWidth(sheet.bounds);
+        for (UIView *child in sheet.subviews) clearSheetWashes(child, mainView, width);
+        applyModernSheetSurface(sheet, style, palette);
+        suppressSheetBacking(presentation, sheet);
+    });
+}
+
+static void styleSheetSurface(UIView *container, UIView *mainView, UIView *sheet,
+                              UIUserInterfaceStyle style, SGRThemePalette *palette) {
+    UIView *surfaceRoot = sheet ?: container;
+    CGFloat width = CGRectGetWidth(surfaceRoot.bounds);
+    applySheetStyle(surfaceRoot, style);
+    if (container != surfaceRoot) applySheetStyle(container, style);
+    clearSheetAncestors(sheet);
     // The wrapper chain may not have a width yet at didMoveToWindow.
     for (UIView *v = container; v; v = v.superview) {
         if ((width <= 0 || CGRectIsEmpty(v.bounds)) && !SGKeepsColor(v)) clearWash(v);
@@ -2001,6 +2104,11 @@ static void styleSheetSurface(UIView *container, UIView *mainView, UIView *sheet
         if (surfaceRoot.overrideUserInterfaceStyle != style) surfaceRoot.overrideUserInterfaceStyle = style;
     } else {
         applyModernSheetSurface(surfaceRoot, style, palette);
+        UIViewController *owner = (id)sheet.nextResponder;
+        if ([owner isKindOfClass:UIViewController.class]) {
+            UISheetPresentationController *presentation = owner.sheetPresentationController;
+            if (SGRSavedInSurfacePresentation(presentation)) SGRSavedInStylePresentation(presentation);
+        }
     }
 }
 

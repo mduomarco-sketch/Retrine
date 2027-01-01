@@ -1191,6 +1191,13 @@ static void runChecks(UIWindowScene *scene) {
                                                    @"second": @{@"forgot": @{@"spotify:artist:b": @789}}}};
         [defaults setObject:djHistory forKey:SGKeyVitrineDJMemory];
         [defaults setBool:YES forKey:SGKeyVitrineDJ];
+        [defaults setBool:YES forKey:SGRKeyPlayerFooterShowStage];
+        NSDictionary *pinOrder = @{@"account": @[@"spotify:playlist:b", @"spotify:playlist:a"]};
+        [defaults setObject:pinOrder forKey:@"retrine.library.pinOrder"];
+        NSMutableDictionary *stagePreset = [@{@"name": @"Desk"} mutableCopy];
+        for (NSString *field in SGStageLayoutRanges()) stagePreset[field] = SGStageLayoutRanges()[field].firstObject;
+        [defaults setObject:stagePreset forKey:SGStagePresetKey(0)];
+        [defaults setInteger:SGStageSeatBalcony forKey:SGKeyStageSeat];
         id save = [NSNotificationCenter.defaultCenter addObserverForName:SGWillRestartNotification object:nil queue:nil usingBlock:^(NSNotification *note) {
             [defaults setObject:@{@"track":@"pending"} forKey:@"spotifyglass.lastTrack"];
         }];
@@ -1201,6 +1208,10 @@ static void runChecks(UIWindowScene *scene) {
         HARNESS_CHECK([defaults boolForKey:SGKeyStock] && [defaults boolForKey:SGKeyOnboardingSeen]);
         HARNESS_CHECK([[defaults stringForKey:SGKeyWhatsNewSeen] isEqual:@"1.0.0"]);
         HARNESS_CHECK(![defaults objectForKey:SGKeyTrackColors]);
+        HARNESS_CHECK(![defaults objectForKey:SGRKeyPlayerFooterShowStage]);
+        HARNESS_CHECK([[defaults dictionaryForKey:@"retrine.library.pinOrder"] isEqual:pinOrder]);
+        HARNESS_CHECK([[defaults dictionaryForKey:SGStagePresetKey(0)] isEqual:stagePreset]);
+        HARNESS_CHECK(![defaults objectForKey:SGKeyStageSeat]);
         HARNESS_CHECK(![defaults objectForKey:SGKeyDJQueueSession] && ![defaults objectForKey:correctionsKey]);
         if (initialDomain) [defaults setPersistentDomain:initialDomain forName:domain];
         else [defaults removePersistentDomainForName:domain];

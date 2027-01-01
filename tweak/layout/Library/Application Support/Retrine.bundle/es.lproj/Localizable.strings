@@ -2978,8 +2978,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Tu cookie ARL";
 "settings.lyricssources.deezer.row.subtitle" = "Letras con tu propia cookie de sesión de Deezer";
 "settings.lyricssources.deezer.row.title" = "ARL de Deezer";
-"settings.lyricssources.deezer.status.off" = "Desactivado";
-"settings.lyricssources.deezer.status.set" = "Configurado";
 "settings.lyricssources.deezer.subtitle" = "Por palabra y línea, tu propio ARL";
 "settings.lyricssources.genie.subtitle" = "Por línea, catálogo coreano";
 "settings.lyricssources.genius.subtitle" = "Sin sincronizar, cuando ninguna otra tiene letra";
@@ -5131,7 +5129,6 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.translation.deepl.error.unreadable" = "No se pudo leer la respuesta de DeepL. Inténtalo de nuevo.";
 "settings.translation.deeplkey.message" = "Traducir con DeepL envía la letra de la canción a DeepL, con tu propia clave de deepl.com/your-account/keys. La clave se queda en este iPhone.";
 "settings.translation.deeplkey.placeholder" = "Clave de API";
-"settings.translation.deeplkey.set" = "Configurada";
 "settings.translation.deeplkey.subtitle" = "Traduce cualquier canción con tu propia clave de DeepL";
 "settings.translation.deeplkey.title" = "Clave de API de DeepL";
 "settings.translation.download.message" = "Descarga el idioma de la canción y tu idioma de traducción en Configuración > Apps > Traducir > Idiomas, e inténtalo de nuevo.";
@@ -5157,7 +5154,6 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.translation.geminikey.alert.message" = "Traducir con Gemini envía la letra de la canción a Google, con tu propia clave de Google AI Studio. La clave se queda en este iPhone.";
 "settings.translation.geminikey.alert.title" = "Clave de API de Gemini";
 "settings.translation.geminikey.placeholder" = "Clave de API";
-"settings.translation.geminikey.status.set" = "Configurada";
 "settings.translation.google.error.busy" = "El Traductor de Google está ocupado ahora. Inténtalo de nuevo en un minuto.";
 "settings.translation.google.error.disabled" = "Activa primero el Traductor de Google en Letras › Traducción e IA.";
 "settings.translation.google.error.language" = "Elige un idioma válido para el Traductor de Google.";
@@ -5273,7 +5269,6 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "settings.translation.openaikey.baseurl" = "URL base";
 "settings.translation.openaikey.key" = "Clave de API";
 "settings.translation.openaikey.model" = "Modelo";
-"settings.translation.openaikey.set" = "Configurada";
 "settings.translation.partial.title" = "Traducida parcialmente";
 "settings.translation.prompt.default" = "Predeterminado";
 "settings.translation.prompt.edited" = "Editado";
@@ -5779,6 +5774,7 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "updater.development" = "Development";
 "updater.enterprise" = "Enterprise";
 "updater.expired" = "El certificado de firma o el perfil ha caducado.";
+"updater.expires" = "Caduca el %@";
 "updater.files" = "Elige un archivo .p12 y su .mobileprovision";
 "updater.import_access" = "La app no puede acceder a su grupo privado del llavero. Comprueba los permisos de firma de la app.";
 "updater.import_certificate" = "Elige un .p12 con un único certificado de firma válido que coincida con este perfil.";
@@ -5794,10 +5790,9 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "updater.invalid" = "Usa un ID con puntos como com.example.app. Solo se permiten letras, números y guiones en cada parte.";
 "updater.ipa_error" = "Elige un .ipa de Spotify legible y descifrado.";
 "updater.mismatch" = "Este certificado no permite firmar %@. Elige otro ID de paquete u otro certificado.";
-"updater.newer" = "Actualización disponible · Spotify %@";
-"updater.notes" = "Notas de la versión";
-"updater.older" = "Versión anterior · Spotify %@";
-"updater.running" = "Instalado · En ejecución en Spotify %@";
+"updater.newer" = "Actualización disponible · %@";
+"updater.older" = "Versión anterior · %@";
+"updater.running" = "Instalado · %@";
 "updater.no_release" = "Comprueba las versiones primero";
 "updater.package_error" = "No se pudo abrir el IPA firmado. Comprueba el espacio libre e inténtalo de nuevo.";
 "updater.packaging" = "Empaquetando Retrine…";
@@ -5830,7 +5825,6 @@ Portado de él, en la página Premium, anuncios y privacidad: Ocultar anuncios (
 "updater.stage_error" = "No se pudo preparar esta versión. Comprueba la conexión y el espacio libre, o prueba otra versión.";
 "updater.store" = "App Store";
 "updater.store_error" = "Los perfiles de App Store no se pueden instalar directamente.";
-"updater.whats_new" = "Novedades de %@";
 "updater.widgets" = "No se conservarán los widgets";
 "updater.continue" = "Continuar sin estas funciones";
 "updater.no_spotify_widget" = "Esta instalación no incluirá el widget de Spotify.";

@@ -3478,8 +3478,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Your ARL cookie";
 "settings.lyricssources.deezer.row.subtitle" = "Lyrics with your own Deezer login cookie";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "Off";
-"settings.lyricssources.deezer.status.set" = "Set";
 "settings.lyricssources.deezer.subtitle" = "Word and line timing, your own ARL";
 "settings.lyricssources.genie.subtitle" = "Line timing, Korean catalog";
 "settings.lyricssources.genius.subtitle" = "Untimed, when no other has lyrics";
@@ -5900,7 +5898,6 @@
 "settings.translation.deepl.error.unreadable" = "DeepL's answer could not be read. Try again.";
 "settings.translation.deeplkey.message" = "Translate with DeepL sends the song's lyrics to DeepL, on your own key from deepl.com/your-account/keys. The key stays on this iPhone.";
 "settings.translation.deeplkey.placeholder" = "API key";
-"settings.translation.deeplkey.set" = "Set";
 "settings.translation.deeplkey.subtitle" = "Translate any song with your own DeepL key";
 "settings.translation.deeplkey.title" = "DeepL API key";
 "settings.translation.download.message" = "Download the song's language and your translation language in Settings > Apps > Translate > Languages, then try again.";
@@ -5926,7 +5923,6 @@
 "settings.translation.geminikey.alert.message" = "Translate with Gemini sends the song's lyrics to Google, on your own key from Google AI Studio. The key stays on this iPhone.";
 "settings.translation.geminikey.alert.title" = "Gemini API key";
 "settings.translation.geminikey.placeholder" = "API key";
-"settings.translation.geminikey.status.set" = "Set";
 "settings.translation.google.error.busy" = "Google Translate is busy right now. Try again in a minute.";
 "settings.translation.google.error.disabled" = "Turn on Google Translate in Lyrics › Translation & AI first.";
 "settings.translation.google.error.language" = "Choose a valid language for Google Translate.";
@@ -6042,7 +6038,6 @@
 "settings.translation.openaikey.baseurl" = "Base URL";
 "settings.translation.openaikey.key" = "API key";
 "settings.translation.openaikey.model" = "Model";
-"settings.translation.openaikey.set" = "Set";
 "settings.translation.partial.title" = "Partly Translated";
 "settings.translation.prompt.default" = "Default";
 "settings.translation.prompt.edited" = "Edited";
@@ -6562,6 +6557,8 @@
 
 "updater.expired" = "The signing certificate or profile has expired.";
 
+"updater.expires" = "Expires %@";
+
 "updater.files" = "Choose a .p12 and its .mobileprovision file";
 
 "updater.import_access" = "This app cannot access its private Keychain group. Check the app’s signing entitlements.";
@@ -6592,15 +6589,13 @@
 
 "updater.mismatch" = "This certificate can’t sign %@. Choose another Bundle ID or certificate.";
 
-"updater.newer" = "Update available · Spotify %@";
+"updater.newer" = "Update available · %@";
 
 "updater.no_release" = "Check for releases first";
 
 "updater.no_spotify_widget" = "This installation will not include the Spotify widget.";
 
-"updater.notes" = "Release Notes";
-
-"updater.older" = "Older version · Spotify %@";
+"updater.older" = "Older version · %@";
 
 "updater.omitted" = "Extensions not included: %@";
 
@@ -6626,7 +6621,7 @@
 
 "updater.removing" = "Removing certificate…";
 
-"updater.running" = "Installed · Running on Spotify %@";
+"updater.running" = "Installed · %@";
 
 "updater.sign_error" = "Signing failed. Check the certificate, profile and bundle ID.";
 
@@ -6655,8 +6650,6 @@
 "updater.store" = "App Store";
 
 "updater.store_error" = "App Store profiles cannot install directly.";
-
-"updater.whats_new" = "%@ What’s New";
 
 "updater.widgets" = "Widgets will not be preserved";
 

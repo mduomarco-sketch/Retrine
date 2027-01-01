@@ -635,6 +635,10 @@ static void checkFailureUI(SGRKaraokeView *view) {
     }];
 }
 
+@interface SGRKaraokeView (HarnessBrowsing)
+- (void)followSong;
+@end
+
 @interface SGHarnessDelegate : UIResponder <UIApplicationDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @end
@@ -839,6 +843,8 @@ static void checkFailureUI(SGRKaraokeView *view) {
                                         SGHarnessStall(NO);
                                         HarnessWhen(@"moving page reacquired awake hold", ^BOOL { return SGHarnessAwake && link.paused; }, ^{
                                             HARNESS_CHECK(SGHarnessAwake && link.paused);
+                                            // Plain lyrics stay in manual browsing, which defers replacement until released.
+                                            [UIView performWithoutAnimation:^{ [karaoke followSong]; }];
                                             SGKaraokeKeepLines(@"harness", songNamed(@"duet", nil));
                                             [NSNotificationCenter.defaultCenter postNotificationName:SGKaraokeLinesKeptNotification object:@"harness"];
                                             HarnessWhen(@"timed replacement rendered its visible lines and reacquired awake hold", ^BOOL {

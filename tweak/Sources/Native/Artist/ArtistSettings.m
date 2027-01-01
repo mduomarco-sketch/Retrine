@@ -9,7 +9,6 @@ UIViewController *SGArtistSettingsPage(void) {
     NSArray<SGModSection *> *sections = @[
         SGSection(SGL(@"settings.artist.header.header", @"Header"), @[
             SGOptionRow(SGL(@"settings.artist.photo_fade.title", @"Fade into a blur"), nil, SGKeyArtistPhotoFade),
-            // What tells whether an artist is followed is hooked at launch (SGArtistFollow.x).
             SGNeedsRestart(SGOptionRow(SGL(@"settings.artist.follow_heart.title", @"Heart icon for Follow"), nil, SGKeyArtistFollowHeart)),
             SGShownRow(SGL(@"settings.artist.hide.explore.title", @"Explore (video deck)"), nil, SGHideArtistExplore),
             SGShownRow(SGL(@"settings.artist.hide.follow.title", @"Follow"), nil, SGHideArtistFollow),

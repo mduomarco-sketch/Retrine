@@ -41,7 +41,6 @@ static UIViewController *martiniPage(void) {
 }
 
 UIViewController *SGLabsPage(void) {
-    // Read once a launch (AIBadges.m).
     SGModRow *likely = SGNeedsRestart(SGOptionRow(SGL(@"settings.labs.likely_ai_badges.title", @"Likely AI badges"), nil, SGKeyLikelyAIBadges));
     likely.waitsOn = SGKeyAIBadges;
     return [[SGModPage alloc] initWithTitle:SGL(@"settings.labs.title", @"Labs") intro:SGL(@"settings.labs.intro", @"Unreleased features; some do nothing on your version. A switch that is on forces the feature on; off leaves it to Spotify, which may still turn it on.") sections:known(@[

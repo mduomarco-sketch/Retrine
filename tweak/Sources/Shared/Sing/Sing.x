@@ -2675,7 +2675,6 @@ static void readHeat(void) {
             }
             SGSingLoaderPurge(@"iOS warned that memory is low");
             // Over a stop for falling behind, which would load the model again with the next track whatever the memory.
-            // The stage by frequency bands runs no model, so there is nothing of it to stop.
             if (SGSingRuns() && !stageWithoutModel() && (!sg_stopKind || sg_stopKind == SGSingStopBehind)) {
                 sg_stopKind = SGSingStopMemory;
                 apply();

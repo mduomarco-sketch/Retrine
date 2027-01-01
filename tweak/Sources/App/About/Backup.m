@@ -30,11 +30,15 @@
 #import "Shared/LyricsBackground/LyricsBackground.h"
 #import "Shared/Flags/Flags.h"
 #import "Settings/SGPageStyle.h"
+#import "Settings/SGMarquee.h"
+#import "Settings/SGMotion.h"
 #import "Settings/SGModPage.h"
 #import "Settings/SGSettingsIndex.h"
 #import "Settings/SGLikedColor.h"
 #import "About.h"
 #import "SGDiagnosticRedaction.h"
+#import "Native/Home/Home.h"
+#import "Redesigned/Kit/SGRFlow.h"
 #import "Redesigned/Kit/SGRHeaderInfo.h"
 #import "Redesigned/Kit/SGRDiscView.h"
 #import "Redesigned/Kit/SGRPageStyle.h"
@@ -60,6 +64,7 @@
 #import "Redesigned/Player/PlayerChorus.h"
 #import "Redesigned/Player/PlayerElements.h"
 #import "Redesigned/Player/PlayerLyricLine.h"
+#import "Redesigned/Player/PlayerTrackMotion.h"
 #import "Redesigned/Podcast/Podcast.h"
 #import "Redesigned/Artist/ArtistHiddenReleases.h"
 #import "Shared/ArtistProfile/SGArtistAIBadge.h"
@@ -80,6 +85,8 @@
 #import "Shared/Gestures/TapActions.h"
 #import "Shared/Player/AudioQuality.h"
 #import "Shared/Player/DJQueue.h"
+#import "Shared/Player/EpisodeStep.h"
+#import "Shared/ListeningStats/ListeningStats.h"
 #import "Shared/Player/PlayerSettings.h"
 #import "Shared/Player/SGLastTrack.h"
 #import "Shared/VitrineDJ/VitrineDJ.h"
@@ -101,7 +108,8 @@ static BOOL isRetrineSetting(NSString *key) {
     if ([key hasPrefix:@"retrine.sing.stage."])
         return [key isEqual:SGKeyStageSeat] || SGStageLayoutRanges()[key] || stagePresetKey(key);
     return [key isEqual:SGRKeyFollowingHideNonReleases] || [key isEqual:SGRKeyFollowingHiddenReleases] ||
-        [key isEqual:SGKeyArtistAIBadge] || [key isEqual:SGKeyArtistAISkip] || [key isEqual:SGKeyArtistAIOverrides];
+        [key isEqual:SGKeyArtistAIBadge] || [key isEqual:SGKeyArtistAISkip] || [key isEqual:SGKeyArtistAIOverrides] ||
+        [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano];
 }
 
 // Install-local state must survive replacement as well as stay out of the exported document.
@@ -500,6 +508,7 @@ static BOOL validParticleRange(id value, SGParticleRange range) {
 static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDictionary *catalog) {
     if (!isSetting(key)) return NO;
     if ([key isEqual:SGKeyImageFraming]) return SGImageFramingValid(value);
+    if ([key isEqual:SGKeySingGuitar] || [key isEqual:SGKeySingPiano]) return SGStageValidNumber(value, 0, 1, NO);
     if ([key hasPrefix:@"retrine.sing.stage."] || [key hasPrefix:@"spotifyglass.sing.stage."] || [key hasPrefix:SGKeyStage]) {
         if ([key isEqual:SGKeyStage] || [key isEqual:SGKeyStageHead] || [key isEqual:SGKeyStageBands])
             return [value isEqual:@0] || [value isEqual:@1];
@@ -567,7 +576,7 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
     if ([key isEqual:SGRKeyHomeTopPicksStyle]) return SGBackgroundValidNumber(value, SGRHomeTopPicksStylePoster);
     if ([key isEqual:SGKeyParticles] || [key isEqual:SGKeyParticleCustom]) return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGKeyParticlePreset]) return SGBackgroundValidNumber(value, SGParticleCount - 1);
-    if ([key isEqual:SGKeyParticleRGB]) return SGBackgroundValidNumber(value, 0xFFFFFF);
+    if ([key isEqual:SGKeyParticleRGB] || [key isEqual:SGKeyHomeGradientCustom]) return SGBackgroundValidNumber(value, 0xFFFFFF);
     if ([key isEqual:SGKeyParticleSpeed]) return validParticleRange(value, SGParticleSpeed);
     if ([key isEqual:SGKeyParticleDensity]) return validParticleRange(value, SGParticleDensity);
     if ([key isEqual:SGKeyParticleSize]) return validParticleRange(value, SGParticleSize);
@@ -604,7 +613,15 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
         return [value isEqual:@0] || [value isEqual:@1];
     if ([key isEqual:SGRKeyLandscapeTurnMode]) return SGBackgroundValidNumber(value, SGRLandscapeTurnNever);
     if ([key isEqual:SGRKeyLandscapeArtworkStyle]) return SGBackgroundValidNumber(value, SGRLandscapeArtworkNone);
+    if ([key isEqual:SGRKeyPlayerCoverShape]) return SGBackgroundValidNumber(value, 2);
+    if ([key isEqual:SGRKeyPlayerCoverSize]) return SGStageValidNumber(value, SGRPlayerCoverSizeLeast, 100, YES);
     if ([key isEqual:SGKeyPictureInPicture] || [key isEqual:SGKeySponsorBlockContribute] ||
+        [key isEqual:SGKeyEpisodeStep] || [key isEqual:SGKeyStatsMenu] || [key isEqual:SGKeyOtherPlays] ||
+        [key isEqual:SGKeyMotionLowPower] || [key isEqual:SGKeyMotionRainbow] || [key isEqual:SGKeyMotionTitles] ||
+        [key isEqual:SGRKeyHomeFridayRing] || [key isEqual:SGRKeyBarCompact] || [key isEqual:SGRKeyBarMotion] ||
+        [key isEqual:SGRKeyBarTrackDepth] || [key isEqual:SGRKeyPlayerTrackDepth] || [key isEqual:SGRKeyPlayerDeviceName] ||
+        [key isEqual:SGKeyPlayerMarqueeLoop] || [key isEqual:@"spotifyglass.redesign.player.pullUp"] ||
+        [key isEqual:SGRKeyFlowSmooth] || [key isEqual:SGRKeySystemTabBar] ||
         [key isEqual:SGRKeyTabTintAccent] || [key isEqual:SGRKeyTabTintTranslucent] ||
         [key isEqual:SGRKeyDiscVinyl] || [key isEqual:SGRKeyRestingCovers] ||
         [key isEqual:SGRKeyAlbumDiscEntrance] || [key isEqual:SGRKeyAlbumDiscShine] ||
@@ -613,7 +630,7 @@ static BOOL importable(NSString *key, id value, NSDictionary *registered, NSDict
         [key isEqual:SGRKeyPlayerHideDislike] || [key isEqual:SGRKeyPlayerHideAIChat] ||
         [key isEqual:SGRKeyPlayerHideLyricsRotate] || [key isEqual:SGRKeyLandscapeInset] ||
         [key isEqual:SGRKeyPlayerFooterHideLyrics] || [key isEqual:SGRKeyPlayerFooterHideDevices] ||
-        [key isEqual:SGRKeyPlayerFooterHideQueue] || [key isEqual:SGRKeyPlayerLyricLineFullScreen] ||
+        [key isEqual:SGRKeyPlayerFooterHideQueue] || [key isEqual:SGRKeyPlayerFooterShowStage] || [key isEqual:SGRKeyPlayerLyricLineFullScreen] ||
         [key isEqual:SGRKeyPlayerChorusMarks] || [key isEqual:SGRKeyPlayerChorusButton] ||
         [key isEqual:SGKeyOptimizeLowPower] || [key isEqual:SGRKeyPlayerControlsBlur] ||
         [key isEqual:SGRKeyPlayerDeviceSymbols] || [key isEqual:SGRKeyPlayerDeviceSpeakerIcon] ||

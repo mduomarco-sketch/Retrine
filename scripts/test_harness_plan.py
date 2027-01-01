@@ -834,8 +834,8 @@ class BuildInputSelection(unittest.TestCase):
         ])
 
     def test_tier_manifest_matches_selected_matrix(self):
-        registered = 211
-        for tier, count in (("full", 203), ("weekly", registered)):
+        registered = 212
+        for tier, count in (("full", 204), ("weekly", registered)):
             with self.subTest(tier=tier), TemporaryDirectory() as tmp, \
                     patch.object(planner, "build_index", return_value=self.index), redirect_stdout(io.StringIO()) as out:
                 path = Path(tmp) / "output"
@@ -2179,6 +2179,14 @@ class RegistryLiteral(unittest.TestCase):
     def test_registry_change_can_be_isolated(self):
         source = (ROOT / planner.PLANNER_PATH).read_bytes()
         self.assertEqual(planner.changed_registry_entries(source, source), [])
+
+    def test_native_queue_history_selects_queue_history_logos_source(self):
+        entry = planner.find_harness("Native queue history", planner.HARNESSES)
+        self.assertTrue(entry.get("theos"))
+        index = planner.build_index()
+        selected, _, _ = planner.plan(index, ["tweak/Sources/Native/Player/QueueHistory.x"], False)
+        names = [h["name"] for h in selected]
+        self.assertIn("Native queue history", names)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,6 @@ NSURL *SGLyricsURL(NSString *base, NSDictionary<NSString *, NSString *> *query) 
         [items addObject:[NSURLQueryItem queryItemWithName:name value:value]];
     }];
     url.queryItems = items;
-    // Left as it is by NSURLComponents, and read as a space by a server that takes the query as a form.
     url.percentEncodedQuery = [url.percentEncodedQuery stringByReplacingOccurrencesOfString:@"+" withString:@"%2B"];
     return url.URL;
 }

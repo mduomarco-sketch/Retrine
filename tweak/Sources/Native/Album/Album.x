@@ -102,8 +102,12 @@ static char kBackdropKey, kSourceKey, kArtworkKey;
 @property (nonatomic, weak) UIGestureRecognizer *hold;
 @end
 @implementation SGNativeAlbumCrop
-// The cover's area owns this and the page the gesture, which would outlive a cover Spotify rebuilds.
-- (void)dealloc { [_hold.view removeGestureRecognizer:_hold]; }
+- (void)dealloc {
+    UIGestureRecognizer *hold = _hold;
+    if (!hold) return;
+    if (NSThread.isMainThread) [hold.view removeGestureRecognizer:hold];
+    else dispatch_async(dispatch_get_main_queue(), ^{ [hold.view removeGestureRecognizer:hold]; });
+}
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)gesture shouldReceiveTouch:(UITouch *)touch {
     if (!_area.window || _area.hidden || !CGRectContainsPoint(_area.bounds, [touch locationInView:_area])) return NO;
     for (UIView *v = touch.view; v && v != gesture.view; v = v.superview)

@@ -405,6 +405,8 @@ HARNESSES = [
      "run": "sh harness/bar-at-launch/build.sh"},
     {"name": "Queue history", "dir": "queue-history",
      "run": "sh harness/queue-history/check.sh"},
+    {"name": "Native queue history", "dir": "native-queue-history", "theos": True,
+     "run": "sh harness/native-queue-history/check.sh"},
     {"name": "Queue edit", "dir": "queue-edit",
      "run": "sh harness/queue-edit/build.sh"},
     {"name": "Quality replay", "dir": "replay",

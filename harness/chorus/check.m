@@ -42,7 +42,7 @@ void SGAddPlayerStateObserver(id<SGPlayerStateObserver> value) { observer = valu
 NSString *SGKaraokePlayingTrack(void) { return track; }
 NSArray<SGKaraokeLine *> *SGKaraokeLinesForTrack(NSString *key) { return [key isEqual:track] ? lines : nil; }
 NSInteger SGKaraokePositionMs(void) { return position; }
-NSInteger SGInt(NSString *key, NSInteger fallback) { return [key isEqual:SGKeyLyricsDelay] ? delay : fallback; }
+NSInteger SGLyricsDelayMs(void) { return delay; }
 NSInteger SGLyricsTrackOffsetMs(NSString *key) { return [key isEqual:@"c"] ? 4000 : 0; }
 NSInteger SGLyricsRouteOffsetMs(void) { return route; }
 void SGRSeekTapForget(void) { pending = NO; }

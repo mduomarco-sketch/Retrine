@@ -8,6 +8,7 @@
 #import "Headers/SPTPlayer.h"
 #import "Redesigned/Kit/SGRTokens.h"
 #import "LyricsTools.h"
+#import "LyricsLook.h"
 #import "LyricsSourceControl.h"
 
 // The steps the buttons move an offset by, and the most a step can reach either way.
@@ -227,7 +228,8 @@ static UIStackView *sheetStack(UIView *view) {
 @implementation SGRLyricsSyncSheet {
     NSString *_track;
     UIStackView *_stack;
-    SGROffsetControl *_song;
+    SGROffsetControl *_song, *_route;
+    NSString *_routeName;
     UIView *_routeCard;
     UILabel *_footer;
 }
@@ -284,25 +286,34 @@ static UIStackView *sheetStack(UIView *view) {
     [_routeCard removeFromSuperview];
     [_footer removeFromSuperview];
     NSString *name = SGLyricsRouteName();
+    _routeName = [name copy];
+    _route = nil;
     if (name) {
-        SGROffsetControl *route = [[SGROffsetControl alloc] initWithTitle:name symbol:@"headphones"
+        _route = [[SGROffsetControl alloc] initWithTitle:name symbol:@"headphones"
                                                                       get:^NSInteger { return SGLyricsRouteOffsetMs(); }
                                                                       set:^(NSInteger ms) { SGLyricsSetRouteOffsetMs(ms); }];
-        _routeCard = card(route);
+        _routeCard = card(_route);
     } else {
         UILabel *note = label(UIFontTextStyleFootnote, UIFontWeightRegular, SGRSecondary());
         note.text = SGL(@"settings.lyricstools.sync.route.none", @"Playing on this iPhone. Connect headphones or a speaker to give them an offset of their own, kept for every song.");
         _routeCard = card(note);
     }
     [_stack addArrangedSubview:_routeCard];
-    _footer.text = [NSString stringWithFormat:SGL(@"settings.lyricstools.sync.footer.format",
-        @"A positive offset shows the lines later. Both add to the Delay on the Lyrics page, now %@."), offsetText(SGInt(SGKeyLyricsDelay, 0))];
+    [self showFooter];
     [_stack addArrangedSubview:_footer];
+}
+
+- (void)showFooter {
+    _footer.text = [NSString stringWithFormat:SGL(@"settings.lyricstools.sync.footer.format",
+        @"A positive offset shows the lines later. Both add to the Delay on the Lyrics page, now %@."), offsetText(SGLyricsDelayMs())];
 }
 
 - (void)offsetsChanged {
     [_song reload];
-    [self showRoute];
+    NSString *name = SGLyricsRouteName();
+    if (name != _routeName && ![name isEqualToString:_routeName]) { [self showRoute]; return; }
+    [_route reload];
+    [self showFooter];
 }
 @end
 
@@ -345,6 +356,7 @@ void SGRShowLyricsSync(NSString *trackID) {
     UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
     config.title = SGL(@"settings.lyricstools.preview.apply", @"Use these lyrics");
     config.baseBackgroundColor = SGRAccent();
+    config.baseForegroundColor = SGRLyricsInkOn(config.baseBackgroundColor);
     config.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
     _apply = [UIButton buttonWithConfiguration:config primaryAction:nil];
     [_apply addTarget:self action:@selector(apply) forControlEvents:UIControlEventTouchUpInside];
@@ -723,10 +735,9 @@ void SGRShowLyricsSearch(NSString *trackID) {
 
 #pragma mark - Keep screen on
 
+#import "Core/SGScreenAwake.h"
+
 static BOOL sgr_keepAwake;
-static NSHashTable *sgr_holders;
-static BOOL sgr_holding;   // whether the lyrics hold the screen awake
-static BOOL sgr_wasOff;    // the idle timer was off already when they took it, by someone else (the phone driver)
 
 BOOL SGRLyricsKeepAwakeOn(void) {
     static dispatch_once_t once;
@@ -735,24 +746,7 @@ BOOL SGRLyricsKeepAwakeOn(void) {
 }
 
 void SGRLyricsHoldAwake(id holder, BOOL hold) {
-    if (!holder) return;
-    if (!sgr_holders) sgr_holders = [NSHashTable weakObjectsHashTable];
-    // Asked again every time, not only on a change: a view going away from dealloc is already out of the
-    // weak table, and the screen must still be let go.
-    if (hold) [sgr_holders addObject:holder];
-    else [sgr_holders removeObject:holder];
-    // Only what this set is undone: an idle timer someone else had off when the lyrics took it stays off.
-    BOOL awake = sgr_holders.allObjects.count > 0;
-    UIApplication *app = UIApplication.sharedApplication;
-    if (awake == sgr_holding && (!awake || app.idleTimerDisabled)) return;
-    sgr_holding = awake;
-    if (awake) {
-        sgr_wasOff = app.idleTimerDisabled;
-        app.idleTimerDisabled = YES;
-    } else if (!sgr_wasOff) {
-        app.idleTimerDisabled = NO;
-    }
-    SGLog(@"lyrics: the screen %@", awake ? @"is kept on" : @"may lock again");
+    SGHoldAwake(holder, hold);
 }
 
 SGModRow *SGRLyricsKeepAwakeRow(void) {

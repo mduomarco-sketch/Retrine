@@ -213,8 +213,7 @@ BOOL SGLyricsReplyFailed(NSURLResponse *response, NSError *error) {
 }
 - (void)noteResponse:(NSURLResponse *)response error:(NSError *)error URL:(NSURL *)url elapsed:(NSTimeInterval)seconds {
     if (self.cancelled) {
-        // The deadline arrives as a cancellation too. A skipped track or another source's win can come any time before
-        // it, and says nothing of the server. A second mirror starts late and has waited that much less by then.
+        // A late mirror waits less than the full deadline; earlier skips are not server timeouts.
         if (self.batch != SGLyricsBatchPixie && seconds >= SGLyricsRequestTimeoutSeconds - 1.5 &&
             [error.domain isEqual:NSURLErrorDomain] && error.code == NSURLErrorCancelled)
             noteHostOutcome(url.host, YES, YES, 0, NO);

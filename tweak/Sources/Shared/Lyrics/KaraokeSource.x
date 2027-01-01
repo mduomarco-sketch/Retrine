@@ -19,6 +19,7 @@
 #import "Shared/LyricsSources/LyricsModels.h"
 #import "Shared/LyricsSources/LyricsSourceState.h"
 #import "Shared/LyricsSources/LyricsWords.h"
+#import "Shared/LyricsSources/LyricsWriters.h"
 #import "Shared/Sing/Sing.h"
 #import "Shared/Player/PlayerState.h"
 #import "Shared/LiveActivity/LiveActivity.h"
@@ -1585,6 +1586,7 @@ static void requestLyrics(NSString *trackID, BOOL tryOffline, SGLyricsInterest *
             if (sg_ownSources || pinned) {
                 SGKaraokeKeepSourceLines(trackID, @[], lyrics);
             } else {
+                SGLyricsNoteWriters(trackID, nil);
                 keep(trackID, @[], NO);
                 SGLyricsSetCredit(trackID, lyrics.provider);
             }
@@ -1598,6 +1600,7 @@ static void requestLyrics(NSString *trackID, BOOL tryOffline, SGLyricsInterest *
             if (sg_ownSources || pinned) {
                 if (!SGKaraokeKeepSourceLines(trackID, lyrics.karaokeLines, lyrics)) return;
             } else {
+                SGLyricsInstallSheetWriters(trackID, lyrics);
                 keep(trackID, lyrics.karaokeLines, NO);
                 SGLyricsSetCredit(trackID, lyrics.provider);
             }

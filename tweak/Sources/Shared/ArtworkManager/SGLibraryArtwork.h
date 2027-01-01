@@ -19,7 +19,6 @@ static inline BOOL gridArtwork(UIView *art) {
 }
 
 static inline UIView *artworkIn(UIView *root) {
-    // One search for either: a miss is not remembered, and a card would miss the row's on every layout.
     static char artworkKey;
     return SGFindRemembered(root, &artworkKey, ^BOOL(UIView *view) {
         return [view.accessibilityIdentifier isEqual:@"Artwork.Row.Library"] || gridArtwork(view);

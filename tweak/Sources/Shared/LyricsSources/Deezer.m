@@ -90,7 +90,6 @@ static BOOL storeARL(NSString *arl) {
     sg_generation++;
     [NSNotificationCenter.defaultCenter postNotificationName:SGLyricsCredentialDidChange object:nil];
     NSMutableArray *order = [SGLyricsOrder() mutableCopy];
-    // A new cookie for a source already in the order keeps the place the listener gave it.
     if (!arl.length) [order removeObject:@"deezer"];
     else if (![order containsObject:@"deezer"]) [order addObject:@"deezer"];
     [NSUserDefaults.standardUserDefaults setObject:NSUUID.UUID.UUIDString forKey:@"spotifyglass.lyrics.pixie.deezerRevision"];
@@ -332,6 +331,6 @@ static void askForARL(NSString *problem) {
 }
 
 SGModRow *SGDeezerARLRow(void) {
-    return SGStatActionRow(SGL(@"settings.lyricssources.deezer.row.title", @"Deezer ARL"), SGL(@"settings.lyricssources.deezer.row.subtitle", @"Lyrics with your own Deezer login cookie"),
-        ^NSString *{ return SGDeezerARLSet() ? SGL(@"settings.lyricssources.deezer.status.set", @"Set") : SGL(@"settings.lyricssources.deezer.status.off", @"Off"); }, ^{ askForARL(nil); });
+    return SGKeyRow(SGL(@"settings.lyricssources.deezer.row.title", @"Deezer ARL"), SGL(@"settings.lyricssources.deezer.row.subtitle", @"Lyrics with your own Deezer login cookie"),
+        ^BOOL { return SGDeezerARLSet(); }, ^{ askForARL(nil); });
 }

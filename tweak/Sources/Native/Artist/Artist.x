@@ -322,9 +322,7 @@ static void applyPhotoFade(UIView *header) {
     [CATransaction commit];
 }
 
-// The artist the header's last whole pass found, and its size then.
 static char kProfiledKey, kProfiledSizeKey;
-
 static void applyProfile(UIView *header) {
     UIView *page = artistPageOf(header);
     UIView *artwork = SGFindIdentifier(header, @"Components.Header.UI.ArtworkImage", &kArtworkKey);
@@ -379,8 +377,6 @@ static void layoutArtistHeader(UIView *header) {
 - (void)layoutSubviews {
     %orig;
     UIView *header = (UIView *)self;
-    // Each step of a scroll shrinks the header. The artist is the one already found, and looking them up again reads
-    // the whole header; only a photo of the listener's own follows its height.
     CGSize size = header.bounds.size, last = [objc_getAssociatedObject(header, &kProfiledSizeKey) CGSizeValue];
     objc_setAssociatedObject(header, &kProfiledSizeKey, [NSValue valueWithCGSize:size], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     if (last.width == size.width && last.height != size.height && header.window &&

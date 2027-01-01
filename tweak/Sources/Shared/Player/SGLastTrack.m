@@ -121,8 +121,13 @@ static NSURL *sg_artworkURL;
 static UIImage *sg_artwork;
 
 void SGShownTrackArtwork(SGShownTrack *track, void (^done)(UIImage *image)) {
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ SGShownTrackArtwork(track, done); });
+        return;
+    }
     NSURL *url = SGAlbumCoverStillURL(track.albumURI) ?: track.artworkURL;
-    if (!url) {
+    NSString *key = url.absoluteString;
+    if (!key.length) {
         done(nil);
         return;
     }
@@ -130,10 +135,8 @@ void SGShownTrackArtwork(SGShownTrack *track, void (^done)(UIImage *image)) {
         done(sg_artwork);
         return;
     }
-    // The lock screen, the lyrics and the bar can all ask for a new song's cover before it has come.
     static NSMutableDictionary<NSString *, NSMutableArray *> *waiting;
     if (!waiting) waiting = [NSMutableDictionary dictionary];
-    NSString *key = url.absoluteString;
     if (waiting[key]) { [waiting[key] addObject:[done copy]]; return; }
     waiting[key] = [NSMutableArray arrayWithObject:[done copy]];
     void (^decode)(NSData *) = ^(NSData *data) {
@@ -141,11 +144,11 @@ void SGShownTrackArtwork(SGShownTrack *track, void (^done)(UIImage *image)) {
         image = image.imageByPreparingForDisplay ?: image;
         dispatch_async(dispatch_get_main_queue(), ^{
             if (image) {
-                sg_artworkURL = [NSURL URLWithString:url.absoluteString];
+                sg_artworkURL = [NSURL URLWithString:key];
                 sg_artwork = image;
             }
             NSArray *asked = waiting[key];
-            [waiting removeObjectForKey:key];   // before they run: one may ask again
+            [waiting removeObjectForKey:key];
             for (void (^answer)(UIImage *) in asked) answer(image);
         });
     };

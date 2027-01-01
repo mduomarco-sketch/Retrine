@@ -144,9 +144,9 @@ static void publish(UIImage *image, NSString *key, SGArtworkQuality quality, SGA
     next.source = key;
     next.revision = wanted.revision;
     next.original = image;
-    // The next song of an album whose cover was framed shows the picture already drawn, not a new one like it.
     BOOL same = quality == SGArtworkQualityExact && quality == displayed.quality && image == displayed.original &&
-        [key isEqual:displayed.source] && (next.album == displayed.album || [next.album isEqual:displayed.album]);
+        [key isEqual:displayed.source] && (next.album == displayed.album || [next.album isEqual:displayed.album]) &&
+        (next.revision == displayed.revision || [next.revision isEqual:displayed.revision]);
     next.image = same ? displayed.image : SGPlayingArtworkStill(image, next.album, next.revision != nil);
     next.quality = quality;
     next.availability = availability;

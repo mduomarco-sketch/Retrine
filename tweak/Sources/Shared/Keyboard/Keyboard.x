@@ -91,7 +91,6 @@ static BOOL coveredByAnotherWindow(UIWindow *window) {
     NSUInteger count = others.count;
     SGKeyboardWindow *described = count ? calloc(count, sizeof *described) : NULL;
     if (count && !described) return NO;
-    // The descriptions do not own their names.
     __attribute__((objc_precise_lifetime)) NSMutableArray<NSString *> *names = [NSMutableArray arrayWithCapacity:count];
     for (NSUInteger i = 0; i < count; i++) {
         UIWindow *other = others[i];

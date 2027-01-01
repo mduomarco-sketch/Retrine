@@ -7,11 +7,11 @@
 
 static char kSGSpotifyImageKey24, kOwned, kBinding;
 static char portraitKey, portraitHost;
+static BOOL artistsWanted;
 static void (^updateArtist)(UIImageView *, NSString *);
 void SGObserveArtistImages(void (^update)(UIImageView *, NSString *)) {
     updateArtist = [update copy];
 }
-static BOOL artistsWanted;
 static NSString *portraitID(id url) {
     NSString *value = [url isKindOfClass:NSURL.class] ? [url absoluteString] : url;
     if (![value isKindOfClass:NSString.class]) return nil;
@@ -29,8 +29,14 @@ static BOOL encoreBitmap(UIImageView *host) {
     return [NSStringFromClass(host.class) hasSuffix:@"EncoreImageView"];
 }
 static void artistImageChanged(UIImageView *host) {
-    // Runs as every image view of Spotify's lays out, and finding the picture's address reads Swift fields.
-    if (!artistsWanted && !objc_getAssociatedObject(host, &portraitHost)) return;
+    NSString *previous = objc_getAssociatedObject(host, &portraitHost);
+    if (!artistsWanted) {
+        if (previous) {
+            objc_setAssociatedObject(host, &portraitHost, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            updateArtist(host, nil);
+        }
+        return;
+    }
     NSString *key = objc_getAssociatedObject(host.image, &portraitKey);
     UIView *holder = host.superview;
     if (!key && host.image && host.window) {
@@ -44,7 +50,6 @@ static void artistImageChanged(UIImageView *host) {
             key = portraitID([SGStoredField previousImageURLOn:host]);
         }
     }
-    NSString *previous = objc_getAssociatedObject(host, &portraitHost);
     if (!key && !previous) return;
     if (previous != key) objc_setAssociatedObject(host, &portraitHost, key, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     updateArtist(host, key);
@@ -56,8 +61,7 @@ static void visitImages(UIView *view) {
 void SGArtistImagesWanted(BOOL wanted) {
     if (artistsWanted == wanted) return;
     artistsWanted = wanted;
-    if (!wanted) return;
-    // What is on screen laid out before anyone asked.
+    if (!wanted || !updateArtist) return;
     for (UIScene *scene in UIApplication.sharedApplication.connectedScenes)
         if ([scene isKindOfClass:UIWindowScene.class])
             for (UIWindow *window in ((UIWindowScene *)scene).windows) visitImages(window);
@@ -314,7 +318,7 @@ void SGListCoverPublish(NSDictionary<NSString *, NSURL *> *byKey) {
     %orig;
     // A processed bitmap can arrive before Encore publishes its loaded URL.
     if (updateArtist && (objc_getAssociatedObject(self, &portraitHost) ||
-        (self.image && self.window && ([self.superview.accessibilityIdentifier isEqual:@"Encore.ImageView"] ||
+        (artistsWanted && self.image && self.window && ([self.superview.accessibilityIdentifier isEqual:@"Encore.ImageView"] ||
                                       encoreBitmap(self))))) artistImageChanged(self);
     SGCoverBinding *binding = objc_getAssociatedObject(self, &kBinding);
     placeOverlay(self, binding);

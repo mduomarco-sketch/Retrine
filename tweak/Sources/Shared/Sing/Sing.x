@@ -75,6 +75,7 @@
 #import "Shared/Player/PlayerState.h"
 #import "Shared/Player/SpeedPitch.h"
 #import "SGStageLayout.h"
+#import "SGStageReady.h"
 #import "SGSingEngine.h"
 #import "SGSingCommands.h"
 #import "SGSingLoader.h"
@@ -1488,6 +1489,19 @@ BOOL SGStageSounds(void) {
     return player.isPlaying && !player.isPaused && SGStageCurrentState() == SGSingStateSinging;
 }
 
+BOOL SGStageReady(void) {
+    if (!stageActs()) return NO;
+    switch (SGStageCurrentState()) {
+        case SGSingStatePreparing:
+        case SGSingStateWaiting:
+        case SGSingStateBuffering:
+        case SGSingStateSinging:
+            return YES;
+        default:
+            return NO;
+    }
+}
+
 // The drums and the bass are needed and what plays now was separated without them: their levels and places are heard once
 // Instruments is in and has caught up.
 static BOOL partsLate(void) {
@@ -2271,14 +2285,15 @@ static void routeChanged(AVAudioSessionRouteChangeReason reason) {
 }
 
 static BOOL publishStatus(void) {
-    static BOOL sounded;
+    static BOOL sounded, wasReady;
     SGSingState state = stateNow();
     NSString *text = textOf(state);
-    BOOL sounds = SGStageSounds();
-    if (state != sg_shown || ![text isEqualToString:sg_shownText] || sounds != sounded) {
+    BOOL sounds = SGStageSounds(), ready = SGStageReady();
+    if (state != sg_shown || ![text isEqualToString:sg_shownText] || sounds != sounded || ready != wasReady) {
         sg_shown = state;
         sg_shownText = text;
         sounded = sounds;
+        wasReady = ready;
         announce();
         return YES;
     }
@@ -2675,7 +2690,7 @@ static void readHeat(void) {
             }
             SGSingLoaderPurge(@"iOS warned that memory is low");
             // Over a stop for falling behind, which would load the model again with the next track whatever the memory.
-            if (SGSingRuns() && (!sg_stopKind || sg_stopKind == SGSingStopBehind)) {
+            if (SGSingRuns() && !stageWithoutModel() && (!sg_stopKind || sg_stopKind == SGSingStopBehind)) {
                 sg_stopKind = SGSingStopMemory;
                 apply();
                 announce();

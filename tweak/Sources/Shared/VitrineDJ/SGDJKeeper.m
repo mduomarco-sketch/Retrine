@@ -469,7 +469,6 @@ static BOOL arrived(NSArray *song, NSCountedSet<NSString *> *queued) {
 // A session's own id, and those it took over.
 - (NSArray<NSString *> *)ids:(NSString *)context { return [[context substringFromIndex:_mark.length] componentsSeparatedByString:@":"]; }
 
-// The starts still waiting are answered with no address, so whoever asked does not wait for good.
 - (void)cancelPendingPlayback {
     _startGeneration++;
     _undo = nil;

@@ -3,6 +3,7 @@
 #import "Redesigned/Kit/SGRPalette.h"
 #import "Redesigned/Kit/SGRTokens.h"
 #import "Redesigned/Theme/SGRTheme.h"
+#import "Shared/AppBackground/SGBackgroundContrast.h"
 
 static const CGFloat kFillEdge = 22, kBackingAlpha = 0.8;
 static const CGFloat kWaitingCeiling = 0.95;
@@ -62,6 +63,40 @@ static UILabel *wordLabel(NSString *text, UIFont *font, UIColor *color, CGRect f
     return label;
 }
 
+#pragma mark - a line's ink
+
+static BOOL raisesContrast(void) {
+    return UIAccessibilityIsReduceTransparencyEnabled() || UIAccessibilityDarkerSystemColorsEnabled();
+}
+
+// How bright a line's words wait, in the voice's color or white.
+static CGFloat waitingBrightness(UIColor *voice, SGRLyricsColorMode mode, BOOL contrast, CGFloat share) {
+    BOOL tinted = voice && ![voice isEqual:UIColor.whiteColor];
+    CGFloat waiting = contrast ? 0.7 : tinted ? 0.49 : 0.40;
+    if (mode == SGRLyricsColorCover && tinted) waiting = contrast ? 0.88 : 0.78;
+    return MIN(kWaitingCeiling, waiting * share);
+}
+
+// share: the look's waiting ink, which a light page's palette takes instead of a brightness.
+static UIColor *waitingInkOf(SGRThemePalette *palette, CGFloat waiting, CGFloat share) {
+    UIColor *ink = palette.secondary ?: [UIColor colorWithWhite:1 alpha:waiting];
+    if (!palette || share == 1) return ink;
+    if (share < 1) return [ink colorWithAlphaComponent:share];
+    CGFloat r, g, b, sr, sg, sb, mix = share - 1;
+    [ink getRed:&r green:&g blue:&b alpha:nil];
+    [palette.primary getRed:&sr green:&sg blue:&sb alpha:nil];
+    return SGRNonTokenRGB(r + (sr - r) * mix, g + (sg - g) * mix, b + (sb - b) * mix);
+}
+
+UIColor *SGRKaraokeLineInk(SGKaraokeLine *line, SGRKaraokeStyle *style, BOOL sung) {
+    BOOL contrast = raisesContrast();
+    SGRLyricsColorMode mode = SGRLyricsColorModeNow();
+    UIColor *voice = SGRLyricsLineColor(line, NO, style.duet, mode, contrast);
+    CGFloat share = style.look.waitingInk, waiting = waitingBrightness(voice, mode, contrast, share);
+    if (style.playerPalette) return sung ? style.playerPalette.primary : waitingInkOf(style.playerPalette, waiting, share);
+    return [(voice ?: UIColor.whiteColor) colorWithAlphaComponent:sung ? 1 : waiting];
+}
+
 #pragma mark - a word
 
 static double smoothstep(double p) {
@@ -93,7 +128,7 @@ static double smoothstep(double p) {
 - (void)settle;   // land and unglow at once
 - (void)land;     // back down from its float
 - (void)unglow;   // the glow off
-- (void)applyDrawingStyle:(SGRLyricsDrawingStyle)style voice:(UIColor *)voice palette:(SGRThemePalette *)palette tuned:(BOOL)tuned;
+- (void)applyDrawingStyle:(SGRLyricsDrawingStyle)style voice:(UIColor *)voice palette:(SGRThemePalette *)palette accent:(UIColor *)accent tuned:(BOOL)tuned;
 - (void)markRhyme:(NSRange)range group:(NSUInteger)group lightPalette:(BOOL)lightPalette contrast:(BOOL)contrast;
 @end
 
@@ -164,15 +199,8 @@ static UIView *lettersOf(NSArray<NSString *> *letters, NSArray<NSNumber *> *xs, 
     // The sung word is drawn over the waiting one, which stays under it: over `waiting` it reads as
     // over + waiting × (1 - over), so it is set to whatever makes that `sung`.
     CGFloat over = sung >= 1 || waiting >= 1 ? 1 : MAX(0, (sung - waiting) / (1 - waiting));
-    UIColor *waitingInk = palette.secondary ?: [UIColor colorWithWhite:1 alpha:waiting];
+    UIColor *waitingInk = waitingInkOf(palette, waiting, look.waitingInk);
     UIColor *sungInk = palette.primary ?: [UIColor colorWithWhite:1 alpha:over];
-    if (palette && look.waitingInk < 1) waitingInk = [waitingInk colorWithAlphaComponent:look.waitingInk];
-    if (palette && look.waitingInk > 1) {
-        CGFloat r, g, b, sr, sg, sb, mix = look.waitingInk - 1;
-        [waitingInk getRed:&r green:&g blue:&b alpha:nil];
-        [sungInk getRed:&sr green:&sg blue:&sb alpha:nil];
-        waitingInk = SGRNonTokenRGB(r + (sr - r) * mix, g + (sg - g) * mix, b + (sb - b) * mix);
-    }
     BOOL splitFragment = span.from > 0 || span.to < 1;
     if (letters.count > 1 || (letters.count == 1 && splitFragment)) {
         NSMutableArray<UILabel *> *dim = [NSMutableArray array], *lit = [NSMutableArray array];
@@ -314,7 +342,7 @@ static UIColor *sungStop(UIColor *color, BOOL light, CGFloat *weakest) {
     if (strength > limit) colorGlyphs(_dim, [glyph.textColor colorWithAlphaComponent:limit / strength], NO);
 }
 
-- (void)applyDrawingStyle:(SGRLyricsDrawingStyle)style voice:(UIColor *)voice palette:(SGRThemePalette *)palette tuned:(BOOL)tuned {
+- (void)applyDrawingStyle:(SGRLyricsDrawingStyle)style voice:(UIColor *)voice palette:(SGRThemePalette *)palette accent:(UIColor *)accent tuned:(BOOL)tuned {
     if (voice && !palette) {
         colorGlyphs(_dim, voice, NO);
         if (style == SGRLyricsDrawingAppleMusic || style == SGRLyricsDrawingOutline) colorGlyphs(_lit, voice, NO);
@@ -328,7 +356,7 @@ static UIColor *sungStop(UIColor *color, BOOL light, CGFloat *weakest) {
     }
     if (style == SGRLyricsDrawingAppleMusic) return;
     _drawingStyle = style;
-    _styleAccent = palette.accent ?: voice ?: SGRAccent();
+    _styleAccent = accent;
     if (style == SGRLyricsDrawingOutline) {
         colorGlyphs(_dim, nil, YES);
         return;
@@ -367,7 +395,7 @@ static UIColor *sungStop(UIColor *color, BOOL light, CGFloat *weakest) {
         [light getHue:&hue saturation:&saturation brightness:&brightness alpha:&alpha];
         UIColor *other = [UIColor colorWithHue:fmod(hue + 0.18, 1) saturation:MAX(0.45, saturation)
                                    brightness:MAX(0.85, brightness) alpha:1];
-        end = palette.secondary ?: (white ? light : other);
+        end = palette.secondary ?: (white || (!voice && saturation == 0) ? light : other);
         _ink.startPoint = CGPointMake(0, 0);
         _ink.endPoint = CGPointMake(1, 1);
     } else {
@@ -817,6 +845,16 @@ static double secant(SGSweepKnot *knots, NSUInteger i) {
 }
 
 // A sweep's word views, each put where the layout has it and told where it sits along the sweep.
+static UIColor *darkLyricsAccent(BOOL contrast) {
+    SGRThemePalette *base = SGRThemeForPage(nil);
+    if (base.style != UIUserInterfaceStyleLight) return SGRAccent();
+    // Preview and landscape stay dark. Use the requested hue before Light darkened it for paper.
+    CGFloat surface = contrast ? .07 : .13;
+    CGFloat minimum = (surface + .05) * (contrast ? 7 : 4.5) - .05;
+    NSInteger rgb = SGConstrainRGB([base.requested[@"accent"] integerValue], YES, minimum);
+    return SGRNonTokenRGB((rgb >> 16) / 255., ((rgb >> 8) & 255) / 255., (rgb & 255) / 255.);
+}
+
 // start: NAN for words timed one by one, else when the run lights up whole. waiting: the words' brightness until sung.
 - (SGRKaraokeSweep *)sweepOf:(NSArray<SGKaraokeWord *> *)words font:(UIFont *)font waiting:(CGFloat)waiting sung:(CGFloat)sung
                       frames:(NSArray<NSValue *> *)frames offsets:(NSArray<NSNumber *> *)offsets spans:(NSArray<NSValue *> *)spans
@@ -825,12 +863,13 @@ static double secant(SGSweepKnot *knots, NSUInteger i) {
     if (!words.count || frames.count != words.count) return nil;
     BOOL rightToLeft = SGRKaraokeReadsRightToLeft([[words valueForKey:@"text"] componentsJoinedByString:@""]);
     NSMutableArray<SGRKaraokeWordView *> *views = [NSMutableArray arrayWithCapacity:words.count];
+    UIColor *accent = drawingStyle == SGRLyricsDrawingAppleMusic ? nil : _playerPalette.accent ?: voice ?: darkLyricsAccent(_contrast);
     NSUInteger offset = 0;
     for (NSUInteger i = 0; i < words.count; i++) {
         SGRKaraokeWordSpan span = {words[i].start, words[i].end, 0, 1};
         if (i < spans.count) [spans[i] getValue:&span];
         SGRKaraokeWordView *view = [[SGRKaraokeWordView alloc] initWithWord:words[i] font:font waiting:waiting sung:sung rightToLeft:rightToLeft palette:_playerPalette span:span look:_look];
-        [view applyDrawingStyle:drawingStyle voice:voice palette:_playerPalette tuned:_look.waitingInk != 1];
+        [view applyDrawingStyle:drawingStyle voice:voice palette:_playerPalette accent:accent tuned:_look.waitingInk != 1];
         if (rhymes.count) {
             if (offset && !words[i].joined) ++offset;
             NSRange wordSpan = NSMakeRange(offset, words[i].text.length);
@@ -873,7 +912,7 @@ static double wholeFrom(SGKaraokeLine *run, BOOL sweepsEstimates) {
     _right = layout.right;
     _playerPalette = style.playerPalette;
     _look = style.look;
-    _contrast = UIAccessibilityIsReduceTransparencyEnabled() || UIAccessibilityDarkerSystemColorsEnabled();
+    _contrast = raisesContrast();
     // Apply the floor after the listener's brightness adjustment. Keep the
     // same values through activation, deactivation and the collapsed state.
     CGFloat dimFloor = _contrast ? 0.72 : 0, litFloor = _contrast ? 0.92 : 0;
@@ -887,10 +926,7 @@ static double wholeFrom(SGKaraokeLine *run, BOOL sweepsEstimates) {
     NSMutableArray<SGRKaraokeSweep *> *sweeps = [NSMutableArray array];
     SGRLyricsColorMode mode = SGRLyricsColorModeNow();
     UIColor *voice = SGRLyricsLineColor(line, backing, style.duet, mode, _contrast);
-    BOOL tinted = voice && ![voice isEqual:UIColor.whiteColor];
-    CGFloat waiting = _contrast ? 0.7 : tinted ? 0.49 : 0.40;
-    if (mode == SGRLyricsColorCover && tinted) waiting = _contrast ? 0.88 : 0.78;
-    waiting = MIN(kWaitingCeiling, waiting * _look.waitingInk);
+    CGFloat waiting = waitingBrightness(voice, mode, _contrast, _look.waitingInk);
     NSArray<SGRKaraokeRhymeMark *> *rhymes = line.words.count ? style.rhymeMarks[line.words] : nil;
     SGRKaraokeSweep *sung = [self sweepOf:layout.lyricWords font:style.lyrics waiting:waiting sung:1 frames:layout.lyricFrames
                                   offsets:layout.lyricOffsets spans:layout.lyricSpans wholeFrom:wholeFrom(line, sweepsEstimates)

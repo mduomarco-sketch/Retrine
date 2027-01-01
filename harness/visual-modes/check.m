@@ -57,8 +57,10 @@ UIColor *SGColorRGB(NSInteger rgb) {
 #import "Shared/AppBackground/SGAppBackgroundStore.h"
 #import "power.inc"
 BOOL SGRReduceTransparency(void) { return NO; }
-static BOOL lines, reduced;
+static BOOL lines, reduced, still;
 BOOL SGRPlayerLyricsOpen(void) { return lines; }
+BOOL SGRPlayerStillOn(void) { return still; }
+BOOL SGRPlayerTwoColumns(void) { return NO; }
 SGRArtworkField *SGRLandscapeLyricsField(void) { return nil; }
 BOOL SGRReduceMotion(void) { return reduced; }
 #define standardUserDefaults visualModeDefaults
@@ -101,6 +103,14 @@ static void checkLyrics(void) {
     HARNESS_CHECK(lyricsChoice() == SGRLyricsBackgroundStill);
     Conditions.processInfo.lowPowerModeEnabled = NO;
     HARNESS_CHECK(lyricsChoice() == SGRLyricsBackgroundAnimated);
+    SGSetInt(key, SGRPlayerBackgroundAnimated);
+    SGSetInt(SGRKeyLyricsBackground, SGRLyricsBackgroundPlayer);
+    still = YES;
+    Conditions.processInfo.thermalState = NSProcessInfoThermalStateCritical;
+    HARNESS_CHECK(lyricsChoice() == SGRLyricsBackgroundStill);
+    Conditions.processInfo.thermalState = NSProcessInfoThermalStateNominal;
+    HARNESS_CHECK(lyricsChoice() == SGRLyricsBackgroundPlayer);
+    still = NO;
     lines = NO;
     store.values = saved.mutableCopy;
     SGPrefsChanged();
@@ -242,7 +252,12 @@ static void checkPowerAndBlur(void) {
     SGSetEnabled(SGRKeyPlayerControlsBlur, YES);
     SGRPlayerPlaceControlsBlur(background, 360, 610);
     UIView *blur = host.subviews.lastObject;
-    HARNESS_CHECK([blur isKindOfClass:UIVisualEffectView.class] && !blur.userInteractionEnabled && blur.maskView);
+    HARNESS_CHECK(host.subviews.count == 2 && [blur.accessibilityIdentifier isEqual:@"retrine.player.controlsBlur"]);
+    HARNESS_CHECK(!blur.userInteractionEnabled && blur.accessibilityElementsHidden);
+    HARNESS_CHECK(blur.layer.filters.count && !blur.backgroundColor && !blur.subviews.count);
+    HARNESS_CHECK(CGRectGetMinY(blur.frame) < 360 && CGRectGetMaxY(blur.frame) == 610 && blur.frame.size.width == 320);
+    SGRPlayerPlaceControlsBlur(background, 300, 500);
+    HARNESS_CHECK(host.subviews.lastObject == blur && CGRectGetMinY(blur.frame) < 300 && CGRectGetMaxY(blur.frame) == 500);
     __block NSMutableArray *changes = [NSMutableArray array];
     NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
     id observer = [center addObserverForName:SGOptimizedModeDidChange object:nil queue:nil usingBlock:^(NSNotification *note) {

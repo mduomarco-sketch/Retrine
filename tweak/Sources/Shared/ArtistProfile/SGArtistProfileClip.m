@@ -139,8 +139,7 @@ static void watchLayers(NSHashTable<CALayer *> *observed, NSHashTable<CALayer *>
     [self refresh];
 }
 - (void)observeValueForKeyPath:(NSString *)key ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
-    // A scroll matters only as it brings the clip into view or takes it out.
-    if (context == &scrollKey) { if ((_player != nil) != [self visible]) [self refresh]; }
+    if (context == &scrollKey) [self refreshForScroll:YES];
     else if (context == &layerKey || context == &hierarchyKey) {
         _rebind |= [key isEqual:@"sublayers"];
         if (_scheduled) return;
@@ -178,21 +177,27 @@ static void watchLayers(NSHashTable<CALayer *> *observed, NSHashTable<CALayer *>
     return YES;
 }
 - (void)refresh {
+    [self refreshForScroll:NO];
+}
+- (void)refreshForScroll:(BOOL)scroll {
     if (!NSThread.isMainThread) {
-        dispatch_async(dispatch_get_main_queue(), ^{ [self refresh]; });
+        dispatch_async(dispatch_get_main_queue(), ^{ [self refreshForScroll:scroll]; });
         return;
     }
+    if (scroll && !_profile.video) return;
+    NSProcessInfo *info = NSProcessInfo.processInfo;
+    BOOL play = _profile.video && !UIAccessibilityIsReduceMotionEnabled() && UIAccessibilityIsVideoAutoplayEnabled() &&
+        !SGMotionHeldFor(info.lowPowerModeEnabled, info.thermalState) && [self visible];
+    if (scroll && play == (_player != nil)) return;
     NSString *uri = SGArtistIdentity(_header);
     [SGImageFramingOverlay applyTo:self image:self.image kind:SGImageFramingArtist uri:uri];
     if (!_profile.video) return;
-    NSProcessInfo *info = NSProcessInfo.processInfo;
-    if (![self visible] || UIAccessibilityIsReduceMotionEnabled() || !UIAccessibilityIsVideoAutoplayEnabled() ||
-        SGMotionHeldFor(info.lowPowerModeEnabled, info.thermalState)) {
+    if (!play) {
         [self stop];
         return;
     }
     if (!_player) {
-        if ([SGArtistProfile forArtist:SGArtistIdentity(_header)] != _profile) return;
+        if ([SGArtistProfile forArtist:uri] != _profile) return;
         _player = [AVQueuePlayer new];
         _player.muted = YES;
         _player.preventsDisplaySleepDuringVideoPlayback = NO;

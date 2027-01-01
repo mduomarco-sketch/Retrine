@@ -1385,6 +1385,8 @@
 "settings.artist.profile.edit" = "Künstlerfoto oder -video bearbeiten";
 "settings.artist.profile.error" = "Künstlerbild konnte nicht aktualisiert werden. Prüfe die Datei und den freien Speicherplatz.";
 "settings.artist.profile.hint" = "Nur für dieses Konto auf diesem Gerät. Videos laufen bis zu 30 Sekunden lautlos in Schleife.";
+"settings.artist.profile.original" = "Spotify-Profilbild beibehalten";
+"settings.artist.profile.video" = "Videobild als Profilbild verwenden";
 "settings.artist.releases.both" = "Datum und Typ";
 "settings.artist.releases.compact" = "Kompakt";
 "settings.artist.releases.details" = "Veröffentlichungsdetails";
@@ -3410,6 +3412,7 @@
 "settings.lyrics.use_beside_eevee.subtitle" = "Nur wenn die Songtexte von EeveeSpotify wirklich aus sind";
 "settings.lyrics.use_beside_eevee.title" = "Diese Quellen trotzdem nutzen";
 "settings.lyrics.while_open" = "Während die Songtexte geöffnet sind";
+"settings.lyrics.written_by" = "Songtext von %@";
 
 "settings.lyricslook.adjust" = "Stil anpassen";
 "settings.lyricslook.adjust.a11y" = "Anpassen";
@@ -3471,8 +3474,6 @@
 "settings.lyricssources.deezer.field.placeholder" = "Dein ARL-Cookie";
 "settings.lyricssources.deezer.row.subtitle" = "Songtexte mit deinem eigenen Deezer-Login-Cookie";
 "settings.lyricssources.deezer.row.title" = "Deezer ARL";
-"settings.lyricssources.deezer.status.off" = "Aus";
-"settings.lyricssources.deezer.status.set" = "Festgelegt";
 "settings.lyricssources.deezer.subtitle" = "Wort- und Zeilensync, dein eigener ARL";
 "settings.lyricssources.genie.subtitle" = "Zeilensync, koreanischer Katalog";
 "settings.lyricssources.genius.subtitle" = "Ohne Timing, wenn keine andere Quelle Songtexte hat";
@@ -4793,6 +4794,8 @@
 "settings.player.bg_desc.visualizer" = "Der Klang des Songs in Hills, Bars, Nebula oder Halo, oder seine synchronisierten Songtexte in Lyrics, Poster oder Cut, über statischem Flüssig-Hintergrund. Wähle unten einen Stil; bei Pause oder Stille beruhigt er sich.";
 "settings.player.bg_suffix" = " Hintergrund";
 "settings.player.bg_visualizer.format" = "Visualizer-Hintergrund, %@";
+"settings.player.ai_skip.subtitle" = "Nur der Hauptkünstler zählt: Spotifys Symbol, die Biografie oder deine Markierung. Manche KI-Musik wird trotzdem abgespielt.";
+"settings.player.ai_skip.title" = "KI-Musik überspringen";
 "settings.player.blocked_artists.title" = "Blockierte Künstler";
 "settings.player.bottom_sheets.header" = "Bottom Sheets";
 "settings.player.buttons.footer" = "Der Player zeigt die ausgewählten Tasten. Gilt nach einem Neustart von Spotify.";
@@ -4847,6 +4850,7 @@
 "settings.player.expand_sticky_header.title" = "Fixierten Header beim Tippen erweitern";
 "settings.player.fluid.blur" = "Unschärfe";
 "settings.player.fluid.brightness" = "Helligkeit";
+"settings.player.fluid.contrast" = "Kontrast";
 "settings.player.fluid.footer" = "„Sanft“ lässt das Cover fließen und blendet das nächste Cover weich ein, verbraucht aber etwas mehr Akku. Helligkeit über 100 % kann weißen Text schwerer lesbar machen. Ein pausierter Song hält den Hintergrund an. Animiert und Visualizer nutzen diese Werte, wo sie „Flüssig“ zeigen.";
 "settings.player.fluid.grain" = "Körnung";
 "settings.player.fluid.preset.custom" = "Eigenes";
@@ -5307,7 +5311,7 @@
 "settings.search.pip.keywords" = "PiP schwebende Songtexte Video";
 "settings.search.placeholder" = "Suchen";
 "settings.search.plan_label.keywords" = "dein Abo Spotify Free Premium Seitenmenü Badge Hintergrund Label Konto Textfarbe Kontrast ausblenden";
-"settings.search.playback.keywords" = "Sleep-Timer blockierte Künstler Songs Lossless Import vorausladen";
+"settings.search.playback.keywords" = "Sleep-Timer blockierte Künstler Songs Lossless Import vorausladen KI Musik überspringen AI";
 "settings.search.player.keywords" = "Aktueller Titel Zufallswiedergabe Wiederholen Gesten Warteschlange";
 "settings.search.playlists.keywords" = "Playlist-Seite Albumcover";
 "settings.search.premium_ads_privacy.keywords" = "Werbung Anzeigen blockieren Telemetrie Tracking Datenschutz Sponsoren";
@@ -5888,7 +5892,6 @@
 "settings.translation.deepl.error.unreadable" = "DeepLs Antwort konnte nicht gelesen werden. Versuche es erneut.";
 "settings.translation.deeplkey.message" = "„Mit DeepL übersetzen“ sendet die Songtexte mit deinem eigenen Schlüssel von deepl.com/your-account/keys an DeepL. Der Schlüssel bleibt auf diesem iPhone.";
 "settings.translation.deeplkey.placeholder" = "API-Schlüssel";
-"settings.translation.deeplkey.set" = "Festgelegt";
 "settings.translation.deeplkey.subtitle" = "Übersetze jeden Song mit deinem eigenen DeepL-Schlüssel";
 "settings.translation.deeplkey.title" = "DeepL-API-Schlüssel";
 "settings.translation.download.message" = "Lade die Sprache des Songs und deine Übersetzungssprache unter Einstellungen > Apps > Übersetzen > Sprachen herunter und versuche es erneut.";
@@ -5914,7 +5917,6 @@
 "settings.translation.geminikey.alert.message" = "„Mit Gemini übersetzen“ sendet die Songtexte mit deinem eigenen Schlüssel aus Google AI Studio an Google. Der Schlüssel bleibt auf diesem iPhone.";
 "settings.translation.geminikey.alert.title" = "Gemini-API-Schlüssel";
 "settings.translation.geminikey.placeholder" = "API-Schlüssel";
-"settings.translation.geminikey.status.set" = "Festgelegt";
 "settings.translation.google.error.busy" = "Google Übersetzer ist gerade ausgelastet. Versuche es in einer Minute erneut.";
 "settings.translation.google.error.disabled" = "Aktiviere zuerst Google Übersetzer unter Songtexte › Übersetzung & KI.";
 "settings.translation.google.error.language" = "Wähle eine gültige Sprache für Google Übersetzer.";
@@ -6030,7 +6032,6 @@
 "settings.translation.openaikey.baseurl" = "Basis-URL";
 "settings.translation.openaikey.key" = "API-Schlüssel";
 "settings.translation.openaikey.model" = "Modell";
-"settings.translation.openaikey.set" = "Festgelegt";
 "settings.translation.partial.title" = "Teilweise übersetzt";
 "settings.translation.prompt.default" = "Standard";
 "settings.translation.prompt.edited" = "Bearbeitet";
@@ -6550,6 +6551,8 @@
 
 "updater.expired" = "Das Signaturzertifikat oder Profil ist abgelaufen.";
 
+"updater.expires" = "Läuft ab am %@";
+
 "updater.files" = "Wähle eine .p12- und ihre .mobileprovision-Datei";
 
 "updater.import_access" = "Diese App kann nicht auf ihre private Schlüsselbundgruppe zugreifen. Prüfe die Signatur-Berechtigungen der App.";
@@ -6580,15 +6583,13 @@
 
 "updater.mismatch" = "Dieses Zertifikat kann %@ nicht signieren. Wähle eine andere Bundle-ID oder ein anderes Zertifikat.";
 
-"updater.newer" = "Update verfügbar · Spotify %@";
+"updater.newer" = "Update verfügbar · %@";
 
 "updater.no_release" = "Suche zuerst nach Releases";
 
 "updater.no_spotify_widget" = "Diese Installation enthält nicht das Spotify-Widget.";
 
-"updater.notes" = "Versionshinweise";
-
-"updater.older" = "Ältere Version · Spotify %@";
+"updater.older" = "Ältere Version · %@";
 
 "updater.omitted" = "Nicht enthaltene Erweiterungen: %@";
 
@@ -6614,7 +6615,7 @@
 
 "updater.removing" = "Entferne Zertifikat…";
 
-"updater.running" = "Installiert · Läuft auf Spotify %@";
+"updater.running" = "Installiert · %@";
 
 "updater.sign_error" = "Signieren fehlgeschlagen. Prüfe Zertifikat, Profil und Bundle-ID.";
 
@@ -6643,8 +6644,6 @@
 "updater.store" = "App Store";
 
 "updater.store_error" = "App-Store-Profile können nicht direkt installiert werden.";
-
-"updater.whats_new" = "%@ – Neuigkeiten";
 
 "updater.widgets" = "Widgets bleiben nicht erhalten";
 

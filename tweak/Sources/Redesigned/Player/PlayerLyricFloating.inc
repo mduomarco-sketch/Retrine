@@ -454,8 +454,8 @@ static UIView *resolveLiveFloatingUnit(UIView *host) {
     return nil;
 }
 
-static BOOL hostEligibleForStrip(UIView *host, UIView *unit) {
-    if (playerHostCovered(host) || !floatingUnitAttached(host, unit) || SGRPlayerTwoColumns()) return NO;
+static BOOL hostEligibleForStrip(UIView *host) {
+    if (!host.window || playerHostCovered(host) || SGRPlayerTwoColumns()) return NO;
     UIUserInterfaceIdiom idiom = host.traitCollection.userInterfaceIdiom;
     if (idiom == UIUserInterfaceIdiomUnspecified) idiom = UIDevice.currentDevice.userInterfaceIdiom;
     if (idiom != UIUserInterfaceIdiomPhone) return NO;
@@ -464,7 +464,7 @@ static BOOL hostEligibleForStrip(UIView *host, UIView *unit) {
 }
 
 static BOOL eligibleForFloatingSuppression(UIView *host, UIView *unit) {
-    return hostEligibleForStrip(host, unit) && !SGRPlayerPageOpen() && !SGRPlayerOverlayFaded(unit);
+    return floatingUnitAttached(host, unit) && hostEligibleForStrip(host) && !SGRPlayerPageOpen() && !SGRPlayerOverlayFaded(unit);
 }
 
 static BOOL floatingViewNativeUserInteraction(UIView *view) {
@@ -743,27 +743,31 @@ static void watchVideoSurfaces(UIView *host, BOOL needed) {
 static BOOL isChatEntry(UIControl *button) {
     NSString *identifier = button.accessibilityIdentifier;
     if ([identifier isEqual:@"npv_agent_button"] || [identifier isEqual:@"floating_chat_entry_point"]) return YES;
-    if ([NSStringFromClass(button.class) hasPrefix:@"Martini_NPVCardProviderImpl."]) return YES;
+    if (SGClassStartsWith(button.class, @"Martini_NPVCardProviderImpl.")) return YES;
     for (id target in button.allTargets) {
-        if ([NSStringFromClass([target class]) hasPrefix:@"Martini_NPVCardProviderImpl."]) return YES;
+        if (SGClassStartsWith([target class], @"Martini_NPVCardProviderImpl.")) return YES;
     }
     return NO;
+}
+
+static void collectContextButtons(UIView *view, BOOL dislike, BOOL chat, NSMutableSet<UIView *> *buttons) {
+    if ([view isKindOfClass:UIControl.class]) {
+        if ((dislike && [view.accessibilityIdentifier isEqual:SGRPlayerDislikeIdentifier]) ||
+            (chat && isChatEntry((UIControl *)view))) [buttons addObject:view];
+    } else if (SGClassIs(view.class, @"SGRKaraokeView")) return;
+    for (UIView *child in view.subviews) collectContextButtons(child, dislike, chat, buttons);
 }
 
 static NSSet<UIView *> *hiddenContextButtons(UIView *host) {
     BOOL dislike = SGHidden(SGRKeyPlayerHideDislike), chat = SGHidden(SGRKeyPlayerHideAIChat);
     if (!host || (!dislike && !chat)) return nil;
     NSMutableSet *buttons = [NSMutableSet set];
-    SGForEachView(host, ^(UIView *view) {
-        if (![view isKindOfClass:UIControl.class]) return;
-        if ((dislike && [view.accessibilityIdentifier isEqual:SGRPlayerDislikeIdentifier]) ||
-            (chat && isChatEntry((UIControl *)view))) [buttons addObject:view];
-    });
+    collectContextButtons(host, dislike, chat, buttons);
     return buttons;
 }
 
-static BOOL reconcileFloatingControls(UIView *host) {
-    if (sg_reconcilingFloating) return sg_suppressedFloating.count > 0;
+static void reconcileFloatingControls(UIView *host) {
+    if (sg_reconcilingFloating) return;
     sg_reconcilingFloating = YES;
     UIView *unit = resolveLiveFloatingUnit(host);
     BOOL covered = playerHostCovered(host);
@@ -774,10 +778,8 @@ static BOOL reconcileFloatingControls(UIView *host) {
     if (!overlayHolding) [sg_pageRestoredFloating removeAllObjects];
 
     NSSet<UIView *> *context = hiddenContextButtons(covered ? nil : host);
-    BOOL suppressedAny = NO;
     for (UIView *button in context) {
         suppressFloatingView(button, button.accessibilityIdentifier, host);
-        if ([button isDescendantOfView:unit]) suppressedAny = YES;
     }
     for (UIView *v in [sg_suppressedFloating.allObjects copy]) {
         if ([context containsObject:v]) continue;
@@ -806,7 +808,7 @@ static BOOL reconcileFloatingControls(UIView *host) {
             sg_floatingRefreshFollowUp = NO;
             scheduleFloatingHostRefresh();
         }
-        return NO;
+        return;
     }
 
     BOOL mountedVideoSwitch = NO;
@@ -819,7 +821,6 @@ static BOOL reconcileFloatingControls(UIView *host) {
         SGRPlayerTitleSetVideoSwitch(nil, NO, nil);
         if (switchView) {
             suppressFloatingView(switchView, SGVideoSwitchIdentifier, unit);
-            suppressedAny = YES;
         }
     } else if (eligible && [switchView isKindOfClass:UIControl.class]
                && floatingControlNativelyLive((UIControl *)switchView, unit, SGVideoSwitchIdentifier)) {
@@ -832,7 +833,6 @@ static BOOL reconcileFloatingControls(UIView *host) {
         mountedVideoSwitch = mounted;
         if (mounted) {
             suppressFloatingView(switchView, SGVideoSwitchIdentifier, unit);
-            suppressedAny = YES;
         } else {
             restoreFloatingView(switchView);
         }
@@ -844,7 +844,6 @@ static BOOL reconcileFloatingControls(UIView *host) {
     UIControl *chaptersCtrl = liveChaptersControlIn(host);
     if (chaptersCtrl) {
         suppressFloatingView(chaptersCtrl, kChaptersIdentifier, unit);
-        suppressedAny = YES;
     } else if (chaptersView) {
         restoreFloatingView(chaptersView);
     }
@@ -859,7 +858,6 @@ static BOOL reconcileFloatingControls(UIView *host) {
         sg_floatingRefreshFollowUp = NO;
         scheduleFloatingHostRefresh();
     }
-    return suppressedAny;
 }
 
 static void refreshVideoSurfaceHost(void) {
@@ -891,20 +889,10 @@ static void refreshEmptyStrip(UIView *host) {
         return;
     }
     if (host) SGViewClearPendingRefresh(host, &kHostPlaceRefreshKey);
-    BOOL suppressed = reconcileFloatingControls(host);
-    UIView *unit = resolveLiveFloatingUnit(host);
-    BOOL empty = NO;
-    if (hostEligibleForStrip(host, unit)) {
-        BOOL pageHidden = SGRPlayerPageOpen() || SGRPlayerOverlayFaded(unit);
-        BOOL suppressedOrRestored = suppressed || (pageHidden && sg_pageRestoredFloating.count > 0);
-        UIView *stack = SGRFindByIdentifier(host, @"npv.bottomStackView", &kStackKey);
-        if (stack && [unit isDescendantOfView:stack] && (SGVideoSwitchHidden() || suppressedOrRestored)) {
-            CGRect strip = [host convertRect:unit.bounds fromView:unit];
-            UIView *winner = nil;
-            empty = !CGRectIsEmpty(strip) && CGRectContainsRect([host convertRect:stack.bounds fromView:stack], strip) &&
-                chipTopInBranch(unit, unit, unit.bounds, &winner, NO, pageHidden) == CGFLOAT_MAX;
-        }
-    }
+    reconcileFloatingControls(host);
+    // Spotify can keep the narrow tilt after collapsing or removing the unit.
+    BOOL empty = hostEligibleForStrip(host) && SGRFindByIdentifier(host, @"npv.bottomStackView", &kStackKey) &&
+        !floatingStripHasVisibleControl(host);
     watchLineChip(floatingWatchRootFor(host));
     SGRPlayerEmptyStripIn(empty ? host : nil);
     if (!lyricLineAnyEnabled()) keepRoomUnderCover(host, NO);

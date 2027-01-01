@@ -1893,13 +1893,15 @@ static CGFloat touchFraction(CGRect rowFrom, CGRect rowTo, CGFloat scaleFrom, CG
 // velocity), stepped a tenth of a millisecond at a time; its whole duration when it does not get there.
 static CFTimeInterval springTimeTo(CASpringAnimation *spring, CGFloat share) {
     const CFTimeInterval stepS = 1e-4;
+    const double stiffness = spring.stiffness, damping = spring.damping, mass = spring.mass;
+    const CFTimeInterval duration = spring.duration;
     double done = 0, speed = spring.initialVelocity;
-    for (CFTimeInterval t = 0; t < spring.duration; t += stepS) {
+    for (CFTimeInterval t = 0; t < duration; t += stepS) {
         if (done >= share) return t;
-        speed += (-spring.stiffness * (done - 1) - spring.damping * speed) / spring.mass * stepS;
+        speed += (-stiffness * (done - 1) - damping * speed) / mass * stepS;
         done += speed * stepS;
     }
-    return spring.duration;
+    return duration;
 }
 
 // The spring a view was last given (SGRMotionBar's, which UIKit makes a CASpringAnimation); nil for none.

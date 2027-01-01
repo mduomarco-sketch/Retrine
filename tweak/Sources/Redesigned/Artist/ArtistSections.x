@@ -1095,10 +1095,10 @@ static UIView *itemIdentifier(UIView *view, NSString *identifier) {
 static NSString *visiblePopularURI(UIView *cell, UIView **listRow, UIView **art, UIView **wrapper, UIView **rank) {
     UIView *loaded = itemIdentifier(cell, loadedRowID);
     UIView *row = itemView(loaded, ^BOOL(UIView *v) {
-        return [v.accessibilityIdentifier isEqual:@"Encore.ListRow"] || [NSStringFromClass(v.class) hasSuffix:@"ListRow"];
+        return [v.accessibilityIdentifier isEqual:@"Encore.ListRow"] || SGClassEndsWith(v.class, @"ListRow");
     });
     UIView *leading = itemView(row, ^BOOL(UIView *v) {
-        return [NSStringFromClass(v.class) containsString:@"LeadingView"] || [v.accessibilityIdentifier hasSuffix:@".LeadingView"];
+        return SGClassNamed(v.class, @"LeadingView") || [v.accessibilityIdentifier hasSuffix:@".LeadingView"];
     });
     if (!itemView(leading, ^BOOL(UIView *sub) {
         return [sub isKindOfClass:UILabel.class] && ((UILabel *)sub).text.integerValue > 0;

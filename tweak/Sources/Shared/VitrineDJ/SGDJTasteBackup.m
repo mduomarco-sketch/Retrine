@@ -81,9 +81,7 @@ static void changed(void) {
     if (!state || pending || scope != SGAccountScope.current) return;
     unsigned long ticket = generation;
     pending = ^{ if (ticket == generation) save(nil, nil); };
-    // Every song played comes here and a save writes the whole archive; leaving the app saves at once. One that failed
-    // is tried again, as a folder that could not be reached can come back.
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 10 * 60 * NSEC_PER_SEC), dispatch_get_main_queue(), pending);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC), dispatch_get_main_queue(), pending);
 }
 
 void SGDJBackupResume(void) {

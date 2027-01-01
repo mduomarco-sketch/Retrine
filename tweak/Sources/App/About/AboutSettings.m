@@ -148,7 +148,7 @@ static SGModRow *artistLogoStorage(void) {
             dispatch_async(dispatch_get_main_queue(), ^{ if (measurement == generation) size = value; });
         });
     };
-    return SGStatActionRow(title, nil, ^NSString *{ if (!size) measure(); return size; }, ^{
+    return SGWithStyle(SGStatActionRow(title, nil, ^NSString *{ if (!size) measure(); return size; }, ^{
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:title
             message:SGL(@"settings.mod.storage.logos.confirm", @"Remove all custom artist logos? Artists will use their automatic logo or name again.")
             preferredStyle:UIAlertControllerStyleAlert];
@@ -165,7 +165,7 @@ static SGModRow *artistLogoStorage(void) {
             }]];
         SGPresentDark(alert);
         [SGTopController() presentViewController:alert animated:YES completion:nil];
-    });
+    }), SGActionStyleErase);
 }
 
 static SGModRow *artistProfileStorage(void) {
@@ -173,7 +173,7 @@ static SGModRow *artistProfileStorage(void) {
     NSString *unavailable = SGL(@"settings.mod.storage.profiles.unavailable", @"Artist artwork is unavailable for this account.");
     __block SGAccountScope *measured;
     __block NSString *size;
-    return SGStatActionRow(title, nil, ^NSString *{
+    return SGWithStyle(SGStatActionRow(title, nil, ^NSString *{
         SGAccountScope *scope = SGAccountScope.current;
         if (!scope) return unavailable;
         if (measured != scope) {
@@ -213,7 +213,7 @@ static SGModRow *artistProfileStorage(void) {
             }]];
         SGPresentDark(alert);
         [SGTopController() presentViewController:alert animated:YES completion:nil];
-    });
+    }), SGActionStyleErase);
 }
 
 SGModPage *SGStoragePage(void) {
@@ -229,7 +229,7 @@ SGModPage *SGStoragePage(void) {
                 [NSByteCountFormatter stringFromByteCount:bytes countStyle:NSByteCountFormatterCountStyleFile]];
         });
     };
-    SGModRow *covers = SGStatActionRow(title, nil, ^NSString *{
+    SGModRow *covers = SGWithStyle(SGStatActionRow(title, nil, ^NSString *{
         if (!size) measure();
         return size;
     }, ^{
@@ -244,7 +244,7 @@ SGModPage *SGStoragePage(void) {
         }]];
         SGPresentDark(alert);
         [SGTopController() presentViewController:alert animated:YES completion:nil];
-    });
+    }), SGActionStyleErase);
     SGModRow *cacheLimit = SGNeedsRestart(SGSwitchRow(SGL(@"settings.mod.storage.limit", @"Show cache size limit"), nil, SGKeyShowCacheLimit));
     SGModRow *storage = SGActionRow(SGL(@"settings.mod.storage.open", @"Open Spotify storage settings"), nil, ^{
         SGOpenSpotifyURI([NSURL URLWithString:@"spotify:config:storage"]);
@@ -254,7 +254,7 @@ SGModPage *SGStoragePage(void) {
         showStorageAction((SGModPage *)SGLyricsSettingsPage(), SGL(@"settings.lyrics.offline.delete", @"Delete saved lyrics"));
     });
     NSString *erase = SGL(@"settings.stats.action.erase", @"Erase listening history");
-    SGModRow *history = SGActionRow(erase, nil, ^{
+    SGModRow *history = SGEraseRow(erase, nil, ^{
         showStorageAction((SGModPage *)SGListeningStatsPage(), erase);
     });
     return [[SGModPage alloc] initWithTitle:SGL(@"settings.mod.storage.title", @"Storage") intro:nil sections:@[

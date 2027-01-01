@@ -6,6 +6,7 @@
 #import "FilterScan.h"
 #import "FilterChips.h"
 #import "Core/SGCore.h"
+#import "Core/SGScreenAwake.h"
 #import "Settings/SGModPage.h"
 #import "Settings/SGPageStyle.h"
 #import "Shared/Account/SGAccountScope.h"
@@ -24,7 +25,7 @@
     SGFilterScan *_scan;
     SGFilterChips *_chips;
     __weak UIAlertController *_alert;
-    BOOL _awake, _wasOff;
+    NSObject *_hold;
 }
 - (instancetype)initWithPage:(UIViewController *)page list:(UICollectionView *)list selection:(SGLikedSelection *)selection {
     if (!(self = [super init])) return nil;
@@ -48,18 +49,15 @@
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(defaultsChanged:) name:NSUserDefaultsDidChangeNotification object:NSUserDefaults.standardUserDefaults];
     return self;
 }
-// A scan of a large library takes minutes with nothing touched, and the phone locking would end it.
-- (void)keepAwake:(BOOL)awake {
-    if (_awake == awake) return;
-    _awake = awake;
-    UIApplication *app = UIApplication.sharedApplication;
-    if (awake) {
-        _wasOff = app.idleTimerDisabled;
-        app.idleTimerDisabled = YES;
-    } else if (!_wasOff) app.idleTimerDisabled = NO;
+- (void)dealloc {
+    NSObject *hold = _hold;
+    if (!hold) return;
+    if (NSThread.isMainThread) SGHoldAwake(hold, NO);
+    else dispatch_async(dispatch_get_main_queue(), ^{ SGHoldAwake(hold, NO); });
 }
 - (void)stop {
-    [self keepAwake:NO];
+    SGHoldAwake(_hold, NO);
+    _hold = nil;
     [_scan cancel];
     _scan = nil;
     [_alert dismissViewControllerAnimated:NO completion:nil];
@@ -71,10 +69,12 @@
 }
 - (void)background:(NSNotification *)note { [self stop]; }
 - (void)defaultsChanged:(NSNotification *)note {
-    if (![NSUserDefaults.standardUserDefaults boolForKey:SGKeyLikedFilters]) {
-        if (NSThread.isMainThread) [self stop];
-        else dispatch_async(dispatch_get_main_queue(), ^{ [self stop]; });
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{ [self defaultsChanged:note]; });
+        return;
     }
+    if (![NSUserDefaults.standardUserDefaults boolForKey:SGKeyLikedFilters] ||
+        (_scan && ![SGLikedNames() containsObject:_scan.name])) [self stop];
 }
 - (void)detach {
     [NSNotificationCenter.defaultCenter removeObserver:self];
@@ -167,7 +167,6 @@
     [self scan:nil];
 }
 - (void)confirm {
-    [self keepAwake:NO];
     if (!_scan.pending.count) { [self showResults]; return; }
     NSString *service = SGLikedService();
     NSString *recipient = SGLikedServiceName(service);
@@ -198,7 +197,6 @@
 }
 - (void)scan:(NSString *)service {
     if (!_scan || !_page.viewIfLoaded.window) return;
-    [self keepAwake:YES];
     NSString *message = service ? nil : SGL(@"liked.search.loading", @"Searching…");
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:_scan.name message:message preferredStyle:UIAlertControllerStyleAlert];
     _alert = alert;
@@ -209,24 +207,30 @@
     _scan.progress = ^(NSUInteger count, NSUInteger total) {
         progress.message = [NSString stringWithFormat:SGL(@"liked.filters.progress", @"Checked %lu of %lu songs"), (unsigned long)count, (unsigned long)total];
     };
+    __weak SGFilterScan *scan = _scan;
     _scan.finished = ^(NSString *problem) {
-        [progress dismissViewControllerAnimated:YES completion:^{ [weak finished:problem]; }];
+        SGLikedFilters *live = weak;
+        if (!live || !scan || live->_scan != scan) return;
+        SGHoldAwake(live->_hold, NO);
+        live->_hold = nil;
+        [progress dismissViewControllerAnimated:YES completion:^{
+            SGLikedFilters *owner = weak;
+            if (!owner || !scan || owner->_scan != scan) return;
+            if (service || problem) [owner finished:problem];
+            else [owner confirm];
+        }];
     };
     SGPresentDark(alert);
     [_page presentViewController:alert animated:YES completion:^{
         SGLikedFilters *live = weak;
-        if (!live || live->_alert != alert) return;
+        if (!live || live->_alert != alert || !live->_page.viewIfLoaded.window || !alert.presentingViewController) return;
+        live->_hold = [NSObject new];
+        SGHoldAwake(live->_hold, YES);
         if (service) [live->_scan start:service];
-        else [live->_scan resolveMetadata:[SGLikedTracks searchMetadataIn:live->_page source:live->_list.dataSource] ready:^(NSString *problem) {
-            [progress dismissViewControllerAnimated:YES completion:^{
-                if (problem) [weak finished:problem];
-                else [weak confirm];
-            }];
-        }];
+        else [live->_scan resolveMetadata:[SGLikedTracks searchMetadataIn:live->_page source:live->_list.dataSource] ready:live->_scan.finished];
     }];
 }
 - (void)finished:(NSString *)problem {
-    [self keepAwake:NO];
     if (!_scan) return;
     if (problem) SGPresentInformation(_page, _scan.name, problem);
     [self showResults];

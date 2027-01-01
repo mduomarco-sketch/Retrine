@@ -25,6 +25,7 @@ xcrun -sdk iphonesimulator clang -target $(uname -m)-apple-ios17.0-simulator -fo
     -I"$OUT" -I"$SRC" -I"$SRC/Redesigned/Lyrics" -I"$SRC/Shared/Player" -isysroot "$SDK" -Wall -Wno-deprecated-declarations \
     "$HERE/main.m" "$HERE/../scene.m" "$HERE/stubs.m" "$HERE/translation-check.m" \
     -DSG_HARNESS_LYRICS_TOOLS "$OUT/tools.m" "$HERE/tools-stubs.m" "$SRC/Shared/Player/PlayerVoice.m" \
+    $( [ -f "$SRC"/Core/SGScreenAwake.m ] && echo "$SRC"/Core/SGScreenAwake.m ) \
     "$SRC"/Redesigned/Lyrics/LyricsSourceControl.m -framework UniformTypeIdentifiers \
     "$SRC"/Shared/LyricsSources/LyricsRequest.m "$SRC"/Shared/LyricsSources/LyricsHosts.m \
     "$SRC"/Redesigned/Lyrics/AutoTranslatorName.m \

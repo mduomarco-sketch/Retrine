@@ -725,10 +725,9 @@ void SGRShowLyricsSearch(NSString *trackID) {
 
 #pragma mark - Keep screen on
 
+#import "Core/SGScreenAwake.h"
+
 static BOOL sgr_keepAwake;
-static NSHashTable *sgr_holders;
-static BOOL sgr_holding;   // whether the lyrics hold the screen awake
-static BOOL sgr_wasOff;    // the idle timer was off already when they took it, by someone else (the phone driver)
 
 BOOL SGRLyricsKeepAwakeOn(void) {
     static dispatch_once_t once;
@@ -737,24 +736,7 @@ BOOL SGRLyricsKeepAwakeOn(void) {
 }
 
 void SGRLyricsHoldAwake(id holder, BOOL hold) {
-    if (!holder) return;
-    if (!sgr_holders) sgr_holders = [NSHashTable weakObjectsHashTable];
-    // Asked again every time, not only on a change: a view going away from dealloc is already out of the
-    // weak table, and the screen must still be let go.
-    if (hold) [sgr_holders addObject:holder];
-    else [sgr_holders removeObject:holder];
-    // Only what this set is undone: an idle timer someone else had off when the lyrics took it stays off.
-    BOOL awake = sgr_holders.allObjects.count > 0;
-    UIApplication *app = UIApplication.sharedApplication;
-    if (awake == sgr_holding && (!awake || app.idleTimerDisabled)) return;
-    sgr_holding = awake;
-    if (awake) {
-        sgr_wasOff = app.idleTimerDisabled;
-        app.idleTimerDisabled = YES;
-    } else if (!sgr_wasOff) {
-        app.idleTimerDisabled = NO;
-    }
-    SGLog(@"lyrics: the screen %@", awake ? @"is kept on" : @"may lock again");
+    SGHoldAwake(holder, hold);
 }
 
 SGModRow *SGRLyricsKeepAwakeRow(void) {

@@ -128,7 +128,9 @@ CFAbsoluteTime SGRHarnessAdvanceWall(int64_t milliseconds) {
 @interface SGRPlayerMotionView : UIView
 @property(nonatomic, copy) NSString *framingAlbum;
 - (void)stagePoster:(UIImage *)image;
+- (void)showStill:(UIImage *)image;
 - (void)showFullWidth:(UIImage *)image animated:(BOOL)animated;
+- (void)setBlurred:(BOOL)blurred animated:(BOOL)animated;
 - (void)playFile:(NSURL *)file poster:(UIImage *)poster;
 @end
 
@@ -4152,6 +4154,113 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
 
 #include "cover-cd-check.inc"
 
+// Under the lyrics a full-height clip's foot is drawn with its own blur until theirs is whole, and again as soon as they
+// start to close. A mirrored foot, a still's and the full-width cover's are not touched.
+- (NSArray<NSArray *> *)footBlurSteps {
+    UIImage *(^poster)(CGFloat) = ^(CGFloat height) {
+        return [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(90, height)] imageWithActions:^(UIGraphicsImageRendererContext *context) {
+            [UIColor.cyanColor setFill];
+            UIRectFill(CGRectMake(0, 0, 90, height));
+        }];
+    };
+    SGRPlayerMotionView *(^made)(void) = ^{
+        SGRPlayerMotionView *view = [[SGRPlayerMotionView alloc] initWithFrame:CGRectMake(0, 0, 393, 852)];
+        view.traitOverrides.displayScale = 3;
+        return view;
+    };
+    SGRPlayerMotionView *canvas = made(), *mirror = made(), *still = made(), *wide = made(), *late = made();
+    void (^play)(SGRPlayerMotionView *) = ^(SGRPlayerMotionView *view) {
+        [view setValue:[AVQueuePlayer new] forKey:@"player"];
+        [view setNeedsLayout];
+        [view layoutIfNeeded];
+    };
+    void (^all)(BOOL) = ^(BOOL blurred) {
+        // The canvas last: once its turn is over, so are the others'.
+        for (SGRPlayerMotionView *view in @[mirror, still, wide, canvas]) [view setBlurred:blurred animated:YES];
+    };
+    CAReplicatorLayer *(^soft)(UIView *) = ^CAReplicatorLayer *(UIView *view) { return [view valueForKey:@"soft"]; };
+    CALayer *(^picture)(UIView *) = ^CALayer *(UIView *view) { return ((UIView *)[view valueForKey:@"picture"]).layer; };
+    BOOL (^drawn)(UIView *) = ^BOOL(UIView *view) { return !soft(view).hidden && soft(view).opacity == 1; };
+    BOOL (^mirrored)(UIView *) = ^BOOL(UIView *view) { return drawn(view) && soft(view).instanceCount == 2; };
+    BOOL (^inStep)(UIView *) = ^BOOL(UIView *view) {
+        AVPlayer *player = [view valueForKey:@"player"];
+        return player && ((AVPlayerLayer *)[view valueForKey:@"softClip"]).player == player;
+    };
+    BOOL (^lyricsWhole)(UIView *) = ^BOOL(UIView *view) {
+        return [[picture(view) valueForKeyPath:@"filters.gaussianBlur.inputRadius"] doubleValue] == 30 && ![picture(view) animationForKey:@"lyricsBlur"];
+    };
+    NSString *(^state)(UIView *) = ^(UIView *view) {
+        return [NSString stringWithFormat:@"foot blur %@ at %.2f, %ld copies, lyrics blur %@%@", soft(view).hidden ? @"hidden" : @"drawn", soft(view).opacity,
+                (long)soft(view).instanceCount, [picture(view) valueForKeyPath:@"filters.gaussianBlur.inputRadius"],
+                [picture(view) animationForKey:@"lyricsBlur"] ? @" on its way" : @""];
+    };
+    return @[
+    @[PLAYER_GATE(self.window.isKeyWindow), ^{
+        [canvas stagePoster:poster(160)];
+        [mirror stagePoster:poster(120)];
+        [still showStill:poster(160)];
+        [wide showFullWidth:poster(90) animated:NO];
+        for (SGRPlayerMotionView *view in @[canvas, mirror, still, wide]) {
+            [self.window insertSubview:view atIndex:0];
+            [view layoutIfNeeded];
+        }
+        play(canvas);
+        play(mirror);
+        HARNESS_CHECK(drawn(canvas) && mirrored(mirror) && drawn(still) && soft(wide).hidden);
+        all(YES);
+        [canvas layoutIfNeeded];
+        CAAnimation *fade = [soft(canvas) animationForKey:@"opacity"], *blur = [picture(canvas) animationForKey:@"lyricsBlur"];
+        [self expect:!soft(canvas).hidden && soft(canvas).opacity == 0 && fade && blur && fade.duration == blur.duration
+                step:@"the foot's blur goes over the lyrics' fade" detail:state(canvas)];
+    }],
+    @[PLAYER_GATE(soft(canvas).hidden), ^{
+        [self expect:lyricsWhole(canvas) && inStep(canvas) step:@"the foot's blur hidden under the whole lyrics blur" detail:state(canvas)];
+        [self expect:mirrored(mirror) step:@"a mirrored foot stays under the lyrics" detail:state(mirror)];
+        [self expect:drawn(still) step:@"a still's foot stays under the lyrics" detail:state(still)];
+        [self expect:soft(wide).hidden && !picture(wide).filters.count step:@"the full-width cover has no blur" detail:state(wide)];
+        mirror.frame = CGRectMake(0, 0, 393, 500);
+        [mirror layoutIfNeeded];
+        BOOL full = soft(mirror).hidden;
+        mirror.frame = CGRectMake(0, 0, 393, 852);
+        [mirror layoutIfNeeded];
+        [self expect:full && mirrored(mirror) step:@"laid out full-height and back under the lyrics" detail:state(mirror)];
+
+        [canvas setBlurred:NO animated:YES];
+        [canvas layoutIfNeeded];
+        CABasicAnimation *fade = (CABasicAnimation *)[soft(canvas) animationForKey:@"opacity"];
+        [self expect:drawn(canvas) && inStep(canvas) && fade && [fade.fromValue floatValue] == 0 && picture(canvas).filters.count
+                step:@"the foot's blur is back as the lyrics start to close" detail:state(canvas)];
+        [canvas setBlurred:YES animated:YES];
+        [canvas layoutIfNeeded];
+        [self expect:!soft(canvas).hidden step:@"opened again, drawn until their blur is whole" detail:state(canvas)];
+        all(NO);
+    }],
+    @[PLAYER_GATE(!picture(canvas).filters.count), ^{
+        [self expect:drawn(canvas) && inStep(canvas) step:@"closed, past the opening cut short" detail:state(canvas)];
+        [self expect:mirrored(mirror) && drawn(still) && soft(wide).hidden step:@"the other feet after the lyrics" detail:state(mirror)];
+        [canvas setBlurred:YES animated:YES];
+        [canvas setBlurred:NO animated:YES];
+        [canvas setBlurred:YES animated:NO];
+        // The next track's clip, put up under open lyrics before its file is there.
+        [late stagePoster:poster(160)];
+        [late setBlurred:YES animated:NO];
+        [self.window insertSubview:late atIndex:0];
+    }],
+    @[PLAYER_GATE(soft(canvas).hidden && soft(late).hidden), ^{
+        [self expect:lyricsWhole(canvas) step:@"opened at once over a fade still closing" detail:state(canvas)];
+        play(late);
+        [self expect:soft(late).hidden && inStep(late) step:@"a clip ready after the lyrics" detail:state(late)];
+        [canvas setBlurred:NO animated:NO];
+        [canvas layoutIfNeeded];
+        [late setBlurred:NO animated:YES];
+        [late layoutIfNeeded];
+        [self expect:drawn(canvas) && ![soft(canvas) animationForKey:@"opacity"] step:@"closed at once" detail:state(canvas)];
+        [self expect:drawn(late) && inStep(late) step:@"the late clip's foot is back" detail:state(late)];
+        for (UIView *view in @[canvas, mirror, still, wide, late]) [view removeFromSuperview];
+    }],
+    ];
+}
+
 // Issue #58: after a switch to another album the field kept the last one's picture until the next track.
 - (void)runArtworkChecks {
     harnessMotion = allowMotion;
@@ -4202,7 +4311,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
         for (UIImageView *part in self->_cover.subviews) if ([part conformsToProtocol:@protocol(SGAlbumCoverPresentation)]) return part.image;
         return nil;
     };
-    runScript(@[
+    runScript([[self footBlurSteps] arrayByAddingObjectsFromArray:@[
     @[PLAYER_GATE(draws(@"red")), ^{
         [self check:@"1 first track" want:@"red"];
         UIView *proxy = self->_cover.superview.superview;
@@ -4531,7 +4640,7 @@ static void logLandscape(NSString *step, BOOL wantAlone) {
         NSLog(@"[harness] artwork checks: %lu of %lu right -- %@", (unsigned long)(self->_checks - self->_failures), (unsigned long)self->_checks,
               self->_failures ? @"FAIL" : @"PASS");
         exit(self->_failures ? 1 : 0);
-    }]], 0);
+    }]]], 0);
 }
 
 // Up must be taken back to the top, down (the dismissal's pull) left where it went.

@@ -181,7 +181,9 @@ come late, out of order, or not at all.
   or `FAIL`, and the app exits with it; on the sources before the fix it read 6 of 23.
 - `artwork` switches tracks while the native cover lags, delivers an older request after two skips,
   and plays a track offline. It checks the bridge and field by color, including a swipe where an
-  untagged bitmap arrives late and the displayed owner must not change.
+  untagged bitmap arrives late and the displayed owner must not change. It first opens, settles, closes and interrupts
+  the lyrics' blur over the real motion view: a full-height clip's own foot blur is hidden only while theirs is whole,
+  and a mirrored foot, a still's and the full-width cover's stay as they were.
   Run `python3 harness/player/ui-check.py artwork` for the verdict and simulator cleanup.
 - `python3 harness/player/ui-check.py landscape-owner` counts ticks on both real karaoke pages. While the
   landscape window fades in or out, both pages must tick. With landscape opaque, portrait must not tick;

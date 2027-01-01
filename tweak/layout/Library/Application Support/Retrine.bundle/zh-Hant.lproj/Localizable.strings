@@ -1161,6 +1161,8 @@
 "settings.artist.profile.edit" = "更改藝人照片或影片";
 "settings.artist.profile.error" = "無法更新藝人資料圖片。請檢查檔案和可用儲存空間。";
 "settings.artist.profile.hint" = "僅對此裝置上的目前帳號生效。影片將靜音重複播放，最長 30 秒。";
+"settings.artist.profile.original" = "保留 Spotify 原本的大頭照";
+"settings.artist.profile.video" = "使用影片畫面作為大頭照";
 "settings.artist.releases.both" = "日期和類型";
 "settings.artist.releases.compact" = "緊湊";
 "settings.artist.releases.details" = "發行資訊";

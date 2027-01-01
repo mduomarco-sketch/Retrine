@@ -1391,6 +1391,8 @@
 "settings.artist.profile.edit" = "Edit artist photo or video";
 "settings.artist.profile.error" = "Couldn’t update artist artwork. Check the file and available storage.";
 "settings.artist.profile.hint" = "Only for this account on this device. Videos loop silently for up to 30 seconds.";
+"settings.artist.profile.original" = "Keep Spotify’s profile picture";
+"settings.artist.profile.video" = "Use video frame as profile picture";
 "settings.artist.releases.both" = "Date and type";
 "settings.artist.releases.compact" = "Compact";
 "settings.artist.releases.details" = "Release details";

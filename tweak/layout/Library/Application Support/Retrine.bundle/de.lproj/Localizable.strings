@@ -1385,6 +1385,8 @@
 "settings.artist.profile.edit" = "Künstlerfoto oder -video bearbeiten";
 "settings.artist.profile.error" = "Künstlerbild konnte nicht aktualisiert werden. Prüfe die Datei und den freien Speicherplatz.";
 "settings.artist.profile.hint" = "Nur für dieses Konto auf diesem Gerät. Videos laufen bis zu 30 Sekunden lautlos in Schleife.";
+"settings.artist.profile.original" = "Spotify-Profilbild beibehalten";
+"settings.artist.profile.video" = "Videobild als Profilbild verwenden";
 "settings.artist.releases.both" = "Datum und Typ";
 "settings.artist.releases.compact" = "Kompakt";
 "settings.artist.releases.details" = "Veröffentlichungsdetails";

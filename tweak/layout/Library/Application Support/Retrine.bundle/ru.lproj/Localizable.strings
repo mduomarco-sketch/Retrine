@@ -1360,6 +1360,8 @@
 "settings.artist.profile.edit" = "Изменить фото или видео исполнителя";
 "settings.artist.profile.error" = "Не удалось обновить оформление. Проверьте файл и свободное место.";
 "settings.artist.profile.hint" = "Только для этого аккаунта на этом устройстве. Видео длиной до 30 секунд повторяется без звука.";
+"settings.artist.profile.original" = "Оставить фото профиля из Spotify";
+"settings.artist.profile.video" = "Использовать кадр из видео как фото профиля";
 "settings.artist.releases.featured.subtitle" = "Показывать релизы с участием исполнителя в новинках на его странице и в разделе «Главная › Подписки».";
 "settings.artist.releases.featured.title" = "Включать гостевые участия";
 "settings.artist.releases.header" = "Релизы";

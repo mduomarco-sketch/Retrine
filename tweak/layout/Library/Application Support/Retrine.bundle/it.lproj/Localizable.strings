@@ -1277,6 +1277,8 @@
 "settings.artist.profile.edit" = "Modifica foto o video artista";
 "settings.artist.profile.error" = "Impossibile aggiornare la grafica dell'artista. Controlla il file e lo spazio disponibile.";
 "settings.artist.profile.hint" = "Solo per questo account su questo dispositivo. I video si ripetono in silenzio fino a 30 secondi.";
+"settings.artist.profile.original" = "Mantieni la foto del profilo di Spotify";
+"settings.artist.profile.video" = "Usa un fotogramma come foto del profilo";
 "settings.artist.releases.featured.subtitle" = "Mostra le partecipazioni in Ultime uscite sulle pagine degli artisti e in Home › Seguiti.";
 "settings.artist.releases.featured.title" = "Includi uscite con partecipazioni";
 "settings.artist.releases.header" = "Uscite";

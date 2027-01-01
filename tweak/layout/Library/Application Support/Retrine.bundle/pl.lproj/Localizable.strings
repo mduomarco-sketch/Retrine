@@ -1102,6 +1102,8 @@
 "settings.artist.profile.edit" = "Edytuj zdjęcie lub wideo wykonawcy";
 "settings.artist.profile.error" = "Nie udało się zaktualizować grafiki wykonawcy. Sprawdź plik i dostępne miejsce.";
 "settings.artist.profile.hint" = "Tylko dla tego konta na tym urządzeniu. Wideo zapętla się bez dźwięku przez maksymalnie 30 sekund.";
+"settings.artist.profile.original" = "Zachowaj zdjęcie profilowe ze Spotify";
+"settings.artist.profile.video" = "Użyj kadru z filmu jako zdjęcia profilowego";
 "settings.artist.releases.featured.subtitle" = "Pokazuje gościnne występy w Najnowszych wydaniach na stronach wykonawców i w Home › Obserwowane.";
 "settings.artist.releases.featured.title" = "Uwzględnij wydania gościnne";
 "settings.artist.releases.header" = "Wydania";
